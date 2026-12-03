@@ -21,15 +21,19 @@ export const TITLE_CRITTER = [
   '...000....000...',
 ];
 
-export function createSprite(scene: Phaser.Scene, key: string, rows: string[]): void {
-  if (scene.textures.exists(key)) return;
-  const texture = scene.textures.createCanvas(key, rows[0].length, rows.length)!;
+export function drawGrid(context: CanvasRenderingContext2D, rows: string[], left = 0, top = 0): void {
   rows.forEach((row, y) => {
     [...row].forEach((shade, x) => {
       if (shade === '.') return;
-      texture.context.fillStyle = PALETTE[Number(shade)];
-      texture.context.fillRect(x, y, 1, 1);
+      context.fillStyle = PALETTE[Number(shade)];
+      context.fillRect(left + x, top + y, 1, 1);
     });
   });
+}
+
+export function createSprite(scene: Phaser.Scene, key: string, rows: string[]): void {
+  if (scene.textures.exists(key)) return;
+  const texture = scene.textures.createCanvas(key, rows[0].length, rows.length)!;
+  drawGrid(texture.context, rows);
   texture.refresh();
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FONT_CHARS, GLYPHS, glyphPixel } from './font';
 import { TITLE_CRITTER } from './sprites';
+import { MAPS } from '../logic/world';
+import { PEOPLE, TILES } from './tiles';
 
 describe('font', () => {
   it('has a 7-row glyph for every character', () => {
@@ -14,11 +16,27 @@ describe('font', () => {
   });
 });
 
+function expectGrid(grid: string[], size: number, shades: RegExp, name: string): void {
+  expect(grid, name).toHaveLength(size);
+  for (const row of grid) {
+    expect(row, name).toHaveLength(size);
+    expect(row, name).toMatch(shades);
+  }
+}
+
 describe('sprites', () => {
   it('uses only the four shades and transparency, in equal rows', () => {
-    for (const row of TITLE_CRITTER) {
-      expect(row).toHaveLength(TITLE_CRITTER[0].length);
-      expect(row).toMatch(/^[.0-3]+$/);
+    expectGrid(TITLE_CRITTER, 16, /^[.0-3]+$/, 'title critter');
+    for (const [name, grid] of Object.entries(PEOPLE)) expectGrid(grid, 16, /^[.0-3]+$/, name);
+  });
+
+  it('draws opaque 8x8 or 16x16 tiles', () => {
+    for (const [name, grid] of Object.entries(TILES)) expectGrid(grid, grid.length === 8 ? 8 : 16, /^[0-3]+$/, name);
+  });
+
+  it('has art for every tile the maps use', () => {
+    for (const map of Object.values(MAPS)) {
+      for (const tile of map.rows.join('')) expect(TILES[tile], tile).toBeDefined();
     }
   });
 });
