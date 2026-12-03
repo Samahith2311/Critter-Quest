@@ -1,0 +1,49 @@
+let context: AudioContext | undefined;
+
+function audio(): AudioContext {
+  return (context ??= new AudioContext());
+}
+
+export function audioRunning(): boolean {
+  return audio().state === 'running';
+}
+
+/** Browsers start audio suspended; call this from a key or pointer event. */
+export function unlockAudio(): void {
+  if (!audioRunning()) void audio().resume();
+}
+
+function tone(midi: number, delay: number, length: number, type: OscillatorType, volume: number): void {
+  const ctx = audio();
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + length);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + length);
+}
+
+const BEAT = 0.14;
+
+// [midi note, start beat, length in beats]
+const LEAD = [[67, 0, 1], [71, 1, 1], [74, 2, 1], [79, 3, 2], [76, 5, 1], [74, 6, 1], [78, 7, 1], [79, 8, 4]];
+const BASS = [[43, 0, 3], [48, 3, 3], [50, 6, 2], [43, 8, 4]];
+
+export function playJingle(): void {
+  for (const [note, at, len] of LEAD) tone(note, at * BEAT, len * BEAT, 'square', 0.06);
+  for (const [note, at, len] of BASS) tone(note, at * BEAT, len * BEAT, 'triangle', 0.12);
+}
+
+export function playConfirm(): void {
+  tone(76, 0, 0.06, 'square', 0.05);
+  tone(83, 0.06, 0.1, 'square', 0.05);
+}
+
+export function playCancel(): void {
+  tone(64, 0, 0.06, 'square', 0.05);
+  tone(57, 0.06, 0.1, 'square', 0.05);
+}
