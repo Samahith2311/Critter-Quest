@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Critter Quest</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; overflow: hidden; background: #1a2130; }
+      body {
+        height: 100dvh;
+        display: grid;
+        grid-template: 'screen' minmax(0, 1fr) / minmax(0, 1fr);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      #screen { grid-area: screen; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      #pad, #actions { display: none; }
+      button {
+        width: 52px;
+        height: 52px;
+        border: 0;
+        border-radius: 8px;
+        background: #47635c;
+        color: #e6efc9;
+        font: bold 20px monospace;
+        touch-action: none;
+      }
+      button:active { background: #8fb08a; color: #1a2130; }
+
+      @media (pointer: coarse) {
+        body { grid-template: 'screen screen' minmax(0, 1fr) 'pad actions' auto / auto auto; }
+        #pad {
+          grid-area: pad;
+          display: grid;
+          grid-template-areas: '. up .' 'left . right' '. down .';
+          justify-self: start;
+          padding: 12px;
+        }
+        #actions { grid-area: actions; display: flex; gap: 12px; align-self: center; justify-self: end; padding: 12px; }
+        #actions button { width: 60px; height: 60px; border-radius: 50%; }
+      }
+      @media (pointer: coarse) and (orientation: landscape) {
+        body { grid-template: 'pad screen actions' minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
+        #pad { align-self: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="screen"></main>
+    <div id="pad">
+      <button type="button" data-button="up" aria-label="Up" style="grid-area: up">&#9650;</button>
+      <button type="button" data-button="left" aria-label="Left" style="grid-area: left">&#9664;</button>
+      <button type="button" data-button="right" aria-label="Right" style="grid-area: right">&#9654;</button>
+      <button type="button" data-button="down" aria-label="Down" style="grid-area: down">&#9660;</button>
+    </div>
+    <div id="actions">
+      <button type="button" data-button="cancel" aria-label="Cancel">B</button>
+      <button type="button" data-button="confirm" aria-label="Confirm">A</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
