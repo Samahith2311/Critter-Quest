@@ -4,10 +4,12 @@ import { createSprite, drawGrid } from '../art/sprites';
 import { PEOPLE, TILES } from '../art/tiles';
 import { playBlip, playBump, playDoor, playEncounter } from '../audio/sound';
 import { input, type Direction } from '../input';
+import { pickWild } from '../logic/creature';
 import {
   canWalk, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Warp,
 } from '../logic/world';
 import { GAME_HEIGHT, GAME_WIDTH } from '../screen';
+import type { BattleData } from './BattleScene';
 import { Dialog } from './dialog';
 
 const TILE = 16;
@@ -37,8 +39,9 @@ export class WorldScene extends Phaser.Scene {
     super('world');
   }
 
-  create(data: Partial<Location>): void {
-    this.location = { ...(data.map ? (data as Location) : START) };
+  create(data: Partial<Location> & { message?: string }): void {
+    const { message, ...location } = data;
+    this.location = { ...(location.map ? (location as Location) : START) };
     this.map = MAPS[this.location.map];
     this.busy = false;
     this.walking = false;
@@ -62,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
       .startFollow(this.player, true, 1, 1, -TILE / 2, -TILE / 2);
 
     this.dialog = new Dialog(this);
+    if (message) this.dialog.show(message);
     this.cover = this.add
       .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Number.parseInt(PALETTE[0].slice(1), 16))
       .setOrigin(0)
@@ -158,11 +162,8 @@ export class WorldScene extends Phaser.Scene {
     this.place();
     playEncounter();
     this.time.addEvent({ delay: 100, repeat: 5, callback: () => this.cover.setVisible(!this.cover.visible) });
-    this.time.delayedCall(700, () => {
-      this.cover.setVisible(false);
-      this.busy = false;
-      this.dialog.show('A wild critter rustles in the grass! Battles arrive in Phase 3.');
-    });
+    const battle: BattleData = { foe: pickWild(this.map.wild!), from: { ...this.location } };
+    this.time.delayedCall(700, () => this.scene.start('battle', battle));
   }
 
   private place(): void {

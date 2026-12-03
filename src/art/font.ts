@@ -13,7 +13,7 @@ export const GLYPHS: Record<string, string> = {
   0: 'ehjlphe', 1: '4c4444e', 2: 'eh1248v', 3: 'v2421he', 4: '26aiv22',
   5: 'vgu11he', 6: '68guhhe', 7: 'v124888', 8: 'ehhehhe', 9: 'ehhf12c',
   '.': '00000cc', ',': '0000c48', '!': '4444404', '?': 'eh12404', "'": 'c480000',
-  '-': '000v000', ':': '0cc0cc0', '/': '01248g0',
+  '-': '000v000', ':': '0cc0cc0', '/': '01248g0', '>': '8421248',
 };
 
 export const FONT_CHARS = Object.keys(GLYPHS).join('');

@@ -17,6 +17,7 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 - **Stats:** HP, Attack, Defense, Speed.
 - **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
 - **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
+- **Battle choices:** moves always hit and have unlimited uses. Switching, items and running happen before the foe's move. Escape chance is 0.75 × your Speed / foe Speed, kept between 0.25 and 1. The foe picks its strongest move against you 80% of the time and a random one otherwise.
 - **Save:** one slot in `localStorage`, versioned and validated on load.
 
 ## Phases

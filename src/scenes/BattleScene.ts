@@ -1,0 +1,207 @@
+import * as Phaser from 'phaser';
+import { CREATURE_ART, mirror } from '../art/creatures';
+import { FONT_KEY } from '../art/font';
+import { createSprite } from '../art/sprites';
+import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound';
+import { input, type Direction } from '../input';
+import { canSwitch, nameOf, startBattle, takeTurn, type Action, type Battle, type BattleEvent } from '../logic/battle';
+import { healParty, ITEMS, MOVES, player, type Creature } from '../logic/creature';
+import { moveCursor } from '../logic/menu';
+import { paginate, START, type Location } from '../logic/world';
+import { colour, drawBox } from './dialog';
+
+export interface BattleData { foe: Creature; from: Location }
+
+type Mode = 'message' | 'main' | 'moves' | 'items' | 'team' | 'target';
+type Page = { lines: string[]; event: BattleEvent };
+
+const SOUNDS = { hit: playHit, faint: playFaint, heal: playHeal };
+const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+
+export class BattleScene extends Phaser.Scene {
+  private battle!: Battle;
+  private from!: Location;
+  private pages: Page[] = [];
+  private mode: Mode = 'message';
+  private cursor = 0;
+  private item = ''; // chosen item while picking its target
+
+  constructor() {
+    super('battle');
+  }
+
+  create({ foe, from }: BattleData): void {
+    this.from = from;
+    this.battle = startBattle(player, foe);
+    for (const [id, half] of Object.entries(CREATURE_ART)) createSprite(this, `critter-${id}`, mirror(half));
+    const mine = player.party[this.battle.active];
+    const view = { active: this.battle.active, hp: mine.hp, foeHp: foe.hp };
+    this.show([
+      { ...view, text: `A wild ${nameOf(foe)} leaps out!` },
+      { ...view, text: `${nameOf(mine)} steps up!` },
+    ]);
+  }
+
+  update(): void {
+    const direction = DIRECTIONS.find((d) => input.takePressed(d));
+    const confirm = input.takePressed('confirm');
+    const cancel = input.takePressed('cancel');
+
+    if (this.mode === 'message') {
+      if (confirm || cancel) this.nextPage();
+      return;
+    }
+    if (direction) {
+      const list = this.mode === 'team' || this.mode === 'target';
+      this.cursor = moveCursor(this.cursor, direction, this.options().length, list ? 1 : 2);
+      this.draw();
+    } else if (confirm) this.choose();
+    else if (cancel && this.mode !== 'main' && !this.battle.mustSwitch) {
+      playBlip();
+      this.open(this.mode === 'target' ? 'items' : 'main');
+    }
+  }
+
+  /** Queues messages; each one carries the HP to display with it. */
+  private show(events: BattleEvent[]): void {
+    this.pages = events.flatMap((event) =>
+      paginate(event.text.toUpperCase()).map((lines, i) => ({ lines, event: i ? { ...event, sound: undefined } : event })),
+    );
+    this.mode = 'message';
+    this.startPage();
+  }
+
+  private startPage(): void {
+    const sound = this.pages[0]?.event.sound;
+    if (sound) SOUNDS[sound]();
+    this.draw();
+  }
+
+  private nextPage(): void {
+    playBlip();
+    this.pages.shift();
+    if (this.pages.length) this.startPage();
+    else if (this.battle.outcome) this.leave();
+    else this.open(this.battle.mustSwitch ? 'team' : 'main');
+  }
+
+  private open(mode: Mode): void {
+    this.mode = mode;
+    this.cursor = 0;
+    this.draw();
+  }
+
+  private ownedItems(): string[] {
+    return Object.keys(player.bag).filter((id) => player.bag[id] > 0);
+  }
+
+  private options(): string[] {
+    switch (this.mode) {
+      case 'main':
+        return ['FIGHT', 'ITEM', 'TEAM', 'RUN'];
+      case 'moves':
+        return player.party[this.battle.active].moves.map((id) => MOVES[id].name);
+      case 'items':
+        return this.ownedItems().map((id) => `${ITEMS[id].name} X${player.bag[id]}`);
+      default:
+        return player.party.map((c) => `${nameOf(c).padEnd(10)}LV${c.level} ${c.hp}/${c.maxHp}`);
+    }
+  }
+
+  private choose(): void {
+    playBlip();
+    const { cursor } = this;
+    switch (this.mode) {
+      case 'main':
+        if (cursor === 0) this.open('moves');
+        else if (cursor === 1) {
+          if (this.ownedItems().length) this.open('items');
+          else playBump();
+        } else if (cursor === 2) this.open('team');
+        else this.act({ kind: 'run' });
+        break;
+      case 'moves':
+        this.act({ kind: 'move', move: player.party[this.battle.active].moves[cursor] });
+        break;
+      case 'items':
+        this.item = this.ownedItems()[cursor];
+        this.open('target');
+        break;
+      case 'target':
+        this.act({ kind: 'item', item: this.item, index: cursor });
+        break;
+      case 'team':
+        if (canSwitch(this.battle, cursor)) this.act({ kind: 'switch', index: cursor });
+        else playBump();
+        break;
+    }
+  }
+
+  private act(action: Action): void {
+    this.show(takeTurn(this.battle, action));
+  }
+
+  private leave(): void {
+    if (this.battle.outcome === 'lost') {
+      healParty(player.party);
+      this.scene.start('world', { ...START, message: 'You hurry back to Mosswick, and your team recovers.' });
+    } else {
+      this.scene.start('world', this.from);
+    }
+  }
+
+  private text(x: number, y: number, value: string): void {
+    this.add.bitmapText(x, y, FONT_KEY, value.toUpperCase());
+  }
+
+  /** Name, level and HP bar. */
+  private status(x: number, y: number, creature: Creature, hp: number): void {
+    this.text(x, y, nameOf(creature));
+    this.text(x, y + 10, `LV${creature.level}`);
+    const bar = this.add.graphics();
+    bar.fillStyle(colour(0)).fillRect(x, y + 20, 66, 5);
+    bar.fillStyle(colour(3)).fillRect(x + 1, y + 21, 64, 3);
+    bar.fillStyle(colour(1)).fillRect(x + 1, y + 21, Math.ceil((64 * hp) / creature.maxHp), 3);
+  }
+
+  /** Redraws the whole screen; it only changes on button presses. */
+  private draw(): void {
+    this.children.removeAll(true);
+    const options = this.mode === 'message' ? [] : this.options();
+
+    if (this.mode === 'team' || this.mode === 'target') {
+      this.text(8, 8, this.mode === 'team' ? 'SEND OUT WHO?' : 'USE IT ON WHO?');
+      options.forEach((option, i) => this.text(8, 28 + i * 14, `${i === this.cursor ? '>' : ' '}${option}`));
+      if (!this.battle.mustSwitch) this.text(8, 132, 'X OR B: BACK');
+      return;
+    }
+
+    const view = this.pages[0]?.event ?? {
+      active: this.battle.active,
+      hp: player.party[this.battle.active].hp,
+      foeHp: this.battle.foe.hp,
+    };
+    const mine = player.party[view.active];
+
+    this.status(4, 4, this.battle.foe, view.foeHp);
+    if (view.foeHp > 0) this.add.image(104, 2, `critter-${this.battle.foe.species}`).setOrigin(0).setScale(3);
+    if (view.hp > 0) this.add.image(8, 54, `critter-${mine.species}`).setOrigin(0).setScale(3);
+    this.status(86, 56, mine, view.hp);
+    this.text(86, 83, `${view.hp}/${mine.maxHp}`);
+
+    if (this.mode === 'moves') {
+      const move = MOVES[mine.moves[this.cursor]];
+      this.text(62, 94, `${move.type} ${move.power}`);
+    }
+
+    drawBox(this);
+    if (this.mode === 'message') {
+      this.pages[0]?.lines.forEach((line, i) => this.text(8, 112 + i * 12, line));
+      return;
+    }
+    // Two columns inside the box; move names are up to 12 characters wide.
+    options.forEach((option, i) => {
+      this.text(i % 2 ? 82 : 4, 112 + Math.floor(i / 2) * 14, `${i === this.cursor ? '>' : ' '}${option}`);
+    });
+  }
+}
