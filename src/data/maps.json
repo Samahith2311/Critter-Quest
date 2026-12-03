@@ -1,0 +1,96 @@
+{
+  "town": {
+    "rows": [
+      "TTTTTTT,,TTTTTTT",
+      "T......,,......T",
+      "T......,,S.....T",
+      "T.RRRR.,,.RRRRRT",
+      "T.RRRR.,,.RRRRRT",
+      "T.HDHH.,,.HHDHHT",
+      "T..,...,,...,S.T",
+      "T..,,,,,,,,,,..T",
+      "T......,,......T",
+      "T.WWWW.,,......T",
+      "T.WWWW.........T",
+      "T.WWWW.....TT..T",
+      "T..............T",
+      "TTTTTTTTTTTTTTTT"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 7, "y": 0, "to": "route", "tx": 7, "ty": 18, "facing": "up" },
+      { "x": 8, "y": 0, "to": "route", "tx": 8, "ty": 18, "facing": "up" },
+      { "x": 12, "y": 5, "to": "hall", "tx": 4, "ty": 9, "facing": "up" }
+    ],
+    "signs": [
+      { "x": 9, "y": 2, "text": "NORTH: FERNWAY ROUTE. MIND THE TALL GRASS!" },
+      { "x": 13, "y": 6, "text": "MOSSWICK TRIAL HALL. ALL KEEPERS WELCOME." },
+      { "x": 3, "y": 5, "text": "REST HOUSE. CLOSED FOR REPAIRS." }
+    ],
+    "npcs": [
+      { "x": 5, "y": 8, "facing": "right", "text": "WELCOME TO MOSSWICK! THE TRIAL HALL IS THE BIG HOUSE TO THE EAST." },
+      { "x": 11, "y": 10, "facing": "left", "text": "TALL GRASS ON FERNWAY HIDES WILD CRITTERS. THEY RUSTLE WHEN THEY NOTICE YOU." }
+    ]
+  },
+  "route": {
+    "rows": [
+      "TTTTTTTTTTTTTTTT",
+      "T....S.........T",
+      "T.;;;;....;;;..T",
+      "T.;;;;....;;;..T",
+      "T.....TTTTTTTTTT",
+      "T.,,,,,,.......T",
+      "T.,....,.;;;;;.T",
+      "T.,....,.;;;;;.T",
+      "TTTTT..,.;;;;;.T",
+      "T......,.......T",
+      "T.;;;;.,.......T",
+      "T.;;;;.,,,,,...T",
+      "T.;;;;.....,...T",
+      "T..........,.TTT",
+      "TTTTTTT;;..,...T",
+      "T......;;..,...T",
+      "T..WWW.;;..,...T",
+      "T..WWW.,,,,,...T",
+      "T......,,......T",
+      "TTTTTTT,,TTTTTTT"
+    ],
+    "encounterRate": 0.12,
+    "warps": [
+      { "x": 7, "y": 19, "to": "town", "tx": 7, "ty": 1, "facing": "down" },
+      { "x": 8, "y": 19, "to": "town", "tx": 8, "ty": 1, "facing": "down" }
+    ],
+    "signs": [
+      { "x": 5, "y": 1, "text": "FERNWAY ENDS HERE. THE NORTH ROAD IS BLOCKED BY FALLEN TREES." }
+    ],
+    "npcs": [
+      { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. IT WAS GONE IN A BLINK." },
+      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. STAY ON THE PATH IF YOU ARE IN A HURRY." }
+    ]
+  },
+  "hall": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFPFFFFPFB",
+      "BFFFFFFFFB",
+      "BPPPFFPPPB",
+      "BFFFFFFFFB",
+      "BFPFFFFPFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 10, "to": "town", "tx": 12, "ty": 6, "facing": "down" },
+      { "x": 5, "y": 10, "to": "town", "tx": 12, "ty": 6, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. COME BACK WHEN YOU HAVE A CRITTER OF YOUR OWN." },
+      { "x": 7, "y": 8, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" }
+    ]
+  }
+}
