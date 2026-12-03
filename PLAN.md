@@ -1,0 +1,29 @@
+# Plan
+
+Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait for the user's OK.
+
+## Layout
+
+- `src/logic/`: pure TypeScript with no Phaser imports (battle, catch, XP, party, save). Unit-tested.
+- `src/scenes/`: Phaser scenes.
+- `src/data/*.json`: creatures, moves, types, items, maps.
+- `src/art/`, `src/audio/`: pixel art as character grids turned into textures at runtime; sound made with Web Audio oscillators. No binary assets.
+
+## Design
+
+- **Types:** Ember, Brine, Moss, Gale. Ember beats Moss, Moss beats Brine, Brine beats Ember and Gale, Gale beats Moss.
+- **Creatures (9):** three starters (Ember, Brine, Moss) that each evolve once (6), one two-stage Gale line (2), and one rare single-stage creature (1).
+- **Moves:** 16, four per type.
+- **Stats:** HP, Attack, Defense, Speed.
+- **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
+- **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
+- **Save:** one slot in `localStorage`, versioned and validated on load.
+
+## Phases
+
+1. **Setup and title screen:** Vite + TypeScript + Phaser 4 + Vitest, 160x144 canvas with integer scaling, palette, pixel font, input mapping (keys and touch buttons), title screen with a jingle.
+2. **Overworld:** JSON maps for town, route and gym; 16px grid movement, collisions, camera, doors, signs, NPC dialogue, tall-grass encounter trigger.
+3. **Battles:** turn-based, max 4 moves, speed order, HP bars, type chart, enemy AI, switch, items, run. Tests for damage, turn order and type chart.
+4. **Collection:** starter choice, catching, party of 6, storage, XP, levels, new moves, evolution, Field Guide. Tests for catching and XP.
+5. **World loop:** Keepers, Trial Hall leader and badge, shop, Rest House, pause menu, save/load, ending screen. Tests for save.
+6. **Finish:** polish, bug fixing, production build, launch.
