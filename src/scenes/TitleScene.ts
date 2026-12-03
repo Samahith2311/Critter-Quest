@@ -34,6 +34,6 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
     playConfirm();
-    this.scene.start('start');
+    this.scene.start('world');
   }
 }

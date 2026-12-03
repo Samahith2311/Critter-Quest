@@ -2,8 +2,8 @@ import * as Phaser from 'phaser';
 import { PALETTE } from './art/palette';
 import { unlockAudio } from './audio/sound';
 import { bindInput, input } from './input';
-import { StartScene } from './scenes/StartScene';
 import { TitleScene } from './scenes/TitleScene';
+import { WorldScene } from './scenes/WorldScene';
 import { GAME_HEIGHT, GAME_WIDTH, pixelZoom } from './screen';
 
 const parent = document.getElementById('screen')!;
@@ -13,7 +13,7 @@ bindInput();
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent,
   width: GAME_WIDTH,
@@ -23,11 +23,14 @@ new Phaser.Game({
   banner: false,
   audio: { noAudio: true }, // sound is generated in audio/sound.ts
   scale: { mode: Phaser.Scale.NONE, zoom: zoom() },
-  scene: [TitleScene, StartScene],
+  scene: [TitleScene, WorldScene],
   callbacks: {
-    postBoot: (game) => {
-      new ResizeObserver(() => game.scale.setZoom(zoom())).observe(parent);
-      game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
+    postBoot: (booted) => {
+      new ResizeObserver(() => booted.scale.setZoom(zoom())).observe(parent);
+      booted.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
     },
   },
 });
+
+// Lets play-test scripts read the game state; removed from production builds.
+if (import.meta.env.DEV) Object.assign(window, { game });
