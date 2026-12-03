@@ -1,0 +1,6 @@
+{
+  "ember": { "moss": 2, "brine": 0.5 },
+  "brine": { "ember": 2, "gale": 2, "moss": 0.5 },
+  "moss": { "brine": 2, "ember": 0.5, "gale": 0.5 },
+  "gale": { "moss": 2, "brine": 0.5 }
+}

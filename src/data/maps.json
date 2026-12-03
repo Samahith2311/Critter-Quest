@@ -56,6 +56,13 @@
       "TTTTTTT,,TTTTTTT"
     ],
     "encounterRate": 0.12,
+    "wild": [
+      { "species": "pipwing", "weight": 48, "min": 8, "max": 11 },
+      { "species": "mossop", "weight": 20, "min": 8, "max": 11 },
+      { "species": "brinny", "weight": 15, "min": 8, "max": 11 },
+      { "species": "kindlet", "weight": 15, "min": 8, "max": 11 },
+      { "species": "lanterlo", "weight": 2, "min": 11, "max": 12 }
+    ],
     "warps": [
       { "x": 7, "y": 19, "to": "town", "tx": 7, "ty": 1, "facing": "down" },
       { "x": 8, "y": 19, "to": "town", "tx": 8, "ty": 1, "facing": "down" }

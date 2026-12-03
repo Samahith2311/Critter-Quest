@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+import { FONT_CHARS } from '../art/font';
+import { CREATURE_ART } from '../art/creatures';
+import { chooseFoeMove, damage, fleeChance, startBattle, takeTurn } from './battle';
+import { createCreature, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, type Player } from './creature';
+import { moveCursor } from './menu';
+import { MAPS } from './world';
+
+/** Never crits, always rolls the highest damage, and the foe takes its best move. */
+const high = () => 0.99;
+
+const newPlayer = (...ids: string[]): Player => ({
+  party: ids.map((id) => createCreature(id, 12)),
+  bag: { tonic: 1 },
+});
+
+describe('data', () => {
+  it('has 9 creatures, 4 types and 16 moves', () => {
+    expect(Object.keys(SPECIES)).toHaveLength(9);
+    expect(Object.keys(TYPES)).toHaveLength(4);
+    expect(Object.keys(MOVES)).toHaveLength(16);
+  });
+
+  it('only refers to things that exist, with names the font can show', () => {
+    for (const [id, species] of Object.entries(SPECIES)) {
+      expect(TYPES[species.type], id).toBeDefined();
+      expect(CREATURE_ART[id], id).toHaveLength(16);
+      for (const row of CREATURE_ART[id]) expect(row, id).toMatch(/^[.0-3]{8}$/);
+      for (const [, move] of species.learnset) expect(MOVES[move], move).toBeDefined();
+    }
+    for (const { name } of [...Object.values(SPECIES), ...Object.values(MOVES), ...Object.values(ITEMS)]) {
+      expect(name.length, name).toBeLessThanOrEqual(12);
+      for (const ch of name.toUpperCase()) expect(FONT_CHARS, name).toContain(ch);
+    }
+  });
+
+  it('lists known wild creatures wherever encounters happen', () => {
+    for (const map of Object.values(MAPS)) {
+      if (map.encounterRate === 0) continue;
+      expect(map.wild?.length).toBeGreaterThan(0);
+      for (const wild of map.wild!) expect(SPECIES[wild.species]).toBeDefined();
+    }
+  });
+});
+
+describe('creatures', () => {
+  it('derives stats from level', () => {
+    expect(createCreature('kindlet', 12)).toMatchObject({ hp: 32, maxHp: 32, atk: 18, def: 14, spd: 19 });
+  });
+
+  it('knows at most the four newest moves', () => {
+    expect(createCreature('kindlet', 1).moves).toEqual(['coalNip']);
+    expect(createCreature('kindlet', 20).moves).toEqual(['draftPeck', 'sootPuff', 'kilnRush', 'pyreCrash']);
+  });
+
+  it('picks wild creatures by weight within the level range', () => {
+    const table = [
+      { species: 'pipwing', weight: 3, min: 8, max: 10 },
+      { species: 'lanterlo', weight: 1, min: 11, max: 11 },
+    ];
+    expect(pickWild(table, () => 0)).toMatchObject({ species: 'pipwing', level: 8 });
+    expect(pickWild(table, high)).toMatchObject({ species: 'lanterlo', level: 11 });
+  });
+});
+
+describe('type chart', () => {
+  it('matches the plan', () => {
+    const strong = [['ember', 'moss'], ['moss', 'brine'], ['brine', 'ember'], ['brine', 'gale'], ['gale', 'moss']] as const;
+    for (const [attack, defend] of strong) {
+      expect(typeMultiplier(attack, defend), `${attack}>${defend}`).toBe(2);
+      expect(typeMultiplier(defend, attack), `${defend}<${attack}`).toBe(0.5);
+    }
+    expect(typeMultiplier('ember', 'ember')).toBe(1);
+    expect(typeMultiplier('ember', 'gale')).toBe(1);
+  });
+});
+
+describe('damage', () => {
+  it('follows the formula', () => {
+    expect(damage(10, 1, 50, 20, 20, 1, 1, 255)).toBe(8);
+    expect(damage(10, 2, 50, 20, 20, 1, 1, 255)).toBe(12);
+    expect(damage(10, 1, 50, 20, 20, 1.5, 2, 255)).toBe(24);
+    expect(damage(10, 1, 50, 20, 20, 1, 1, 217)).toBe(6);
+  });
+
+  it('does at least 1, unless the target is immune', () => {
+    expect(damage(1, 1, 1, 1, 100, 1, 0.5, 217)).toBe(1);
+    expect(damage(10, 1, 50, 20, 20, 1, 0, 255)).toBe(0);
+  });
+});
+
+describe('turns', () => {
+  it('lets the faster creature move first', () => {
+    const fast = takeTurn(startBattle(newPlayer('pipwing'), createCreature('mossop', 8)), { kind: 'move', move: 'draftPeck' }, high);
+    expect(fast[0].text).toBe('Pipwing used Draft Peck!');
+    const slow = takeTurn(startBattle(newPlayer('mossop'), createCreature('pipwing', 12)), { kind: 'move', move: 'burrToss' }, high);
+    expect(slow[0].text).toMatch(/^Wild Pipwing used/);
+  });
+
+  it('stops a knocked out creature from acting and wins the battle', () => {
+    const foe = createCreature('mossop', 8);
+    foe.hp = 1;
+    const battle = startBattle(newPlayer('kindlet'), foe);
+    const log = takeTurn(battle, { kind: 'move', move: 'coalNip' }, high);
+    expect(battle.outcome).toBe('won');
+    expect(log.some((e) => e.text.startsWith('Wild Mossop used'))).toBe(false);
+  });
+
+  it('asks for a new creature after a knock out, without a free hit', () => {
+    const player = newPlayer('mossop', 'brinny');
+    player.party[0].hp = 1;
+    const battle = startBattle(player, createCreature('pipwing', 12));
+    takeTurn(battle, { kind: 'move', move: 'burrToss' }, high);
+    expect(battle.mustSwitch).toBe(true);
+    expect(takeTurn(battle, { kind: 'move', move: 'burrToss' }, high)).toEqual([]);
+    takeTurn(battle, { kind: 'switch', index: 1 }, high);
+    expect(battle).toMatchObject({ active: 1, mustSwitch: false });
+    expect(player.party[1].hp).toBe(player.party[1].maxHp);
+  });
+
+  it('is lost when the whole team is down', () => {
+    const player = newPlayer('mossop');
+    player.party[0].hp = 1;
+    const battle = startBattle(player, createCreature('pipwing', 12));
+    takeTurn(battle, { kind: 'move', move: 'burrToss' }, high);
+    expect(battle.outcome).toBe('lost');
+  });
+
+  it('starts with the first creature that can still fight', () => {
+    const player = newPlayer('mossop', 'brinny');
+    player.party[0].hp = 0;
+    expect(startBattle(player, createCreature('pipwing', 8)).active).toBe(1);
+  });
+
+  it('gives the foe a turn after a switch', () => {
+    const player = newPlayer('mossop', 'brinny');
+    takeTurn(startBattle(player, createCreature('pipwing', 12)), { kind: 'switch', index: 1 }, high);
+    expect(player.party[1].hp).toBeLessThan(player.party[1].maxHp);
+  });
+
+  it('uses up an item and a turn only when it does something', () => {
+    const player = newPlayer('brinny');
+    const battle = startBattle(player, createCreature('pipwing', 8));
+    takeTurn(battle, { kind: 'item', item: 'tonic', index: 0 }, high);
+    expect(player.bag.tonic).toBe(1);
+    expect(player.party[0].hp).toBe(player.party[0].maxHp);
+    player.party[0].hp = 5;
+    const log = takeTurn(battle, { kind: 'item', item: 'tonic', index: 0 }, high);
+    expect(player.bag.tonic).toBe(0);
+    expect(log[0].hp).toBe(25);
+    expect(log.length).toBeGreaterThan(1);
+  });
+
+  it('can flee, or lose the turn trying', () => {
+    expect(fleeChance(20, 10)).toBe(1);
+    expect(fleeChance(10, 10)).toBe(0.75);
+    expect(fleeChance(1, 100)).toBe(0.25);
+    const away = startBattle(newPlayer('mossop'), createCreature('pipwing', 12));
+    takeTurn(away, { kind: 'run' }, () => 0);
+    expect(away.outcome).toBe('fled');
+    const player = newPlayer('mossop');
+    const stuck = startBattle(player, createCreature('pipwing', 12));
+    takeTurn(stuck, { kind: 'run' }, high);
+    expect(stuck.outcome).toBeNull();
+    expect(player.party[0].hp).toBeLessThan(player.party[0].maxHp);
+  });
+});
+
+describe('enemy AI', () => {
+  it('usually takes the strongest move against its target', () => {
+    const foe = createCreature('brinny', 12); // Salt Spit, Burr Toss, Foam Slap, Undertow
+    expect(chooseFoeMove(foe, createCreature('kindlet', 12), high)).toBe('undertow');
+    expect(chooseFoeMove(foe, createCreature('brinny', 12), () => 0)).toBe('saltSpit');
+  });
+});
+
+describe('menu cursor', () => {
+  it('moves around a two-column grid without leaving it', () => {
+    expect(moveCursor(0, 'right', 4, 2)).toBe(1);
+    expect(moveCursor(1, 'down', 4, 2)).toBe(3);
+    expect(moveCursor(1, 'right', 4, 2)).toBe(1);
+    expect(moveCursor(0, 'up', 4, 2)).toBe(0);
+    expect(moveCursor(1, 'down', 3, 2)).toBe(1);
+  });
+
+  it('moves up and down a list', () => {
+    expect(moveCursor(0, 'down', 3, 1)).toBe(1);
+    expect(moveCursor(2, 'down', 3, 1)).toBe(2);
+    expect(moveCursor(2, 'left', 3, 1)).toBe(2);
+  });
+});

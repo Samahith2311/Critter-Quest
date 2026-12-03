@@ -1,0 +1,153 @@
+import { ITEMS, MOVES, SPECIES, typeMultiplier, type Creature, type Player } from './creature';
+
+const CRIT_CHANCE = 1 / 16;
+const SAME_TYPE_BONUS = 1.5;
+const AI_RANDOM_CHANCE = 0.2;
+
+export type Action =
+  | { kind: 'move'; move: string }
+  | { kind: 'switch'; index: number }
+  | { kind: 'item'; item: string; index: number }
+  | { kind: 'run' };
+
+/** One message, with what the screen should show while it is up. */
+export interface BattleEvent {
+  text: string;
+  sound?: 'hit' | 'faint' | 'heal';
+  active: number;
+  hp: number;
+  foeHp: number;
+}
+
+export interface Battle {
+  player: Player;
+  foe: Creature;
+  active: number;
+  mustSwitch: boolean;
+  outcome: 'won' | 'lost' | 'fled' | null;
+}
+
+type Say = (text: string, sound?: BattleEvent['sound']) => void;
+
+export function damage(
+  level: number, crit: 1 | 2, power: number, atk: number, def: number,
+  sameTypeBonus: number, effect: number, roll: number, // roll: 217..255
+): number {
+  if (effect === 0) return 0;
+  const base = ((((2 * level * crit) / 5 + 2) * power * atk) / def) / 50 + 2;
+  return Math.max(1, Math.floor((base * sameTypeBonus * effect * roll) / 255));
+}
+
+export const fleeChance = (mine: number, theirs: number): number => Math.min(1, Math.max(0.25, (0.75 * mine) / theirs));
+
+export const nameOf = (creature: Creature): string => SPECIES[creature.species].name;
+
+const bonus = (attacker: Creature, move: string) =>
+  MOVES[move].type === SPECIES[attacker.species].type ? SAME_TYPE_BONUS : 1;
+
+export function chooseFoeMove(foe: Creature, target: Creature, random = Math.random): string {
+  if (random() < AI_RANDOM_CHANCE) return foe.moves[Math.floor(random() * foe.moves.length)];
+  const score = (move: string) =>
+    MOVES[move].power * bonus(foe, move) * typeMultiplier(MOVES[move].type, SPECIES[target.species].type);
+  return foe.moves.reduce((best, move) => (score(move) > score(best) ? move : best));
+}
+
+export function startBattle(player: Player, foe: Creature): Battle {
+  const active = Math.max(0, player.party.findIndex((c) => c.hp > 0));
+  return { player, foe, active, mustSwitch: false, outcome: null };
+}
+
+export function canSwitch(battle: Battle, index: number): boolean {
+  return index !== battle.active && (battle.player.party[index]?.hp ?? 0) > 0;
+}
+
+function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: () => number): void {
+  const mine = battle.player.party[battle.active];
+  const [attacker, defender] = byFoe ? [battle.foe, mine] : [mine, battle.foe];
+  const label = (creature: Creature) => (creature === battle.foe ? `Wild ${nameOf(creature)}` : nameOf(creature));
+
+  const { name, power, type } = MOVES[move];
+  const crit = random() < CRIT_CHANCE ? 2 : 1;
+  const effect = typeMultiplier(type, SPECIES[defender.species].type);
+  const roll = 217 + Math.floor(random() * 39);
+  const dealt = damage(attacker.level, crit, power, attacker.atk, defender.def, bonus(attacker, move), effect, roll);
+  defender.hp = Math.max(0, defender.hp - dealt);
+
+  say(`${label(attacker)} used ${name}!`, 'hit');
+  if (crit === 2) say('A sharp hit!');
+  if (effect > 1) say('It hits hard!');
+  if (effect < 1) say('It barely stings.');
+  if (defender.hp > 0) return;
+
+  say(`${label(defender)} is knocked out!`, 'faint');
+  if (defender === battle.foe) {
+    battle.outcome = 'won';
+    say('You win the battle!');
+  } else if (battle.player.party.some((c) => c.hp > 0)) {
+    battle.mustSwitch = true;
+  } else {
+    battle.outcome = 'lost';
+    say('Your whole team is knocked out!');
+  }
+}
+
+/** Resolves one player action and the foe's answer, changing `battle` as it goes. */
+export function takeTurn(battle: Battle, action: Action, random = Math.random): BattleEvent[] {
+  const { player, foe } = battle;
+  const log: BattleEvent[] = [];
+  const mine = () => player.party[battle.active];
+  const say: Say = (text, sound) =>
+    log.push({ text, sound, active: battle.active, hp: mine().hp, foeHp: foe.hp });
+  const foeTurn = () => attack(battle, true, chooseFoeMove(foe, mine(), random), say, random);
+
+  if (battle.outcome) return log;
+  if (battle.mustSwitch && action.kind !== 'switch') return log;
+
+  switch (action.kind) {
+    case 'switch': {
+      if (!canSwitch(battle, action.index)) break;
+      const forced = battle.mustSwitch;
+      battle.active = action.index;
+      battle.mustSwitch = false;
+      say(`${nameOf(mine())} steps up!`);
+      if (!forced) foeTurn();
+      break;
+    }
+    case 'run':
+      if (random() < fleeChance(mine().spd, foe.spd)) {
+        battle.outcome = 'fled';
+        say('You slip away.');
+      } else {
+        say("You can't get away!");
+        foeTurn();
+      }
+      break;
+    case 'item': {
+      const item = ITEMS[action.item];
+      const target = player.party[action.index];
+      if (!(player.bag[action.item] > 0) || !target || target.hp <= 0 || target.hp >= target.maxHp) {
+        say('It would have no effect.'); // not used up, and no turn lost
+        break;
+      }
+      const healed = Math.min(item.heal, target.maxHp - target.hp);
+      target.hp += healed;
+      player.bag[action.item]--;
+      say(`${nameOf(target)} drinks a ${item.name} and gets ${healed} HP back.`, 'heal');
+      foeTurn();
+      break;
+    }
+    case 'move': {
+      if (!mine().moves.includes(action.move)) break;
+      const foeMove = chooseFoeMove(foe, mine(), random);
+      const first = mine().spd > foe.spd || (mine().spd === foe.spd && random() < 0.5);
+      for (const byFoe of first ? [false, true] : [true, false]) {
+        // A knocked out creature does not act.
+        if ((byFoe ? foe : mine()).hp > 0 && !battle.outcome && !battle.mustSwitch) {
+          attack(battle, byFoe, byFoe ? foeMove : action.move, say, random);
+        }
+      }
+      break;
+    }
+  }
+  return log;
+}

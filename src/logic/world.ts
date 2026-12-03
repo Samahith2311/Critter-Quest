@@ -1,5 +1,6 @@
 import data from '../data/maps.json';
 import type { Direction } from '../input';
+import type { Wild } from './creature';
 
 export interface Warp { x: number; y: number; to: string; tx: number; ty: number; facing: Direction }
 export interface Sign { x: number; y: number; text: string }
@@ -7,6 +8,7 @@ export interface Npc extends Sign { facing: Direction }
 export interface GameMap {
   rows: string[]; // one character per tile; see art/tiles.ts
   encounterRate: number;
+  wild?: Wild[]; // who appears in tall grass
   warps: Warp[];
   signs: Sign[];
   npcs: Npc[];

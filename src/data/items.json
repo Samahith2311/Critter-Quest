@@ -1,0 +1,4 @@
+{
+  "tonic": { "name": "Tonic", "heal": 20 },
+  "bigTonic": { "name": "Big Tonic", "heal": 50 }
+}
