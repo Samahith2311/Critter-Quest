@@ -58,8 +58,3 @@ export function playDoor(): void {
 export function playEncounter(): void {
   [72, 66, 72, 66, 72, 78].forEach((note, i) => tone(note, i * 0.1, 0.09, 'square', 0.06));
 }
-
-export function playCancel(): void {
-  tone(64, 0, 0.06, 'square', 0.05);
-  tone(57, 0.06, 0.1, 'square', 0.05);
-}

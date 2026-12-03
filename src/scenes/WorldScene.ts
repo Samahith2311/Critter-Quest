@@ -21,7 +21,7 @@ const swapShades = (rows: string[]) => rows.map((row) => row.replace(/[12]/g, (s
 const art = (facing: Direction) => (facing === 'left' || facing === 'right' ? 'side' : facing);
 
 export class WorldScene extends Phaser.Scene {
-  location!: Location;
+  private location!: Location;
   private map!: GameMap;
   private player!: Phaser.GameObjects.Image;
   private people: Phaser.GameObjects.Image[] = [];

@@ -90,7 +90,7 @@
     "signs": [],
     "npcs": [
       { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. COME BACK WHEN YOU HAVE A CRITTER OF YOUR OWN." },
-      { "x": 7, "y": 8, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" }
+      { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" }
     ]
   }
 }
