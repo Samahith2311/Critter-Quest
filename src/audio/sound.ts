@@ -47,6 +47,19 @@ export function playBlip(): void {
   tone(88, 0, 0.04, 'square', 0.03);
 }
 
+export function playHit(): void {
+  tone(45, 0, 0.05, 'sawtooth', 0.1);
+  tone(33, 0.04, 0.1, 'square', 0.08);
+}
+
+export function playFaint(): void {
+  [64, 59, 52, 40].forEach((note, i) => tone(note, i * 0.09, 0.1, 'square', 0.06));
+}
+
+export function playHeal(): void {
+  [72, 76, 79, 84].forEach((note, i) => tone(note, i * 0.07, 0.09, 'triangle', 0.12));
+}
+
 export function playBump(): void {
   tone(40, 0, 0.09, 'square', 0.06);
 }
