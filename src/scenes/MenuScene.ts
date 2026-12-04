@@ -103,7 +103,8 @@ export class MenuScene extends Phaser.Scene {
     }
     if (ok) playBlip();
     else playBump();
-    this.cursor = Math.max(0, Math.min(this.cursor, this.mode === 'entry' ? this.cursor : this.options().length - 1));
+    // A list can shrink under the cursor; the entry page has no list and keeps it.
+    if (this.mode !== 'entry') this.cursor = Math.max(0, Math.min(this.cursor, this.options().length - 1));
     this.draw();
   }
 
