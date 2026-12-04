@@ -90,8 +90,15 @@ export class WorldScene extends Phaser.Scene {
     this.bumpWait -= elapsed;
     if (this.walking) this.walk(elapsed);
     else if (input.takePressed('confirm')) this.interact();
+    else if (input.takePressed('cancel')) this.openMenu();
     else this.tryStep();
     this.place();
+  }
+
+  private openMenu(): void {
+    this.busy = true;
+    playBlip();
+    this.scene.start('menu', { ...this.location });
   }
 
   /** Turns toward the held direction and starts a step if the way is free. */

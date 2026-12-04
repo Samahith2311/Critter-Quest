@@ -57,11 +57,11 @@
     ],
     "encounterRate": 0.12,
     "wild": [
-      { "species": "pipwing", "weight": 48, "min": 8, "max": 11 },
-      { "species": "mossop", "weight": 20, "min": 8, "max": 11 },
-      { "species": "brinny", "weight": 15, "min": 8, "max": 11 },
-      { "species": "kindlet", "weight": 15, "min": 8, "max": 11 },
-      { "species": "lanterlo", "weight": 2, "min": 11, "max": 12 }
+      { "species": "pipwing", "weight": 48, "min": 3, "max": 5 },
+      { "species": "mossop", "weight": 20, "min": 3, "max": 5 },
+      { "species": "brinny", "weight": 15, "min": 3, "max": 5 },
+      { "species": "kindlet", "weight": 15, "min": 3, "max": 5 },
+      { "species": "lanterlo", "weight": 2, "min": 6, "max": 7 }
     ],
     "warps": [
       { "x": 7, "y": 19, "to": "town", "tx": 7, "ty": 1, "facing": "down" },
@@ -96,7 +96,7 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. COME BACK WHEN YOU HAVE A CRITTER OF YOUR OWN." },
+      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. TRAIN YOUR TEAM FIRST, THEN COME AND FACE ME." },
       { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" }
     ]
   }

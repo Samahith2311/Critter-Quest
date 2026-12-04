@@ -1,3 +1,4 @@
+import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward } from './collection';
 import { ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player } from './creature';
 
 const CRIT_CHANCE = 1 / 16;
@@ -15,8 +16,12 @@ export interface BattleEvent {
   text: string;
   sound?: 'hit' | 'faint' | 'heal';
   active: number;
+  species: string;
+  level: number;
   hp: number;
+  maxHp: number;
   foeHp: number;
+  caught: boolean;
 }
 
 export interface Battle {
@@ -24,7 +29,14 @@ export interface Battle {
   foe: Creature;
   active: number;
   mustSwitch: boolean;
-  outcome: 'won' | 'lost' | 'fled' | null;
+  outcome: 'won' | 'lost' | 'fled' | 'caught' | null;
+}
+
+/** What the screen shows right now, copied so later changes do not leak into earlier messages. */
+export function snapshot(battle: Battle): Omit<BattleEvent, 'text' | 'sound'> {
+  const { active, foe, outcome, player } = battle;
+  const { species, level, hp, maxHp } = player.party[active];
+  return { active, species, level, hp, maxHp, foeHp: foe.hp, caught: outcome === 'caught' };
 }
 
 type Say = (text: string, sound?: BattleEvent['sound']) => void;
@@ -41,6 +53,9 @@ export function damage(
 export const fleeChance = (mine: number, theirs: number): number => Math.min(1, Math.max(0.25, (0.75 * mine) / theirs));
 
 export const nameOf = (creature: Creature): string => SPECIES[creature.species].name;
+
+/** One row of a team list. */
+export const teamLine = (c: Creature): string => `${nameOf(c).padEnd(10)}LV${c.level} ${c.hp}/${c.maxHp}`;
 
 const bonus = (attacker: Creature, move: string) =>
   MOVES[move].type === SPECIES[attacker.species].type ? SAME_TYPE_BONUS : 1;
@@ -59,6 +74,7 @@ export function chooseFoeMove(foe: Creature, target: Creature, random = Math.ran
 
 export function startBattle(player: Player, foe: Creature): Battle {
   const active = Math.max(0, player.party.findIndex((c) => c.hp > 0));
+  markSeen(player, foe.species);
   return { player, foe, active, mustSwitch: false, outcome: null };
 }
 
@@ -93,6 +109,8 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   say(`${label(defender)} is knocked out!`, 'faint');
   if (defender === battle.foe) {
     battle.outcome = 'won';
+    gainXp(mine, xpReward(battle.foe), say);
+    markCaught(battle.player, mine.species); // in case it just evolved
     say('You win the battle!');
   } else if (battle.player.party.some((c) => c.hp > 0)) {
     battle.mustSwitch = true;
@@ -107,8 +125,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
   const { player, foe } = battle;
   const log: BattleEvent[] = [];
   const mine = () => player.party[battle.active];
-  const say: Say = (text, sound) =>
-    log.push({ text, sound, active: battle.active, hp: mine().hp, foeHp: foe.hp });
+  const say: Say = (text, sound) => log.push({ text, sound, ...snapshot(battle) });
   const foeTurn = () => attack(battle, true, chooseFoeMove(foe, mine(), random), say, random);
 
   if (battle.outcome) return log;
@@ -135,12 +152,27 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       break;
     case 'item': {
       const item = ITEMS[action.item];
+      if (item.catchBonus) {
+        if (!(player.bag[action.item] > 0)) break;
+        player.bag[action.item]--;
+        say(`You throw a ${item.name}!`);
+        if (random() < catchChance(foe, item.catchBonus)) {
+          battle.outcome = 'caught';
+          const joins = addCreature(player, foe);
+          say(`${nameOf(foe)} is caught!`, 'heal');
+          say(joins ? `${nameOf(foe)} joins your team.` : `${nameOf(foe)} is sent to storage.`);
+        } else {
+          say('It breaks free!');
+          foeTurn();
+        }
+        break;
+      }
       const target = player.party[action.index];
       if (!(player.bag[action.item] > 0) || !target || target.hp <= 0 || target.hp >= target.maxHp) {
         say('It would have no effect.'); // not used up, and no turn lost
         break;
       }
-      const healed = Math.min(item.heal, target.maxHp - target.hp);
+      const healed = Math.min(item.heal!, target.maxHp - target.hp);
       target.hp += healed;
       player.bag[action.item]--;
       say(`${nameOf(target)} drinks a ${item.name} and gets ${healed} HP back.`, 'heal');

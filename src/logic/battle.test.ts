@@ -14,7 +14,10 @@ const high = () => 0.99;
 
 const newPlayer = (...ids: string[]): Player => ({
   party: ids.map((id) => createCreature(id, 12)),
+  storage: [],
   bag: { tonic: 1 },
+  seen: [],
+  caught: [],
 });
 
 describe('data', () => {

@@ -9,10 +9,15 @@ export interface Species {
   type: TypeId;
   base: { hp: number; atk: number; def: number; spd: number };
   learnset: [number, string][]; // [level, move id], in level order
+  catchRate: number; // 1..255
+  xpYield: number;
+  evolves?: { level: number; into: string };
+  entry: string; // Field Guide text
 }
 /** The fallback move has no type (always neutral) and never runs out. */
 export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }
-export interface Item { name: string; heal: number }
+/** An item either heals or catches. */
+export interface Item { name: string; heal?: number; catchBonus?: number }
 
 // JSON imports widen the literal types; battle.test.ts validates the references.
 export const SPECIES = creatures as unknown as Record<string, Species>;
@@ -23,6 +28,7 @@ export const TYPES = types as Record<TypeId, Partial<Record<TypeId, number>>>;
 export interface Creature {
   species: string;
   level: number;
+  xp: number; // total
   hp: number;
   maxHp: number;
   atk: number;
@@ -45,25 +51,25 @@ export function usableMoves(creature: Creature): string[] {
 
 export interface Player {
   party: Creature[];
+  storage: Creature[];
   bag: Record<string, number>; // item id -> count
+  seen: string[]; // species ids, for the Field Guide
+  caught: string[];
+}
+
+/** Total XP a creature has on reaching a level. */
+export const xpAt = (level: number): number => level ** 3;
+
+export function statsFor(species: string, level: number): Pick<Creature, 'maxHp' | 'atk' | 'def' | 'spd'> {
+  const { base } = SPECIES[species];
+  const stat = (value: number) => Math.floor((value * 2 * level) / 100) + 5;
+  return { maxHp: stat(base.hp) + level + 5, atk: stat(base.atk), def: stat(base.def), spd: stat(base.spd) };
 }
 
 export function createCreature(species: string, level: number): Creature {
-  const { base, learnset } = SPECIES[species];
-  const stat = (value: number) => Math.floor((value * 2 * level) / 100) + 5;
-  const maxHp = stat(base.hp) + level + 5;
-  const moves = learnset.filter(([at]) => at <= level).slice(-4).map(([, move]) => move);
-  return {
-    species,
-    level,
-    hp: maxHp,
-    maxHp,
-    atk: stat(base.atk),
-    def: stat(base.def),
-    spd: stat(base.spd),
-    moves,
-    uses: fullUses(moves),
-  };
+  const stats = statsFor(species, level);
+  const moves = SPECIES[species].learnset.filter(([at]) => at <= level).slice(-4).map(([, move]) => move);
+  return { species, level, xp: xpAt(level), hp: stats.maxHp, ...stats, moves, uses: fullUses(moves) };
 }
 
 export const typeMultiplier = (attack: TypeId, defend: TypeId): number => TYPES[attack][defend] ?? 1;
@@ -76,10 +82,13 @@ export function pickWild(table: Wild[], random = Math.random): Creature {
   return createCreature(wild.species, wild.min + Math.floor(random() * (wild.max - wild.min + 1)));
 }
 
-/** A fixed team so battles can be play-tested. shortcut: Phase 4 replaces this with the starter choice. */
+/** The game in progress; the party is empty until a starter is chosen. shortcut: Phase 5 saves it. */
 export const player: Player = {
-  party: ['kindlet', 'brinny', 'mossop'].map((id) => createCreature(id, 12)),
-  bag: { tonic: 3, bigTonic: 1 },
+  party: [],
+  storage: [],
+  bag: { snare: 20, tonic: 3, bigTonic: 1 }, // the Phase 5 shop sells more
+  seen: [],
+  caught: [],
 };
 
 export function healParty(party: Creature[]): void {

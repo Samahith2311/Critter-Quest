@@ -1,4 +1,5 @@
 {
+  "snare": { "name": "Snare", "catchBonus": 1 },
   "tonic": { "name": "Tonic", "heal": 20 },
   "bigTonic": { "name": "Big Tonic", "heal": 50 }
 }

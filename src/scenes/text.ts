@@ -8,6 +8,10 @@ export function centerText(scene: Phaser.Scene, y: number, text: string, scale =
   return scene.add.bitmapText(x, y, FONT_KEY, text).setScale(scale);
 }
 
+export function write(scene: Phaser.Scene, x: number, y: number, text: string): void {
+  scene.add.bitmapText(x, y, FONT_KEY, text.toUpperCase());
+}
+
 /** Draws the glyphs into a texture and registers it as a bitmap font. Uppercase only. */
 export function createFont(scene: Phaser.Scene): void {
   if (scene.textures.exists(FONT_KEY)) return;

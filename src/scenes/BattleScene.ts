@@ -1,14 +1,14 @@
 import * as Phaser from 'phaser';
-import { CREATURE_ART, mirror } from '../art/creatures';
-import { FONT_KEY } from '../art/font';
-import { createSprite } from '../art/sprites';
 import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound';
 import { input, type Direction } from '../input';
-import { canSwitch, nameOf, startBattle, takeTurn, type Action, type Battle, type BattleEvent } from '../logic/battle';
-import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, usableMoves, type Creature } from '../logic/creature';
+import {
+  canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent,
+} from '../logic/battle';
+import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, SPECIES, usableMoves, type Creature } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
 import { paginate, START, type Location } from '../logic/world';
 import { colour, drawBox } from './dialog';
+import { write } from './text';
 
 export interface BattleData { foe: Creature; from: Location }
 
@@ -33,12 +33,10 @@ export class BattleScene extends Phaser.Scene {
   create({ foe, from }: BattleData): void {
     this.from = from;
     this.battle = startBattle(player, foe);
-    for (const [id, half] of Object.entries(CREATURE_ART)) createSprite(this, `critter-${id}`, mirror(half));
-    const mine = player.party[this.battle.active];
-    const view = { active: this.battle.active, hp: mine.hp, foeHp: foe.hp };
+    const view = snapshot(this.battle);
     this.show([
       { ...view, text: `A wild ${nameOf(foe)} leaps out!` },
-      { ...view, text: `${nameOf(mine)} steps up!` },
+      { ...view, text: `${nameOf(player.party[view.active])} steps up!` },
     ]);
   }
 
@@ -111,7 +109,7 @@ export class BattleScene extends Phaser.Scene {
       case 'items':
         return this.ownedItems().map((id) => `${ITEMS[id].name} X${player.bag[id]}`);
       default:
-        return player.party.map((c) => `${nameOf(c).padEnd(10)}LV${c.level} ${c.hp}/${c.maxHp}`);
+        return player.party.map(teamLine);
     }
   }
 
@@ -135,7 +133,8 @@ export class BattleScene extends Phaser.Scene {
       }
       case 'items':
         this.item = this.ownedItems()[cursor];
-        this.open('target');
+        if (ITEMS[this.item].catchBonus) this.act({ kind: 'item', item: this.item, index: 0 });
+        else this.open('target');
         break;
       case 'target':
         this.act({ kind: 'item', item: this.item, index: cursor });
@@ -161,17 +160,17 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private text(x: number, y: number, value: string): void {
-    this.add.bitmapText(x, y, FONT_KEY, value.toUpperCase());
+    write(this, x, y, value);
   }
 
   /** Name, level and HP bar. */
-  private status(x: number, y: number, creature: Creature, hp: number): void {
-    this.text(x, y, nameOf(creature));
-    this.text(x, y + 10, `LV${creature.level}`);
+  private status(x: number, y: number, species: string, level: number, hp: number, maxHp: number): void {
+    this.text(x, y, SPECIES[species].name);
+    this.text(x, y + 10, `LV${level}`);
     const bar = this.add.graphics();
     bar.fillStyle(colour(0)).fillRect(x, y + 20, 66, 5);
     bar.fillStyle(colour(3)).fillRect(x + 1, y + 21, 64, 3);
-    bar.fillStyle(colour(1)).fillRect(x + 1, y + 21, Math.ceil((64 * hp) / creature.maxHp), 3);
+    bar.fillStyle(colour(1)).fillRect(x + 1, y + 21, Math.ceil((64 * hp) / maxHp), 3);
   }
 
   /** Redraws the whole screen; it only changes on button presses. */
@@ -186,18 +185,15 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
-    const view = this.pages[0]?.event ?? {
-      active: this.battle.active,
-      hp: player.party[this.battle.active].hp,
-      foeHp: this.battle.foe.hp,
-    };
+    const view = this.pages[0]?.event ?? snapshot(this.battle);
     const mine = player.party[view.active];
+    const { foe } = this.battle;
 
-    this.status(4, 4, this.battle.foe, view.foeHp);
-    if (view.foeHp > 0) this.add.image(104, 2, `critter-${this.battle.foe.species}`).setOrigin(0).setScale(3);
-    if (view.hp > 0) this.add.image(8, 54, `critter-${mine.species}`).setOrigin(0).setScale(3);
-    this.status(86, 56, mine, view.hp);
-    this.text(86, 83, `${view.hp}/${mine.maxHp}`);
+    this.status(4, 4, foe.species, foe.level, view.foeHp, foe.maxHp);
+    if (view.foeHp > 0 && !view.caught) this.add.image(104, 2, `critter-${foe.species}`).setOrigin(0).setScale(3);
+    if (view.hp > 0) this.add.image(8, 54, `critter-${view.species}`).setOrigin(0).setScale(3);
+    this.status(86, 56, view.species, view.level, view.hp, view.maxHp);
+    this.text(86, 83, `${view.hp}/${view.maxHp}`);
 
     if (this.mode === 'moves') {
       const id = this.menuMoves()[this.cursor];

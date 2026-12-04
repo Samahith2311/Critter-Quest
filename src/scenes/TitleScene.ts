@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { CREATURE_ART, mirror } from '../art/creatures';
 import { createSprite, TITLE_CRITTER } from '../art/sprites';
 import { audioRunning, playConfirm, playJingle } from '../audio/sound';
 import { input } from '../input';
@@ -16,6 +17,7 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     createFont(this);
     createSprite(this, 'title-critter', TITLE_CRITTER);
+    for (const [id, half] of Object.entries(CREATURE_ART)) createSprite(this, `critter-${id}`, mirror(half));
 
     // One word per line; art.test.ts checks that the title fits.
     GAME_TITLE.toUpperCase().split(' ').forEach((word, i) => centerText(this, 10 + i * 20, word, 2));
@@ -35,6 +37,6 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
     playConfirm();
-    this.scene.start('world');
+    this.scene.start('starter');
   }
 }

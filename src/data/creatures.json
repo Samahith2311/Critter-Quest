@@ -1,38 +1,56 @@
 {
   "kindlet": {
     "name": "Kindlet", "type": "ember", "base": { "hp": 45, "atk": 55, "def": 40, "spd": 60 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"]]
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"]],
+    "catchRate": 120, "xpYield": 60, "evolves": { "level": 12, "into": "bonfang" },
+    "entry": "A pup with a warm coal in its chest. It naps beside ovens."
   },
   "bonfang": {
     "name": "Bonfang", "type": "ember", "base": { "hp": 65, "atk": 78, "def": 56, "spd": 76 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"]]
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"]],
+    "catchRate": 60, "xpYield": 130,
+    "entry": "Its fangs glow like stoked coals when it is ready to run."
   },
   "brinny": {
     "name": "Brinny", "type": "brine", "base": { "hp": 52, "atk": 46, "def": 55, "spd": 44 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"]]
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"]],
+    "catchRate": 120, "xpYield": 60, "evolves": { "level": 12, "into": "brinemaw" },
+    "entry": "It carries a pinch of the sea wherever it goes."
   },
   "brinemaw": {
     "name": "Brinemaw", "type": "brine", "base": { "hp": 76, "atk": 66, "def": 76, "spd": 58 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"]]
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"]],
+    "catchRate": 60, "xpYield": 130,
+    "entry": "Wide jaws sift the tide. It hums low before a storm."
   },
   "mossop": {
     "name": "Mossop", "type": "moss", "base": { "hp": 55, "atk": 48, "def": 50, "spd": 42 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [7, "frondLash"], [12, "rootClamp"], [20, "elderBloom"]]
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [7, "frondLash"], [12, "rootClamp"], [20, "elderBloom"]],
+    "catchRate": 120, "xpYield": 60, "evolves": { "level": 12, "into": "mosshorn" },
+    "entry": "The sprout on its head leans toward the nearest puddle."
   },
   "mosshorn": {
     "name": "Mosshorn", "type": "moss", "base": { "hp": 80, "atk": 70, "def": 72, "spd": 55 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [7, "frondLash"], [12, "rootClamp"], [20, "elderBloom"]]
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [7, "frondLash"], [12, "rootClamp"], [20, "elderBloom"]],
+    "catchRate": 60, "xpYield": 130,
+    "entry": "Old moss on its horns shows which way it likes to sleep."
   },
   "pipwing": {
     "name": "Pipwing", "type": "gale", "base": { "hp": 40, "atk": 44, "def": 38, "spd": 68 },
-    "learnset": [[1, "draftPeck"], [3, "burrToss"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"]]
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"]],
+    "catchRate": 200, "xpYield": 50, "evolves": { "level": 11, "into": "galecrest" },
+    "entry": "A quick little flier that chirps at anyone on the path."
   },
   "galecrest": {
     "name": "Galecrest", "type": "gale", "base": { "hp": 62, "atk": 68, "def": 54, "spd": 90 },
-    "learnset": [[1, "draftPeck"], [3, "burrToss"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"]]
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"]],
+    "catchRate": 90, "xpYield": 120,
+    "entry": "It rides high winds for days and rarely lands."
   },
   "lanterlo": {
     "name": "Lanterlo", "type": "ember", "base": { "hp": 58, "atk": 62, "def": 60, "spd": 66 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "breezeKick"], [18, "kilnRush"]]
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [7, "sootPuff"], [12, "breezeKick"], [18, "kilnRush"]],
+    "catchRate": 45, "xpYield": 140,
+    "entry": "A rare drifting light. Few Keepers have seen it twice."
   }
 }
