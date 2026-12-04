@@ -6,6 +6,7 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 
 - `src/logic/`: pure TypeScript with no Phaser imports (battle, catch, XP, party, save). Unit-tested.
 - `src/scenes/`: Phaser scenes.
+- `src/title.ts`: the game title, written nowhere else in the game (it will be renamed before launch).
 - `src/data/*.json`: creatures, moves, types, items, maps.
 - `src/art/`, `src/audio/`: pixel art as character grids turned into textures at runtime; sound made with Web Audio oscillators. No binary assets.
 

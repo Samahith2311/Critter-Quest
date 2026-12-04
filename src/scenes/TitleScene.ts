@@ -3,6 +3,7 @@ import { createSprite, TITLE_CRITTER } from '../art/sprites';
 import { audioRunning, playConfirm, playJingle } from '../audio/sound';
 import { input } from '../input';
 import { GAME_WIDTH } from '../screen';
+import { GAME_TITLE } from '../title';
 import { centerText, createFont } from './text';
 
 export class TitleScene extends Phaser.Scene {
@@ -16,8 +17,8 @@ export class TitleScene extends Phaser.Scene {
     createFont(this);
     createSprite(this, 'title-critter', TITLE_CRITTER);
 
-    centerText(this, 10, 'CRITTER', 2);
-    centerText(this, 30, 'QUEST', 2);
+    // One word per line; art.test.ts checks that the title fits.
+    GAME_TITLE.toUpperCase().split(' ').forEach((word, i) => centerText(this, 10 + i * 20, word, 2));
     this.add.image(GAME_WIDTH / 2, 74, 'title-critter').setScale(2);
     const prompt = centerText(this, 112, 'PRESS Z OR A');
     this.time.addEvent({ delay: 500, loop: true, callback: () => prompt.setVisible(!prompt.visible) });

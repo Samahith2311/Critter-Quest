@@ -3,6 +3,18 @@ import { FONT_CHARS, GLYPHS, glyphPixel } from './font';
 import { TITLE_CRITTER } from './sprites';
 import { MAPS } from '../logic/world';
 import { PEOPLE, TILES } from './tiles';
+import { GAME_TITLE } from '../title';
+
+describe('game title', () => {
+  it('fits the title screen: two lines of 13 characters the font can show', () => {
+    const words = GAME_TITLE.toUpperCase().split(' ');
+    expect(words.length).toBeLessThanOrEqual(2);
+    for (const word of words) {
+      expect(word.length, word).toBeLessThanOrEqual(13);
+      for (const ch of word) expect(FONT_CHARS, word).toContain(ch);
+    }
+  });
+});
 
 describe('font', () => {
   it('has a 7-row glyph for every character', () => {
