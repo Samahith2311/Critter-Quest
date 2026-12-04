@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { FONT_CHARS } from '../art/font';
 import { CREATURE_ART } from '../art/creatures';
 import { chooseFoeMove, damage, fleeChance, startBattle, takeTurn } from './battle';
-import { createCreature, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, type Player } from './creature';
+import {
+  createCreature, FALLBACK_MOVE, healParty, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, usableMoves,
+  type Player,
+} from './creature';
 import { moveCursor } from './menu';
 import { MAPS } from './world';
 
@@ -18,7 +21,16 @@ describe('data', () => {
   it('has 9 creatures, 4 types and 16 moves', () => {
     expect(Object.keys(SPECIES)).toHaveLength(9);
     expect(Object.keys(TYPES)).toHaveLength(4);
-    expect(Object.keys(MOVES)).toHaveLength(16);
+    const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
+    expect(typed).toHaveLength(16);
+    for (const [id, move] of typed) {
+      expect(TYPES[move.type!], id).toBeDefined();
+      expect(move.uses, id).toBeGreaterThan(0);
+    }
+    for (const { accuracy } of Object.values(MOVES)) {
+      expect(accuracy).toBeGreaterThan(0);
+      expect(accuracy).toBeLessThanOrEqual(100);
+    }
   });
 
   it('only refers to things that exist, with names the font can show', () => {
@@ -163,6 +175,43 @@ describe('turns', () => {
     takeTurn(stuck, { kind: 'run' }, high);
     expect(stuck.outcome).toBeNull();
     expect(player.party[0].hp).toBeLessThan(player.party[0].maxHp);
+  });
+});
+
+describe('accuracy and uses', () => {
+  it('can miss, and a miss still spends a use', () => {
+    const player = newPlayer('kindlet'); // faster than the foe
+    const foe = createCreature('mossop', 8);
+    const log = takeTurn(startBattle(player, foe), { kind: 'move', move: 'kilnRush' }, () => 0.05); // 90% accuracy
+    expect(log.slice(0, 2).map((e) => e.text)).toEqual(['Kindlet used Kiln Rush!', 'It misses!']);
+    expect(foe.hp).toBe(foe.maxHp);
+    expect(player.party[0].uses.kilnRush).toBe(MOVES.kilnRush.uses! - 1);
+  });
+
+  it('refuses a spent move and offers the fallback only when all are spent', () => {
+    const player = newPlayer('kindlet');
+    const mine = player.party[0];
+    const battle = startBattle(player, createCreature('mossop', 8));
+    mine.uses.coalNip = 0;
+    expect(takeTurn(battle, { kind: 'move', move: 'coalNip' }, high)).toEqual([]);
+    expect(takeTurn(battle, { kind: 'move', move: FALLBACK_MOVE }, high)).toEqual([]);
+    for (const id of mine.moves) mine.uses[id] = 0;
+    expect(usableMoves(mine)).toEqual([FALLBACK_MOVE]);
+    expect(takeTurn(battle, { kind: 'move', move: FALLBACK_MOVE }, high)[0].text).toBe('Kindlet used Tired Swat!');
+  });
+
+  it('keeps the foe to moves it can still use', () => {
+    const foe = createCreature('brinny', 12);
+    foe.uses.undertow = 0;
+    expect(chooseFoeMove(foe, createCreature('kindlet', 12), high)).toBe('foamSlap');
+  });
+
+  it('restores HP and uses when healed', () => {
+    const mine = createCreature('kindlet', 12);
+    mine.hp = 0;
+    mine.uses.coalNip = 0;
+    healParty([mine]);
+    expect(mine).toEqual(createCreature('kindlet', 12));
   });
 });
 

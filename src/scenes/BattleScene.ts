@@ -5,7 +5,7 @@ import { createSprite } from '../art/sprites';
 import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound';
 import { input, type Direction } from '../input';
 import { canSwitch, nameOf, startBattle, takeTurn, type Action, type Battle, type BattleEvent } from '../logic/battle';
-import { healParty, ITEMS, MOVES, player, type Creature } from '../logic/creature';
+import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, usableMoves, type Creature } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
 import { paginate, START, type Location } from '../logic/world';
 import { colour, drawBox } from './dialog';
@@ -95,12 +95,19 @@ export class BattleScene extends Phaser.Scene {
     return Object.keys(player.bag).filter((id) => player.bag[id] > 0);
   }
 
+  /** All known moves, so spent ones stay visible; only the fallback once none can be used. */
+  private menuMoves(): string[] {
+    const mine = player.party[this.battle.active];
+    const usable = usableMoves(mine);
+    return usable[0] === FALLBACK_MOVE ? usable : mine.moves;
+  }
+
   private options(): string[] {
     switch (this.mode) {
       case 'main':
         return ['FIGHT', 'ITEM', 'TEAM', 'RUN'];
       case 'moves':
-        return player.party[this.battle.active].moves.map((id) => MOVES[id].name);
+        return this.menuMoves().map((id) => MOVES[id].name);
       case 'items':
         return this.ownedItems().map((id) => `${ITEMS[id].name} X${player.bag[id]}`);
       default:
@@ -120,9 +127,12 @@ export class BattleScene extends Phaser.Scene {
         } else if (cursor === 2) this.open('team');
         else this.act({ kind: 'run' });
         break;
-      case 'moves':
-        this.act({ kind: 'move', move: player.party[this.battle.active].moves[cursor] });
+      case 'moves': {
+        const move = this.menuMoves()[cursor];
+        if (usableMoves(player.party[this.battle.active]).includes(move)) this.act({ kind: 'move', move });
+        else playBump();
         break;
+      }
       case 'items':
         this.item = this.ownedItems()[cursor];
         this.open('target');
@@ -190,8 +200,10 @@ export class BattleScene extends Phaser.Scene {
     this.text(86, 83, `${view.hp}/${mine.maxHp}`);
 
     if (this.mode === 'moves') {
-      const move = MOVES[mine.moves[this.cursor]];
-      this.text(62, 94, `${move.type} ${move.power}`);
+      const id = this.menuMoves()[this.cursor];
+      const move = MOVES[id];
+      this.text(62, 92, `${move.type ?? '--'} ${move.power}`);
+      this.text(62, 100, `USES ${move.uses ? `${mine.uses[id]}/${move.uses}` : '-'}`);
     }
 
     drawBox(this);

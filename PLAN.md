@@ -13,11 +13,11 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 
 - **Types:** Ember, Brine, Moss, Gale. Ember beats Moss, Moss beats Brine, Brine beats Ember and Gale, Gale beats Moss.
 - **Creatures (9):** three starters (Ember, Brine, Moss) that each evolve once (6), one two-stage Gale line (2), and one rare single-stage creature (1).
-- **Moves:** 16, four per type.
+- **Moves:** 16, four per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 16).
 - **Stats:** HP, Attack, Defense, Speed.
 - **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
 - **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
-- **Battle choices:** moves always hit and have unlimited uses. Switching, items and running happen before the foe's move. Escape chance is 0.75 × your Speed / foe Speed, kept between 0.25 and 1. The foe picks its strongest move against you 80% of the time and a random one otherwise.
+- **Battle choices:** a missed move still spends a use. Full healing (Rest House, or after a lost battle) restores HP and uses; tonics restore HP only. Switching, items and running happen before the foe's move. Escape chance is 0.75 × your Speed / foe Speed, kept between 0.25 and 1. The foe picks its strongest move against you 80% of the time and a random one otherwise.
 - **Save:** one slot in `localStorage`, versioned and validated on load.
 
 ## Phases

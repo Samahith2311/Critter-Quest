@@ -10,7 +10,8 @@ export interface Species {
   base: { hp: number; atk: number; def: number; spd: number };
   learnset: [number, string][]; // [level, move id], in level order
 }
-export interface Move { name: string; type: TypeId; power: number }
+/** The fallback move has no type (always neutral) and never runs out. */
+export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }
 export interface Item { name: string; heal: number }
 
 // JSON imports widen the literal types; battle.test.ts validates the references.
@@ -28,6 +29,18 @@ export interface Creature {
   def: number;
   spd: number;
   moves: string[];
+  uses: Record<string, number>; // move id -> uses left
+}
+
+export const FALLBACK_MOVE = 'tiredSwat';
+
+const fullUses = (moves: string[]): Record<string, number> =>
+  Object.fromEntries(moves.map((id) => [id, MOVES[id].uses!]));
+
+/** Moves with uses left, or only the fallback once all have run out. */
+export function usableMoves(creature: Creature): string[] {
+  const left = creature.moves.filter((id) => creature.uses[id] > 0);
+  return left.length ? left : [FALLBACK_MOVE];
 }
 
 export interface Player {
@@ -39,6 +52,7 @@ export function createCreature(species: string, level: number): Creature {
   const { base, learnset } = SPECIES[species];
   const stat = (value: number) => Math.floor((value * 2 * level) / 100) + 5;
   const maxHp = stat(base.hp) + level + 5;
+  const moves = learnset.filter(([at]) => at <= level).slice(-4).map(([, move]) => move);
   return {
     species,
     level,
@@ -47,7 +61,8 @@ export function createCreature(species: string, level: number): Creature {
     atk: stat(base.atk),
     def: stat(base.def),
     spd: stat(base.spd),
-    moves: learnset.filter(([at]) => at <= level).slice(-4).map(([, move]) => move),
+    moves,
+    uses: fullUses(moves),
   };
 }
 
@@ -68,5 +83,8 @@ export const player: Player = {
 };
 
 export function healParty(party: Creature[]): void {
-  for (const creature of party) creature.hp = creature.maxHp;
+  for (const creature of party) {
+    creature.hp = creature.maxHp;
+    creature.uses = fullUses(creature.moves);
+  }
 }

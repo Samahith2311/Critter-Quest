@@ -1,4 +1,4 @@
-import { ITEMS, MOVES, SPECIES, typeMultiplier, type Creature, type Player } from './creature';
+import { ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player } from './creature';
 
 const CRIT_CHANCE = 1 / 16;
 const SAME_TYPE_BONUS = 1.5;
@@ -45,11 +45,16 @@ export const nameOf = (creature: Creature): string => SPECIES[creature.species].
 const bonus = (attacker: Creature, move: string) =>
   MOVES[move].type === SPECIES[attacker.species].type ? SAME_TYPE_BONUS : 1;
 
+const effectOf = (move: string, target: Creature) => {
+  const { type } = MOVES[move];
+  return type ? typeMultiplier(type, SPECIES[target.species].type) : 1;
+};
+
 export function chooseFoeMove(foe: Creature, target: Creature, random = Math.random): string {
-  if (random() < AI_RANDOM_CHANCE) return foe.moves[Math.floor(random() * foe.moves.length)];
-  const score = (move: string) =>
-    MOVES[move].power * bonus(foe, move) * typeMultiplier(MOVES[move].type, SPECIES[target.species].type);
-  return foe.moves.reduce((best, move) => (score(move) > score(best) ? move : best));
+  const moves = usableMoves(foe);
+  if (random() < AI_RANDOM_CHANCE) return moves[Math.floor(random() * moves.length)];
+  const score = (move: string) => MOVES[move].power * bonus(foe, move) * effectOf(move, target);
+  return moves.reduce((best, move) => (score(move) > score(best) ? move : best));
 }
 
 export function startBattle(player: Player, foe: Creature): Battle {
@@ -66,9 +71,15 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const [attacker, defender] = byFoe ? [battle.foe, mine] : [mine, battle.foe];
   const label = (creature: Creature) => (creature === battle.foe ? `Wild ${nameOf(creature)}` : nameOf(creature));
 
-  const { name, power, type } = MOVES[move];
+  const { name, power, accuracy } = MOVES[move];
+  if (move in attacker.uses) attacker.uses[move]--;
+  if (random() < 1 - accuracy / 100) {
+    say(`${label(attacker)} used ${name}!`);
+    say('It misses!');
+    return;
+  }
   const crit = random() < CRIT_CHANCE ? 2 : 1;
-  const effect = typeMultiplier(type, SPECIES[defender.species].type);
+  const effect = effectOf(move, defender);
   const roll = 217 + Math.floor(random() * 39);
   const dealt = damage(attacker.level, crit, power, attacker.atk, defender.def, bonus(attacker, move), effect, roll);
   defender.hp = Math.max(0, defender.hp - dealt);
@@ -137,7 +148,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       break;
     }
     case 'move': {
-      if (!mine().moves.includes(action.move)) break;
+      if (!usableMoves(mine()).includes(action.move)) break;
       const foeMove = chooseFoeMove(foe, mine(), random);
       const first = mine().spd > foe.spd || (mine().spd === foe.spd && random() < 0.5);
       for (const byFoe of first ? [false, true] : [true, false]) {
