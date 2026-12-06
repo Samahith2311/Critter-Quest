@@ -22,12 +22,15 @@ You need Node.js 22 or newer.
 ```
 npm install
 npm run dev        # play at the address Vite prints
-npm test           # unit tests
+npm test           # unit and DOM tests (Vitest, happy-dom)
+npm run test:e2e   # builds the game and plays it once in Chrome (Playwright; needs Google Chrome installed)
 npm run build      # type-check and build into dist/
 npm run preview    # serve the production build
 ```
 
-The page can be added to a phone's home screen. The creature pictures on the landing page are in `public/starters/`; they are renders of our own 3D models. During development, open `/?gallery` to look at every creature model and animation.
+For link previews on social sites, build with the site's address so the preview picture has a full URL, for example `SITE_URL=https://your-game.vercel.app npm run build` (on Vercel, add `SITE_URL` as an environment variable).
+
+The page can be added to a phone's home screen. It plays in portrait and landscape (landscape gives a bigger view), with on-screen buttons on touch screens. Graphics quality drops to Low by itself if the game runs slowly, and you can switch it back in Settings. If the browser blocks storage (some private modes do), the game says so and you can still play; only saving is off. The creature pictures on the landing page are in `public/starters/`; they are renders of our own 3D models. During development, open `/?gallery` to look at every creature model and animation.
 
 ## Your own creature models
 
@@ -36,6 +39,10 @@ Drop `<id>.glb` files into `public/models/` and the game uses them instead of th
 ## Built with
 
 Three.js, TypeScript, Vite and Vitest. Game rules live in `src/logic/` (pure, unit-tested); the 3D world, battle, evolution and showcase stage are in `src/three/`; the HTML screens are in `src/three/screens/`; creatures, moves, types, items and maps are JSON in `src/data/`. See `PLAN.md` for the design.
+
+## Credits
+
+Design, code, creatures, models, music, sound and text: made for this game. Built with [three.js](https://threejs.org) (MIT). See [`public/LICENSES.md`](public/LICENSES.md) for every licence.
 
 ## Originality
 
