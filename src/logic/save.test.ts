@@ -65,28 +65,40 @@ describe('save and load', () => {
     const store = memory();
     store.data[SAVE_KEY] = '{not json';
     expect(readSave(store)).toBeNull();
-    expect(reload((s) => (s.version = 2))).toBeNull();
     expect(reload(() => {})).not.toBeNull();
+  });
+
+  it('has a version number, and will not read a save from a newer game or without one', () => {
+    const store = memory();
+    saveGame(store, sample(), where);
+    expect(JSON.parse(store.data[SAVE_KEY]).version).toBe(1);
+    for (const version of [2, 0, 1.5, '1', null]) expect(reload((s) => (s.version = version)), `${version}`).toBeNull();
+    expect(reload((s) => delete s.version)).toBeNull();
   });
 
   it('refuses a save that fails any check, and leaves the player alone', () => {
     const bad: ((saved: any) => void)[] = [
-      (s) => (s.player.party[0].species = 'nobody'),
-      (s) => (s.player.party[0].species = 'constructor'),
+      (s) => (s.player.party[0] = 'kindlet'),
+      (s) => (s.player.party[0].species = 7),
+      (s) => (s.player.party = {}),
       (s) => (s.player.party[0].level = 101),
       (s) => (s.player.party[0].hp = 9999),
-      (s) => (s.player.party[0].moves = ['tiredSwat']),
-      (s) => (s.player.party[0].moves = []),
+      (s) => (s.player.party[0].moves = 'coalNip'),
+      (s) => (s.player.party[0].moves = [7]),
+      (s) => (s.player.party[0].moves = ['coalNip', 'coalNip']),
       (s) => (s.player.party[0].uses.coalNip = 99),
       (s) => (s.player.party = []),
       (s) => s.player.party.forEach((c: any) => (c.hp = 0)),
       (s) => (s.player.party = Array(7).fill(s.player.party[0])),
-      (s) => (s.player.bag.mystery = 1),
       (s) => (s.player.bag.snare = -1),
+      (s) => (s.player.bag.snare = 'many'),
+      (s) => (s.player.bag = []),
       (s) => (s.player.money = 'rich'),
       (s) => (s.player.badge = 1),
-      (s) => (s.player.beaten = ['nobody']),
-      (s) => (s.player.seen = ['nobody']),
+      (s) => (s.player.beaten = [3]),
+      (s) => (s.player.seen = [null]),
+      (s) => (s.player.caught = 'kindlet'),
+      (s) => (s.player.party = s.player.party.map((c: any) => ({ ...c, species: 'nobody' }))), // no creature left
       (s) => (s.where.map = 'moon'),
       (s) => (s.where.x = 0), // a tree
       (s) => (s.where.facing = 'sideways'),
@@ -99,6 +111,55 @@ describe('save and load', () => {
     const target = sample();
     expect(loadGame(store, target)).toBeNull();
     expect(target).toEqual(sample());
+  });
+
+  it('drops a Keeper that no longer exists and keeps the rest', () => {
+    const loaded = reload((s) => (s.player.beaten = ['route-wren', 'removed-keeper', 'hall-fenn', 'constructor']))!;
+    expect(loaded.player.beaten).toEqual(['route-wren', 'hall-fenn']);
+    expect(loaded.player).toEqual(sample());
+    expect(loaded.where).toEqual(where);
+  });
+
+  it('drops an item that no longer exists and keeps the rest', () => {
+    const loaded = reload((s) => Object.assign(s.player.bag, { oldTonic: 3, constructor: 1 }))!;
+    expect(loaded.player.bag).toEqual(sample().bag);
+  });
+
+  it('drops a creature that no longer exists from the team, storage and Field Guide', () => {
+    const loaded = reload((s) => {
+      s.player.party.unshift({ ...s.player.party[0], species: 'removedcritter' });
+      s.player.storage.push({ ...s.player.storage[0], species: 'constructor' });
+      s.player.seen.push('removedcritter');
+      s.player.caught.push('removedcritter');
+    })!;
+    expect(loaded.player).toEqual(sample());
+  });
+
+  it('drops a move that no longer exists, and a creature left with none', () => {
+    const loaded = reload((s) => {
+      s.player.party[0].moves[3] = 'removedMove';
+      s.player.party[0].uses.removedMove = 5;
+      s.player.party[1].moves = ['removedMove'];
+    })!;
+    const lead = sample().party[0];
+    const forgotten = lead.moves.pop()!;
+    delete lead.uses[forgotten];
+    expect(loaded.player.party).toEqual([lead]);
+    expect(loaded.player.storage).toEqual(sample().storage);
+  });
+
+  it('loads an old save that names a removed Keeper', () => {
+    const store = memory();
+    store.data[SAVE_KEY] = JSON.stringify({
+      version: 1,
+      player: { ...sample(), beaten: ['route-ash', 'route-wren', 'hall-mica'] },
+      where,
+    });
+    const target = sample();
+    target.beaten = [];
+    expect(loadGame(store, target)).toEqual(where);
+    expect(target.beaten).toEqual(['route-wren']);
+    expect(target.money).toBe(321);
   });
 
   it('takes stats from the species data, not the file', () => {

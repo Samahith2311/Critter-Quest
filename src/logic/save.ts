@@ -3,7 +3,7 @@ import { FALLBACK_MOVE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Pla
 import { canWalk, MAPS, STEP, type Location } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
-const VERSION = 1;
+const VERSION = 1; // bump when the saved shape changes, and read older versions in readSave
 const MAX_LEVEL = 100;
 const MAX_ITEMS = 99;
 
@@ -41,15 +41,22 @@ const list = (value: unknown, max: number): unknown[] => {
 };
 const known = (table: object, id: unknown): id is string => typeof id === 'string' && Object.hasOwn(table, id);
 
-/** Rebuilds a creature from its saved choices; stats always come from the current species data. */
-function creatureFrom(raw: unknown): Creature {
-  check(isObject(raw) && known(SPECIES, raw.species), 'species');
+/**
+ * Rebuilds a creature from its saved choices; stats always come from the current species data.
+ * Returns null for a species that no longer exists, and forgets moves that no longer exist.
+ */
+function creatureFrom(raw: unknown): Creature | null {
+  check(isObject(raw) && typeof raw.species === 'string', 'species');
+  if (!known(SPECIES, raw.species)) return null;
   const { species, level, xp, hp } = raw as Raw & { species: string };
   check(isInt(level, 1, MAX_LEVEL) && isInt(xp, 0, Number.MAX_SAFE_INTEGER), 'level');
   const stats = statsFor(species, level);
   check(isInt(hp, 0, stats.maxHp), 'hp');
-  const moves = list(raw.moves, 4).filter((id): id is string => known(MOVES, id) && id !== FALLBACK_MOVE);
-  check(moves.length >= 1 && moves.length === (raw.moves as unknown[]).length && new Set(moves).size === moves.length, 'moves');
+  const listed = list(raw.moves, 4);
+  check(listed.every((id) => typeof id === 'string'), 'moves');
+  const moves = listed.filter((id): id is string => known(MOVES, id) && id !== FALLBACK_MOVE);
+  check(new Set(moves).size === moves.length, 'moves');
+  if (!moves.length) return null; // nothing left to fight with
   check(isObject(raw.uses), 'uses');
   const uses = Object.fromEntries(moves.map((id) => {
     check(isInt(raw.uses && (raw.uses as Raw)[id], 0, MOVES[id].uses!), 'uses');
@@ -60,27 +67,30 @@ function creatureFrom(raw: unknown): Creature {
 
 const keeperIds = new Set(Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper.id] : []))));
 
+const present = <T>(value: T | null): value is T => value !== null;
+
+/** Entries must be strings; the ones that no longer exist are dropped, so the rest of the save survives. */
+const idsStillKnown = (value: unknown, exists: (id: string) => boolean): string[] => {
+  const ids = list(value, 999);
+  check(ids.every((id) => typeof id === 'string'), 'ids');
+  return [...new Set(ids as string[])].filter(exists);
+};
+
 function playerFrom(raw: unknown): Player {
   check(isObject(raw), 'player');
-  const party = list(raw.party, PARTY_SIZE).map(creatureFrom);
+  const party = list(raw.party, PARTY_SIZE).map(creatureFrom).filter(present);
   check(party.some((c) => c.hp > 0), 'a team that can fight');
   check(isObject(raw.bag), 'bag');
-  const bag = Object.fromEntries(Object.entries(raw.bag).map(([id, count]) => {
-    check(known(ITEMS, id) && isInt(count, 0, MAX_ITEMS), 'item');
+  const bag = Object.fromEntries(Object.entries(raw.bag).filter(([id]) => known(ITEMS, id)).map(([id, count]) => {
+    check(isInt(count, 0, MAX_ITEMS), 'item count');
     return [id, count];
   }));
-  const species = (value: unknown) => [...new Set(list(value, Object.keys(SPECIES).length))].map((id) => {
-    check(known(SPECIES, id), 'species id');
-    return id;
-  });
-  const beaten = [...new Set(list(raw.beaten, keeperIds.size))].map((id) => {
-    check(typeof id === 'string' && keeperIds.has(id), 'keeper');
-    return id;
-  });
+  const species = (value: unknown) => idsStillKnown(value, (id) => known(SPECIES, id));
   check(isInt(raw.money, 0, 999_999) && typeof raw.badge === 'boolean', 'money or badge');
   return {
-    party, storage: list(raw.storage, 999).map(creatureFrom), bag, seen: species(raw.seen), caught: species(raw.caught),
-    money: raw.money, badge: raw.badge, beaten,
+    party, storage: list(raw.storage, 999).map(creatureFrom).filter(present), bag, seen: species(raw.seen),
+    caught: species(raw.caught), money: raw.money, badge: raw.badge,
+    beaten: idsStillKnown(raw.beaten, (id) => keeperIds.has(id)),
   };
 }
 
@@ -94,7 +104,7 @@ function locationFrom(raw: unknown): Location {
 export function readSave(store: SaveStore | null): { player: Player; where: Location } | null {
   try {
     const raw: unknown = JSON.parse(store?.getItem(SAVE_KEY) ?? 'null');
-    check(isObject(raw) && raw.version === VERSION, 'version');
+    check(isObject(raw) && isInt(raw.version, 1, VERSION), 'version'); // a newer game's save is not ours to read
     return { player: playerFrom(raw.player), where: locationFrom(raw.where) };
   } catch {
     return null;
