@@ -1,4 +1,4 @@
-import { playConfirm, playJingle } from '../../audio/sound';
+import { playConfirm, playCry, playMusic } from '../../audio/sound';
 import { chooseStarter, STARTERS } from '../../logic/collection';
 import { player, resetPlayer, SPECIES } from '../../logic/creature';
 import { browserStore, loadGame, readSave } from '../../logic/save';
@@ -45,7 +45,7 @@ export class TitleScreen implements Screen {
     this.root.append(menu, el('p', 's-hint', 'Arrows to move · Enter to choose · or click'));
     this.nav = new Nav({ onPick: (i) => items[i].run() });
     this.nav.set(buttons, 0);
-    playJingle();
+    playMusic('title');
   }
 
   update(): void {
@@ -97,6 +97,7 @@ export class StarterScreen implements Screen {
       onPick: (i) => this.confirm(i),
       onMove: (i) => {
         host.screens.showcase.select(i);
+        playCry(STARTERS[i]);
         blurb.textContent = SPECIES[STARTERS[i]].entry;
       },
     });

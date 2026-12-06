@@ -1,4 +1,4 @@
-import { playConfirm, playJingle } from '../../audio/sound';
+import { playConfirm, playMusic } from '../../audio/sound';
 import { player, SPECIES } from '../../logic/creature';
 import type { Location } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
@@ -34,7 +34,7 @@ export class EndingScreen implements Screen {
       },
     });
     this.nav.set([keep], 0);
-    playJingle();
+    playMusic('victory');
   }
 
   update(): void {

@@ -1,5 +1,10 @@
+import { CRIES, parseLine, SONGS, tokens, type Song, type SongName } from './songs';
+
+export type { SongName };
+
 let context: AudioContext | undefined;
 let master: GainNode | undefined; // every sound goes through this, so volume and mute are one setting
+let musicBus: GainNode | undefined; // music sits a little under the sound effects
 const settings = { volume: 0.8, muted: false };
 
 const level = () => (settings.muted ? 0 : settings.volume);
@@ -10,6 +15,9 @@ function audio(): AudioContext {
     master = context.createGain();
     master.gain.value = level();
     master.connect(context.destination);
+    musicBus = context.createGain();
+    musicBus.gain.value = 0.55;
+    musicBus.connect(master);
   }
   return context;
 }
@@ -33,29 +41,24 @@ export function unlockAudio(): void {
   if (!audioRunning()) void audio().resume();
 }
 
-function tone(midi: number, delay: number, length: number, type: OscillatorType, volume: number): void {
+const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** One note. `at` is a time on the audio clock; `out` defaults to the master volume. */
+function note(midi: number, at: number, length: number, type: OscillatorType, volume: number, out?: AudioNode): void {
   const ctx = audio();
-  const start = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
-  osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-  gain.gain.setValueAtTime(volume, start);
-  gain.gain.exponentialRampToValueAtTime(0.001, start + length);
-  osc.connect(gain).connect(master!); // `audio()` above made the master
-  osc.start(start);
-  osc.stop(start + length);
+  osc.frequency.value = hz(midi);
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  osc.connect(gain).connect(out ?? master!); // `audio()` above made the master
+  osc.start(at);
+  osc.stop(at + length);
 }
 
-const BEAT = 0.14;
-
-// [midi note, start beat, length in beats]
-const LEAD = [[67, 0, 1], [71, 1, 1], [74, 2, 1], [79, 3, 2], [76, 5, 1], [74, 6, 1], [78, 7, 1], [79, 8, 4]];
-const BASS = [[43, 0, 3], [48, 3, 3], [50, 6, 2], [43, 8, 4]];
-
-export function playJingle(): void {
-  for (const [note, at, len] of LEAD) tone(note, at * BEAT, len * BEAT, 'square', 0.06);
-  for (const [note, at, len] of BASS) tone(note, at * BEAT, len * BEAT, 'triangle', 0.12);
+function tone(midi: number, delay: number, length: number, type: OscillatorType, volume: number): void {
+  note(midi, audio().currentTime + delay, length, type, volume);
 }
 
 export function playConfirm(): void {
@@ -90,4 +93,123 @@ export function playDoor(): void {
 
 export function playEncounter(): void {
   [72, 66, 72, 66, 72, 78].forEach((note, i) => tone(note, i * 0.1, 0.09, 'square', 0.06));
+}
+
+// ---------- creature cries ----------
+
+export function playCry(species: string): void {
+  const cry = CRIES[species];
+  if (!cry) return;
+  const ctx = audio();
+  const start = ctx.currentTime;
+  const end = start + cry.notes.length * cry.step + 0.12;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = cry.wave;
+  cry.notes.forEach((n, i) => (i ? osc.frequency.linearRampToValueAtTime(hz(n), start + i * cry.step) : osc.frequency.setValueAtTime(hz(n), start)));
+  if (cry.warble) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = cry.warble;
+    depth.gain.value = hz(cry.notes[0]) * 0.05;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(start);
+    lfo.stop(end);
+  }
+  const loud = cry.wave === 'sine' || cry.wave === 'triangle' ? 0.16 : 0.07; // soft waves need more level to match
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(loud, start + 0.02);
+  gain.gain.setValueAtTime(loud, end - 0.1);
+  gain.gain.exponentialRampToValueAtTime(0.001, end);
+  osc.connect(gain).connect(master!);
+  osc.start(start);
+  osc.stop(end);
+}
+
+// ---------- music ----------
+
+let noise: AudioBuffer | undefined;
+function drum(kind: string, at: number, out: AudioNode): void {
+  const ctx = audio();
+  if (kind === 'o') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.setValueAtTime(150, at);
+    osc.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+    gain.gain.setValueAtTime(0.28, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+    osc.connect(gain).connect(out);
+    osc.start(at);
+    osc.stop(at + 0.15);
+    return;
+  }
+  if (!noise) {
+    noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.2), ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const hat = kind === 'x';
+  src.buffer = noise;
+  filter.type = hat ? 'highpass' : 'bandpass';
+  filter.frequency.value = hat ? 7000 : 1800;
+  const length = hat ? 0.04 : 0.12;
+  gain.gain.setValueAtTime(hat ? 0.05 : 0.11, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  src.connect(filter).connect(gain).connect(out);
+  src.start(at);
+  src.stop(at + length);
+}
+
+const FADE = 0.9; // seconds for a crossfade
+const AHEAD = 0.25; // seconds of music queued in advance
+
+let playing: { name: SongName; gain: GainNode; timer: number } | undefined;
+
+/** Crossfades to a looping song, or fades out with `null`. Asking for the song that is already on does nothing. */
+export function playMusic(name: SongName | null): void {
+  if (playing?.name === name) return;
+  const ctx = audio();
+  const now = ctx.currentTime;
+  if (playing) {
+    const old = playing;
+    old.gain.gain.cancelScheduledValues(now);
+    old.gain.gain.setValueAtTime(old.gain.gain.value, now);
+    old.gain.gain.linearRampToValueAtTime(0, now + FADE);
+    window.clearInterval(old.timer); // what is queued plays out under the fade
+    window.setTimeout(() => old.gain.disconnect(), (FADE + AHEAD) * 1000 + 200);
+    playing = undefined;
+  }
+  if (!name) return;
+
+  const song: Song = SONGS[name];
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(1, now + FADE);
+  gain.connect(musicBus!);
+  const lead = parseLine(song.lead);
+  const bass = parseLine(song.bass);
+  const drums = tokens(song.drums ?? '');
+  const length = tokens(song.lead).length;
+  const step = 60 / song.bpm / 2; // eighth notes
+  let loopStart = now + 0.05;
+  let next = 0;
+  const queue = () => {
+    // Runs every 100 ms and queues each step that starts inside the look-ahead window. A suspended context
+    // (hidden tab) stops the audio clock, so nothing piles up while the player is away.
+    while (loopStart + next * step < ctx.currentTime + AHEAD) {
+      const at = loopStart + next * step;
+      for (const [s, midi, len] of lead) if (s === next) note(midi, at, len * step * 0.95, 'square', 0.035, gain);
+      for (const [s, midi, len] of bass) if (s === next) note(midi, at, len * step * 0.9, 'triangle', 0.11, gain);
+      if (drums[next] && drums[next] !== '.') drum(drums[next], at, gain);
+      if (++next >= length) {
+        next = 0;
+        loopStart += length * step;
+      }
+    }
+  };
+  queue();
+  playing = { name, gain, timer: window.setInterval(queue, 100) };
 }

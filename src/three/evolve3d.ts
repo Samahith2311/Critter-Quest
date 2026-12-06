@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TYPE_COLOR } from '../palette';
-import { playBlip, playHeal } from '../audio/sound';
+import { playBlip, playCry, playHeal } from '../audio/sound';
 import { input } from '../input';
 import { SPECIES } from '../logic/creature';
 import { BattleUI } from './battleui';
@@ -97,6 +97,7 @@ export class Evolve3D {
       this.later(1.9, () => {
         const fresh = this.place(into);
         fresh.play('emerge');
+        playCry(into);
         this.fx.sparkles(new THREE.Vector3(0, 1, 0), 0xffffff, 30, 0, 3);
         this.fx.ring(new THREE.Vector3(0, 1, 0), accent.light, 3, 1.8);
         this.gfx.glow(1.6, 0.8);

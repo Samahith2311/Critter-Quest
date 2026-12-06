@@ -1,0 +1,82 @@
+/** Original music and creature calls, as plain data, plus the note parser. sound.ts plays them. */
+
+/**
+ * Each creature's call: a waveform gliding through a few pitches, with an optional warble (vibrato, in Hz).
+ * The evolved form keeps the family's waveform but calls lower and longer.
+ */
+export const CRIES: Record<string, { wave: OscillatorType; notes: number[]; step: number; warble?: number }> = {
+  kindlet: { wave: 'sawtooth', notes: [79, 86, 81], step: 0.06 }, // a bright yip
+  bonfang: { wave: 'sawtooth', notes: [62, 69, 66, 57], step: 0.1 }, // a rough bark
+  brinny: { wave: 'triangle', notes: [76, 83, 88, 84], step: 0.07, warble: 14 }, // a bubbly chirp
+  brinemaw: { wave: 'triangle', notes: [55, 60, 52, 48], step: 0.13, warble: 7 }, // a low hum
+  mossop: { wave: 'square', notes: [72, 76, 74], step: 0.08 }, // a soft pip
+  mosshorn: { wave: 'square', notes: [57, 64, 59, 55], step: 0.12 }, // a woody bellow
+  pipwing: { wave: 'sine', notes: [91, 96, 89, 96], step: 0.05, warble: 22 }, // a whistle
+  galecrest: { wave: 'sine', notes: [79, 88, 84, 76], step: 0.09, warble: 11 }, // a ringing screech
+  lanterlo: { wave: 'triangle', notes: [84, 79, 86, 91, 88], step: 0.07, warble: 5 }, // a chime
+};
+
+/**
+ * Songs are written one eighth note per token: a note name (C4, F#5, Bb2), `-` to hold the note before, or `.` for a
+ * rest. Bars are split with `|` for reading only. Drums: `o` kick, `x` hat, `s` snare.
+ */
+export interface Song { bpm: number; lead: string; bass: string; drums?: string }
+
+export const SONGS = {
+  title: {
+    bpm: 112,
+    lead: 'E5 . G5 . C6 . B5 A5 | G5 . E5 . C5 . D5 E5 | F5 . A5 . C6 . A5 F5 | G5 - - . B5 . D6 .',
+    bass: 'C3 . C4 . C3 . G3 . | A2 . A3 . A2 . E3 . | F2 . F3 . F2 . C3 . | G2 . G3 . G2 . D3 .',
+  },
+  town: {
+    bpm: 96,
+    lead: 'A4 . C5 . F5 - E5 . | D5 . F5 . A5 - G5 . | F5 . D5 . Bb4 - C5 . | E5 - - . G5 - - .',
+    bass: 'F2 . . . C3 . . . | D2 . . . A2 . . . | Bb2 . . . F2 . . . | C3 . . . G2 . . .',
+    drums: 'o . . . x . . . | o . . . x . . . | o . . . x . . . | o . . . x . x .',
+  },
+  route: {
+    bpm: 128,
+    lead: 'B4 D5 G5 . F#5 G5 A5 . | A4 D5 F#5 . E5 F#5 A5 . | G5 . E5 . B4 . E5 G5 | E5 . C5 . G5 - - .',
+    bass: 'G2 . G3 G2 . G3 G2 . | D2 . D3 D2 . D3 D2 . | E2 . E3 E2 . E3 E2 . | C2 . C3 C2 . D3 D2 .',
+    drums: 'o . x . s . x . | o . x . s . x . | o . x . s . x . | o . x o s . x x',
+  },
+  hall: {
+    bpm: 104,
+    lead: 'D5 . A4 . D5 E5 F5 . | F5 . D5 . Bb4 . D5 . | E5 . C5 . G5 - F5 E5 | C#5 - - . E5 - A4 .',
+    bass: 'D2 D3 D2 D3 D2 D3 D2 D3 | Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 | C2 C3 C2 C3 C2 C3 C2 C3 | A1 A2 A1 A2 A1 A2 A1 A2',
+    drums: 'o . . . s . . . | o . . . s . . . | o . . . s . . . | o . o . s . s .',
+  },
+  battle: {
+    bpm: 150,
+    lead: 'A4 C5 E5 A5 G5 E5 C5 E5 | F5 . A5 . C6 . A5 F5 | G5 B5 D6 . B5 G5 D5 G5 | G#5 - E5 - B4 - G#4 .',
+    bass: 'A2 A2 A3 A2 A2 A2 A3 A2 | F2 F2 F3 F2 F2 F2 F3 F2 | G2 G2 G3 G2 G2 G2 G3 G2 | E2 E2 E3 E2 E2 E2 E3 E2',
+    drums: 'o x s x o x s x | o x s x o x s x | o x s x o x s x | o x s x o s s s',
+  },
+  victory: {
+    bpm: 120,
+    lead: 'C5 E5 G5 C6 - - G5 . | A5 - F5 . A5 C6 - . | B5 - G5 . D6 - B5 . | C6 - - - . . . .',
+    bass: 'C3 . G3 . C3 . G3 . | F2 . C3 . F2 . C3 . | G2 . D3 . G2 . D3 . | C3 . G3 . C3 . . .',
+    drums: 'o . x . o . x . | o . x . o . x . | o . x . o . x . | o . s . o . . .',
+  },
+} satisfies Record<string, Song>;
+export type SongName = keyof typeof SONGS;
+
+const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** The tokens of a written line, without the bar marks. */
+export const tokens = (line: string): string[] => line.split(/\s+/).filter((t) => t && t !== '|');
+
+/** Turns a written line into notes: [step, midi, length in steps]. */
+export function parseLine(line: string): [number, number, number][] {
+  const notes: [number, number, number][] = [];
+  tokens(line).forEach((token, step) => {
+    if (token === '-') {
+      if (notes.length) notes[notes.length - 1][2]++;
+      return;
+    }
+    const m = /^([A-G])(#|b)?(\d)$/.exec(token);
+    if (!m) return; // a rest
+    notes.push([step, 12 * (Number(m[3]) + 1) + NAMES[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), 1]);
+  });
+  return notes;
+}

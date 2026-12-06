@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { input } from '../input';
-import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound';
+import { playBlip, playBump, playCry, playFaint, playHeal, playHit, playMusic } from '../audio/sound';
 import {
   canSwitch, nameOf, snapshot, startBattle, takeTurn, type Action, type Battle, type BattleEvent, type Fx, type KeeperSide,
 } from '../logic/battle';
@@ -131,6 +131,7 @@ export class Battle3D {
     ];
     this.intro = 0;
     this.shot = 'wide';
+    playMusic('battle');
     this.running = true;
     this.last = performance.now();
     this.raf = requestAnimationFrame((t) => this.frame(t));
@@ -313,6 +314,7 @@ export class Battle3D {
       const foe = this.setModel('foe', event.foeSpecies);
       const appear = () => {
         foe.play('sendout');
+        playCry(event.foeSpecies);
         this.fx.sparkles(lift(FOE_SPOT, 0.4), 0xffffff, 14, 0);
         this.fx.ring(lift(FOE_SPOT, 0.35), 0xffffff, 1.6);
       };
@@ -323,6 +325,7 @@ export class Battle3D {
     } else if (/ steps up!$/.test(text)) {
       const mine = this.setModel('mine', event.species);
       mine.play('sendout');
+      playCry(event.species);
       this.fx.sparkles(lift(MINE_SPOT, 0.4), 0xffffff, 14, 0);
       this.fx.ring(lift(MINE_SPOT, 0.35), 0xffffff, 1.6);
       ui.setSide('mine', SPECIES[event.species].name, event.level, event.hp, event.maxHp, true);
@@ -339,6 +342,10 @@ export class Battle3D {
       ui.setXp(mine.level > event.level ? 1 : this.xpRatio(mine));
     } else if (/breaks free/.test(text)) {
       this.releaseBall();
+    } else if (/^You win the battle!|is caught!$/.test(text)) {
+      playMusic('victory');
+    } else if (/whole team is knocked out/.test(text)) {
+      playMusic(null);
     }
   }
 
