@@ -167,6 +167,19 @@ describe('save and load', () => {
     expect(loaded.player.party[0].atk).toBe(createCreature('kindlet', 12).atk);
   });
 
+  it('still loads a save written by the first release (version 1)', () => {
+    // Written out by hand in the format the game has saved since phase 5; later versions must keep reading it.
+    const firstRelease = '{"version":1,"player":{"party":[{"species":"kindlet","level":12,"xp":1728,"hp":7,"maxHp":40,'
+      + '"atk":20,"def":15,"spd":21,"moves":["coalNip","draftPeck","sootPuff","kilnRush"],'
+      + '"uses":{"coalNip":3,"draftPeck":30,"sootPuff":25,"kilnRush":15}}],"storage":[],'
+      + '"bag":{"snare":4,"tonic":0,"bigTonic":2},"seen":["kindlet","mossop"],"caught":["kindlet"],"money":321,'
+      + '"badge":false,"beaten":["route-wren"]},"where":{"map":"route","x":7,"y":10,"facing":"left"}}';
+    const loaded = readSave({ getItem: () => firstRelease, setItem: () => undefined });
+    expect(loaded?.where).toEqual({ map: 'route', x: 7, y: 10, facing: 'left' });
+    expect(loaded?.player.party[0]).toMatchObject({ species: 'kindlet', level: 12, hp: 7, uses: { coalNip: 3 } });
+    expect(loaded?.player).toMatchObject({ money: 321, beaten: ['route-wren'], bag: { snare: 4, bigTonic: 2 } });
+  });
+
   it('reports a full or blocked store instead of throwing', () => {
     const full: SaveStore = { getItem: () => null, setItem: () => { throw new DOMException('no room', 'QuotaExceededError'); } };
     const denied: SaveStore = { getItem: () => null, setItem: () => { throw new DOMException('denied', 'SecurityError'); } };
