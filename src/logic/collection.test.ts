@@ -145,7 +145,7 @@ describe('XP', () => {
     expect(creature.moves).toEqual(['coalNip', 'sootPuff', 'kilnRush', 'pyreCrash']);
     expect(creature.uses.draftPeck).toBeUndefined();
     expect(creature.uses.pyreCrash).toBeGreaterThan(0);
-    expect(said).toEqual(['Bonfang forgets Draft Peck and learned Pyre Crash!']);
+    expect(said).toEqual(['Bonfang forgets Draft Peck and learns Pyre Crash!']);
 
     const skipped = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
     resolveLearning(skipped.pending[0], null, (text) => said.push(text));

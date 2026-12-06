@@ -87,7 +87,7 @@ export function resolveLearning({ creature, move }: Learning, forget: number | n
   const [forgotten] = creature.moves.splice(forget, 1);
   delete creature.uses[forgotten];
   addMove(creature, move);
-  say(`${name} forgets ${MOVES[forgotten].name} and learned ${MOVES[move].name}!`);
+  say(`${name} forgets ${MOVES[forgotten].name} and learns ${MOVES[move].name}!`);
 }
 
 /** Applies XP one level at a time, so each message is said while the creature matches it. */
