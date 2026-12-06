@@ -32,6 +32,18 @@ For link previews on social sites, build with the site's address so the preview 
 
 The page can be added to a phone's home screen. It plays in portrait and landscape (landscape gives a bigger view), with on-screen buttons on touch screens. Graphics quality drops to Low by itself if the game runs slowly, and you can switch it back in Settings. If the browser blocks storage (some private modes do), the game says so and you can still play; only saving is off. The creature pictures on the landing page are in `public/starters/`; they are renders of our own 3D models. During development, open `/?gallery` to look at every creature model and animation.
 
+## Deploying on Vercel
+
+1. In Vercel, choose **Add New → Project** and import the GitHub repository.
+2. Use these settings:
+   - **Framework Preset:** Vite
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Under **Environment Variables**, add `SITE_URL` with the site's final https address, without a slash at the end (for example `https://your-game.vercel.app`, or your own domain). The link-preview picture needs it to have a full address.
+4. Deploy. If the address changes later (a custom domain, say), update `SITE_URL` and redeploy so link previews point to the right place.
+
+The game is a static site: no server code or other environment variables are needed.
+
 ## Your own creature models
 
 Drop `<id>.glb` files into `public/models/` and the game uses them instead of the models built in code; any missing file falls back to the built one. See `public/models/README.md`.
