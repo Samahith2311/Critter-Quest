@@ -100,7 +100,8 @@ export class Gfx {
 
   private applyQuality(): void {
     if (this.renderer.getContext().getContextAttributes()?.antialias !== this.high) return this.build();
-    this.renderer.setPixelRatio(this.high ? pixelRatio() : Math.min(1, pixelRatio()));
+    // Low draws three quarters of the pixels across (about half as many in all); the HTML text stays sharp.
+    this.renderer.setPixelRatio(this.high ? pixelRatio() : Math.min(1, pixelRatio()) * 0.75);
     this.renderer.shadowMap.enabled = this.high;
     this.dropBloom(); // made again at the right size the next time it is needed
     this.resize();
