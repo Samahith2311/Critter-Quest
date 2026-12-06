@@ -13,6 +13,7 @@ export const colour = (shade: number) => Number.parseInt(PALETTE[shade].slice(1)
 export function drawBox(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   const box = scene.add.graphics();
   box.fillStyle(colour(0)).fillRect(0, TOP, GAME_WIDTH, HEIGHT);
+  box.fillStyle(colour(1)).fillRect(1, TOP + 1, GAME_WIDTH - 2, HEIGHT - 2);
   box.fillStyle(colour(3)).fillRect(2, TOP + 2, GAME_WIDTH - 4, HEIGHT - 4);
   return box;
 }

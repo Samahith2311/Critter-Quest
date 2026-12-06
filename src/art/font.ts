@@ -1,4 +1,5 @@
-export const FONT_KEY = 'font';
+export const FONT_KEY = 'font'; // dark ink, for text on light panels
+export const FONT_LIGHT = 'font-light'; // cream, for text on dark or busy backgrounds
 export const CHAR_WIDTH = 6;
 export const CHAR_HEIGHT = 8;
 
