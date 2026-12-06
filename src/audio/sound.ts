@@ -6,6 +6,7 @@ let context: AudioContext | undefined;
 let master: GainNode | undefined; // every sound goes through this, so volume and mute are one setting
 let musicBus: GainNode | undefined; // music sits a little under the sound effects
 const settings = { volume: 0.8, muted: false };
+let wanted: SongName | null = null; // the song the game wants now, played once sound is allowed
 
 const level = () => (settings.muted ? 0 : settings.volume);
 
@@ -29,16 +30,21 @@ export function setAudio(volume: number, muted: boolean): void {
   if (master) master.gain.value = level();
 }
 
-export function audioRunning(): boolean {
-  return audio().state === 'running';
-}
+// Silence while the tab is hidden; it picks up again when you come back, with the song the game moved on to.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) void context?.suspend();
+  else void context?.resume().then(() => playMusic(wanted));
+});
 
-// Silence while the tab is hidden; it picks up again when you come back.
-document.addEventListener('visibilitychange', () => void (document.hidden ? context?.suspend() : context?.resume()));
 
-/** Browsers start audio suspended; call this from a key or pointer event. */
+/**
+ * Starts sound; call it from a key or pointer event. Until then no audio context exists at all, so nothing can play
+ * before the player has clicked, tapped or pressed a key, and the browser has nothing to warn about.
+ */
 export function unlockAudio(): void {
-  if (!audioRunning()) void audio().resume();
+  const ctx = audio();
+  if (ctx.state === 'running') return;
+  void ctx.resume().then(() => playMusic(wanted));
 }
 
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
@@ -58,6 +64,7 @@ function note(midi: number, at: number, length: number, type: OscillatorType, vo
 }
 
 function tone(midi: number, delay: number, length: number, type: OscillatorType, volume: number): void {
+  if (!context) return; // not unlocked yet
   note(midi, audio().currentTime + delay, length, type, volume);
 }
 
@@ -99,7 +106,7 @@ export function playEncounter(): void {
 
 export function playCry(species: string): void {
   const cry = CRIES[species];
-  if (!cry) return;
+  if (!cry || !context) return;
   const ctx = audio();
   const start = ctx.currentTime;
   const end = start + cry.notes.length * cry.step + 0.12;
@@ -170,8 +177,9 @@ let playing: { name: SongName; gain: GainNode; timer: number } | undefined;
 
 /** Crossfades to a looping song, or fades out with `null`. Asking for the song that is already on does nothing. */
 export function playMusic(name: SongName | null): void {
-  if (playing?.name === name) return;
-  const ctx = audio();
+  wanted = name;
+  if (playing?.name === name || !context || context.state !== 'running') return; // unlockAudio starts it later
+  const ctx = context;
   const now = ctx.currentTime;
   if (playing) {
     const old = playing;
