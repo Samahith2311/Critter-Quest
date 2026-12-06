@@ -1,5 +1,7 @@
 import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward, type Learning } from './collection';
-import { createCreature, ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player } from './creature';
+import {
+  createCreature, ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player, type TypeId,
+} from './creature';
 import type { Keeper } from './world';
 
 const CRIT_CHANCE = 1 / 16;
@@ -12,10 +14,19 @@ export type Action =
   | { kind: 'item'; item: string; index: number }
   | { kind: 'run' };
 
+/** What to animate while a message is up. `byFoe` says whose side acts (attack) or is hit (faint). */
+export type Fx =
+  | { kind: 'attack'; type: TypeId | null; byFoe: boolean; crit: boolean; effect: number; miss: boolean }
+  | { kind: 'faint'; byFoe: boolean }
+  | { kind: 'heal' }
+  | { kind: 'snare' }
+  | { kind: 'caught' };
+
 /** One message, with what the screen should show while it is up. */
 export interface BattleEvent {
   text: string;
   sound?: 'hit' | 'faint' | 'heal';
+  fx?: Fx;
   active: number;
   species: string;
   level: number;
@@ -52,7 +63,7 @@ export function snapshot(battle: Battle): Omit<BattleEvent, 'text' | 'sound'> {
   };
 }
 
-type Say = (text: string, sound?: BattleEvent['sound']) => void;
+type Say = (text: string, sound?: BattleEvent['sound'], fx?: Fx) => void;
 
 export function damage(
   level: number, crit: 1 | 2, power: number, atk: number, def: number,
@@ -110,7 +121,7 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const { name, power, accuracy } = MOVES[move];
   if (move in attacker.uses) attacker.uses[move]--;
   if (random() < 1 - accuracy / 100) {
-    say(`${label(attacker)} used ${name}!`);
+    say(`${label(attacker)} used ${name}!`, undefined, { kind: 'attack', type: MOVES[move].type ?? null, byFoe, crit: false, effect: 1, miss: true });
     say('It misses!');
     return;
   }
@@ -120,13 +131,13 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const dealt = damage(attacker.level, crit, power, attacker.atk, defender.def, bonus(attacker, move), effect, roll);
   defender.hp = Math.max(0, defender.hp - dealt);
 
-  say(`${label(attacker)} used ${name}!`, 'hit');
+  say(`${label(attacker)} used ${name}!`, 'hit', { kind: 'attack', type: MOVES[move].type ?? null, byFoe, crit: crit === 2, effect, miss: false });
   if (crit === 2) say('A sharp hit!');
   if (effect > 1) say('It hits hard!');
   if (effect < 1) say('It barely stings.');
   if (defender.hp > 0) return;
 
-  say(`${label(defender)} is knocked out!`, 'faint');
+  say(`${label(defender)} is knocked out!`, 'faint', { kind: 'faint', byFoe: defender === battle.foe });
   if (defender === battle.foe) {
     const winners = battle.player.party.filter((c) => c.hp > 0 && battle.fought.has(c));
     const share = Math.max(1, Math.floor(xpReward(battle.foe) / winners.length));
@@ -167,7 +178,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
   const { player } = battle;
   const log: BattleEvent[] = [];
   const mine = () => player.party[battle.active];
-  const say: Say = (text, sound) => log.push({ text, sound, ...snapshot(battle) });
+  const say: Say = (text, sound, fx) => log.push({ text, sound, fx, ...snapshot(battle) });
   const foeTurn = () => attack(battle, true, chooseFoeMove(battle.foe, mine(), random), say, random);
 
   if (battle.outcome) return log;
@@ -205,11 +216,11 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
         }
         const { foe } = battle;
         player.bag[action.item]--;
-        say(`You throw a ${item.name}!`);
+        say(`You throw a ${item.name}!`, undefined, { kind: 'snare' });
         if (random() < catchChance(foe, item.catchBonus)) {
           battle.outcome = 'caught';
           const joins = addCreature(player, foe);
-          say(`${nameOf(foe)} is caught!`, 'heal');
+          say(`${nameOf(foe)} is caught!`, 'heal', { kind: 'caught' });
           say(joins ? `${nameOf(foe)} joins your team.` : `${nameOf(foe)} is sent to storage.`);
         } else {
           say('It breaks free!');
@@ -225,7 +236,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       const healed = Math.min(item.heal!, target.maxHp - target.hp);
       target.hp += healed;
       player.bag[action.item]--;
-      say(`${nameOf(target)} drinks a ${item.name} and gets ${healed} HP back.`, 'heal');
+      say(`${nameOf(target)} drinks a ${item.name} and gets ${healed} HP back.`, 'heal', { kind: 'heal' });
       foeTurn();
       break;
     }
