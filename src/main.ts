@@ -1,43 +1,31 @@
-import * as Phaser from 'phaser';
-import { PALETTE } from './art/palette';
 import { unlockAudio } from './audio/sound';
-import { bindInput, input } from './input';
-import { player } from './logic/creature';
-import { BattleScene } from './scenes/BattleScene';
-import { EndingScene } from './scenes/EndingScene';
-import { MenuScene } from './scenes/MenuScene';
-import { ShopScene } from './scenes/ShopScene';
-import { StarterScene } from './scenes/StarterScene';
-import { TitleScene } from './scenes/TitleScene';
-import { WorldScene } from './scenes/WorldScene';
-import { GAME_HEIGHT, GAME_WIDTH, pixelZoom } from './screen';
+import { paintPixels } from './art/canvas';
+import { drawCreature } from './art/creatures';
+import { bindInput } from './input';
+import { STARTERS } from './logic/collection';
+import { bindTools } from './tools';
 
-const parent = document.getElementById('screen')!;
-const zoom = () => pixelZoom(parent.clientWidth, parent.clientHeight, window.devicePixelRatio);
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 bindInput();
+bindTools();
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent,
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
-  backgroundColor: PALETTE[3],
-  pixelArt: true,
-  banner: false,
-  audio: { noAudio: true }, // sound is generated in audio/sound.ts
-  scale: { mode: Phaser.Scale.NONE, zoom: zoom() },
-  scene: [TitleScene, StarterScene, WorldScene, BattleScene, MenuScene, ShopScene, EndingScene],
-  callbacks: {
-    postBoot: (booted) => {
-      new ResizeObserver(() => booted.scale.setZoom(zoom())).observe(parent);
-      booted.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
-    },
-  },
-});
+// The three starters on the landing page, drawn by the same code the game uses.
+for (const id of STARTERS) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 48;
+  paintPixels(canvas.getContext('2d')!, drawCreature(id, 'front'));
+  byId('critters').append(canvas);
+}
 
-// Lets play-test scripts read the game state; removed from production builds.
-if (import.meta.env.DEV) Object.assign(window, { game, player });
+const play = byId<HTMLButtonElement>('play');
+play.focus();
+play.addEventListener('click', () => {
+  byId('landing').hidden = true;
+  byId('stage').hidden = false;
+  document.body.classList.add('playing');
+  void import('./game').then(({ startGame }) => startGame());
+});

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a2130" />
+    <meta name="theme-color" content="#1f2437" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,33 +18,130 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <style>
       * { box-sizing: border-box; margin: 0; }
-      html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #1a2130; }
-      body {
-        height: 100dvh;
+      html, body { min-height: 100%; background: #1f2437; color: #f4eed6; font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace; }
+      body.playing { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+
+      /* ---------- landing page ---------- */
+      #landing {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background:
+          radial-gradient(ellipse at 50% 0%, #3b5f8f 0%, transparent 60%),
+          radial-gradient(ellipse at 50% 100%, #2c6b4f 0%, transparent 55%),
+          #1f2437;
+      }
+      #landing[hidden] { display: none; }
+      .card { width: min(880px, 100%); display: grid; gap: 28px; justify-items: center; text-align: center; }
+      h1 {
+        font-size: clamp(44px, 9vw, 92px);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #f4eed6;
+        text-shadow: 0 4px 0 #e8572a, 0 8px 0 #1b1f33, 0 14px 24px rgba(0, 0, 0, 0.45);
+      }
+      .tagline { font-size: clamp(14px, 2vw, 18px); color: #a9c7d4; max-width: 46ch; line-height: 1.5; }
+      #critters { display: flex; gap: 12px; align-items: flex-end; justify-content: center; min-height: 192px; }
+      #critters canvas { width: 144px; height: 144px; image-rendering: pixelated; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.28)); }
+      #critters canvas:nth-child(2) { width: 192px; height: 192px; }
+      #play {
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: 0.2em;
+        padding: 16px 56px;
+        border: 0;
+        border-radius: 10px;
+        background: #f2c740;
+        color: #1b1f33;
+        box-shadow: 0 6px 0 #b8901c, 0 12px 24px rgba(0, 0, 0, 0.4);
+        transition: transform 0.08s, box-shadow 0.08s;
+      }
+      #play:hover, #play:focus-visible { background: #ffd95e; outline: 3px solid #f4eed6; outline-offset: 4px; }
+      #play:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8901c, 0 6px 12px rgba(0, 0, 0, 0.4); }
+      .controls {
+        width: min(560px, 100%);
+        padding: 18px 22px;
+        border-radius: 12px;
+        background: rgba(15, 20, 40, 0.62);
+        border: 2px solid rgba(169, 199, 212, 0.3);
+        text-align: left;
+      }
+      .controls h2 { font-size: 13px; letter-spacing: 0.25em; text-transform: uppercase; color: #a9c7d4; margin-bottom: 12px; }
+      .controls dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; align-items: center; font-size: 15px; }
+      .controls dt { display: flex; gap: 6px; flex-wrap: wrap; }
+      kbd {
+        display: inline-block;
+        min-width: 28px;
+        padding: 3px 8px;
+        text-align: center;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 5px;
+        background: #f4eed6;
+        color: #1b1f33;
+        box-shadow: 0 3px 0 #8d9aa8;
+      }
+      .touch-only { display: none; }
+      .note { font-size: 12px; color: #7f93a8; line-height: 1.6; }
+
+      /* ---------- the game ---------- */
+      #stage {
+        position: fixed;
+        inset: 0;
         display: grid;
         grid-template: 'screen' minmax(0, 1fr) / minmax(0, 1fr);
+        background: radial-gradient(ellipse at center, #2b3350 0%, #161a2b 100%);
         touch-action: none;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       }
+      #stage[hidden] { display: none; }
       #screen { grid-area: screen; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      #screen canvas { image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 0 0 0 4px #0d1020, 0 18px 60px rgba(0, 0, 0, 0.6); }
       #pad, #actions { display: none; }
-      button {
+      #stage button.pad-button {
         width: 52px;
         height: 52px;
         border: 0;
         border-radius: 8px;
-        background: #47635c;
-        color: #e6efc9;
+        background: #4c6a8a;
+        color: #f4eed6;
         font: bold 20px monospace;
         touch-action: none;
       }
-      #actions button:active, button.held { background: #8fb08a; color: #1a2130; }
+      #actions button:active, button.held { background: #a9c7d4 !important; color: #1f2437 !important; }
+
+      #tools {
+        position: absolute;
+        top: calc(8px + env(safe-area-inset-top));
+        right: calc(8px + env(safe-area-inset-right));
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: rgba(13, 16, 32, 0.55);
+        opacity: 0.55;
+        transition: opacity 0.15s;
+        z-index: 5;
+      }
+      #tools:hover, #tools:focus-within { opacity: 1; }
+      #tools button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 7px; background: #4c6a8a; }
+      #tools button:hover { background: #6b8cae; }
+      #tools svg { width: 20px; height: 20px; fill: none; stroke: #f4eed6; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      #tools input { width: 90px; accent-color: #f2c740; }
+      #tools[data-muted='true'] input { opacity: 0.4; }
+      #tools[data-muted='true'] .waves { display: none; }
+      #tools[data-muted='true'] .cross { display: inline !important; }
 
       @media (pointer: coarse) {
-        body { grid-template: 'screen screen' minmax(0, 1fr) 'pad actions' auto / auto auto; }
+        .touch-only { display: grid; }
+        .keys-only { display: none; }
+        #stage { grid-template: 'screen screen' minmax(0, 1fr) 'pad actions' auto / auto auto; }
         #pad {
           grid-area: pad;
           display: grid;
@@ -54,24 +151,59 @@
         }
         #actions { grid-area: actions; display: flex; gap: 12px; align-self: center; justify-self: end; padding: 12px; }
         #actions button { width: 60px; height: 60px; border-radius: 50%; }
+        #tools input { display: none; }
       }
       @media (pointer: coarse) and (orientation: landscape) {
-        body { grid-template: 'pad screen actions' minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
+        #stage { grid-template: 'pad screen actions' minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
         #pad { align-self: center; }
       }
     </style>
   </head>
   <body>
-    <main id="screen"></main>
-    <div id="pad">
-      <button type="button" data-button="up" aria-label="Up" style="grid-area: up">&#9650;</button>
-      <button type="button" data-button="left" aria-label="Left" style="grid-area: left">&#9664;</button>
-      <button type="button" data-button="right" aria-label="Right" style="grid-area: right">&#9654;</button>
-      <button type="button" data-button="down" aria-label="Down" style="grid-area: down">&#9660;</button>
+    <div id="landing">
+      <div class="card">
+        <h1>%GAME_TITLE%</h1>
+        <p class="tagline">Choose a critter, explore Mosswick and Fernway Route, catch new friends, and win the Gale Badge at the Trial Hall.</p>
+        <div id="critters" aria-hidden="true"></div>
+        <button id="play" type="button">PLAY</button>
+        <section class="controls" aria-label="Controls">
+          <h2>Controls</h2>
+          <dl class="keys-only">
+            <dt><kbd>&#8592;</kbd><kbd>&#8593;</kbd><kbd>&#8594;</kbd><kbd>&#8595;</kbd> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move and choose</dd>
+            <dt><kbd>Z</kbd><kbd>Enter</kbd></dt><dd>Confirm, talk, read on</dd>
+            <dt><kbd>X</kbd><kbd>Esc</kbd></dt><dd>Cancel, go back, open the menu</dd>
+          </dl>
+          <dl class="touch-only">
+            <dt><kbd>&#9650;&#9664;&#9654;&#9660;</kbd></dt><dd>On-screen pad: move and choose</dd>
+            <dt><kbd>A</kbd></dt><dd>Confirm, talk, read on</dd>
+            <dt><kbd>B</kbd></dt><dd>Cancel, go back, open the menu</dd>
+          </dl>
+        </section>
+        <p class="note">Your game saves in this browser from the menu (SAVE).<br />All creatures, art, music and text are original.</p>
+      </div>
     </div>
-    <div id="actions">
-      <button type="button" data-button="cancel" aria-label="Cancel">B</button>
-      <button type="button" data-button="confirm" aria-label="Confirm">A</button>
+
+    <div id="stage" hidden>
+      <main id="screen"></main>
+      <div id="pad">
+        <button class="pad-button" type="button" data-button="up" aria-label="Up" style="grid-area: up">&#9650;</button>
+        <button class="pad-button" type="button" data-button="left" aria-label="Left" style="grid-area: left">&#9664;</button>
+        <button class="pad-button" type="button" data-button="right" aria-label="Right" style="grid-area: right">&#9654;</button>
+        <button class="pad-button" type="button" data-button="down" aria-label="Down" style="grid-area: down">&#9660;</button>
+      </div>
+      <div id="actions">
+        <button class="pad-button" type="button" data-button="cancel" aria-label="Cancel">B</button>
+        <button class="pad-button" type="button" data-button="confirm" aria-label="Confirm">A</button>
+      </div>
+      <div id="tools" data-muted="false">
+        <button id="mute" type="button" aria-label="Mute sound" title="Mute sound">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /><path class="cross" d="M17 9l5 6M22 9l-5 6" style="display: none" /></svg>
+        </button>
+        <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume" />
+        <button id="fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
