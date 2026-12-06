@@ -3,7 +3,7 @@ import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound
 import { input, type Direction } from '../input';
 import { resolveLearning } from '../logic/collection';
 import {
-  canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent,
+  canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent, type Trainer,
 } from '../logic/battle';
 import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, SPECIES, usableMoves, type Creature } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
@@ -11,7 +11,7 @@ import { paginate, START, type Location } from '../logic/world';
 import { colour, drawBox } from './dialog';
 import { write } from './text';
 
-export interface BattleData { foe: Creature; from: Location }
+export interface BattleData { foe: Creature; from: Location; trainer?: Trainer }
 
 type Mode = 'message' | 'main' | 'moves' | 'items' | 'team' | 'target' | 'forget';
 type Page = { lines: string[]; event: BattleEvent };
@@ -31,12 +31,13 @@ export class BattleScene extends Phaser.Scene {
     super('battle');
   }
 
-  create({ foe, from }: BattleData): void {
+  create({ foe, from, trainer }: BattleData): void {
     this.from = from;
-    this.battle = startBattle(player, foe);
+    this.battle = startBattle(player, foe, trainer);
     const view = snapshot(this.battle);
     this.show([
-      { ...view, text: `A wild ${nameOf(foe)} leaps out!` },
+      { ...view, text: trainer ? `${trainer.name} wants a battle!` : `A wild ${nameOf(foe)} leaps out!` },
+      ...(trainer ? [{ ...view, text: `${trainer.name} sends out ${nameOf(foe)}!` }] : []),
       { ...view, text: `${nameOf(player.party[view.active])} steps up!` },
     ]);
   }
@@ -165,6 +166,8 @@ export class BattleScene extends Phaser.Scene {
     if (this.battle.outcome === 'lost') {
       healParty(player.party);
       this.scene.start('world', { ...START, message: 'You hurry back to Mosswick, and your team recovers.' });
+    } else if (this.battle.outcome === 'won' && this.battle.trainer?.badge) {
+      this.scene.start('ending', this.from);
     } else {
       this.scene.start('world', this.from);
     }
@@ -206,10 +209,9 @@ export class BattleScene extends Phaser.Scene {
 
     const view = this.pages[0]?.event ?? snapshot(this.battle);
     const mine = player.party[view.active];
-    const { foe } = this.battle;
 
-    this.status(4, 4, foe.species, foe.level, view.foeHp, foe.maxHp);
-    if (view.foeHp > 0 && !view.caught) this.add.image(104, 2, `critter-${foe.species}`).setOrigin(0).setScale(3);
+    this.status(4, 4, view.foeSpecies, view.foeLevel, view.foeHp, view.foeMaxHp);
+    if (view.foeHp > 0 && !view.caught) this.add.image(104, 2, `critter-${view.foeSpecies}`).setOrigin(0).setScale(3);
     if (view.hp > 0) this.add.image(8, 54, `critter-${view.species}`).setOrigin(0).setScale(3);
     this.status(86, 56, view.species, view.level, view.hp, view.maxHp);
     this.text(86, 83, `${view.hp}/${view.maxHp}`);
