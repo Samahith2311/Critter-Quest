@@ -2,11 +2,12 @@ import * as Phaser from 'phaser';
 import { PALETTE } from '../art/palette';
 import { createSprite, drawGrid } from '../art/sprites';
 import { PEOPLE, TILES } from '../art/tiles';
-import { playBlip, playBump, playDoor, playEncounter } from '../audio/sound';
+import { playBlip, playBump, playDoor, playEncounter, playHeal } from '../audio/sound';
 import { input, type Direction } from '../input';
-import { pickWild } from '../logic/creature';
+import { keeperTeam } from '../logic/battle';
+import { healParty, pickWild, player } from '../logic/creature';
 import {
-  canWalk, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Warp,
+  canWalk, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Npc, type Warp,
 } from '../logic/world';
 import { GAME_HEIGHT, GAME_WIDTH } from '../screen';
 import type { BattleData } from './BattleScene';
@@ -28,6 +29,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image;
   private people: Phaser.GameObjects.Image[] = [];
   private dialog!: Dialog;
+  private afterDialog?: () => void; // what the person we talked to does once the text is read
   private cover!: Phaser.GameObjects.Rectangle;
   private busy = false; // warping or starting an encounter
   private walking = false;
@@ -47,6 +49,7 @@ export class WorldScene extends Phaser.Scene {
     this.walking = false;
     this.progress = 0;
     this.bumpWait = 0;
+    this.afterDialog = undefined;
 
     for (const [name, rows] of Object.entries(PEOPLE)) {
       createSprite(this, `hero-${name}`, rows);
@@ -82,6 +85,11 @@ export class WorldScene extends Phaser.Scene {
       if (confirm || cancel) {
         playBlip();
         this.dialog.advance();
+        if (!this.dialog.open && this.afterDialog) {
+          const next = this.afterDialog;
+          this.afterDialog = undefined;
+          next();
+        }
       }
       return;
     }
@@ -152,7 +160,23 @@ export class WorldScene extends Phaser.Scene {
     const found = npc ?? signAt(this.map, x, y);
     if (!found) return;
     playBlip();
-    this.dialog.show(found.text);
+    const keeper = npc?.keeper;
+    this.dialog.show(keeper && player.beaten.includes(keeper.id) ? keeper.after : found.text);
+    if (npc) this.afterDialog = this.afterTalking(npc);
+  }
+
+  private afterTalking({ keeper, role }: Npc): (() => void) | undefined {
+    if (keeper && !player.beaten.includes(keeper.id)) {
+      return () => this.startBattle({ ...keeperTeam(keeper), from: { ...this.location } });
+    }
+    if (role === 'nurse') {
+      return () => {
+        healParty(player.party);
+        playHeal();
+        this.dialog.show('Your team is fully restored!');
+      };
+    }
+    if (role === 'clerk') return () => this.scene.start('shop', { ...this.location });
   }
 
   private enter(warp: Warp): void {
@@ -165,11 +189,14 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private encounter(): void {
+    this.startBattle({ foe: pickWild(this.map.wild!), from: { ...this.location } });
+  }
+
+  private startBattle(battle: BattleData): void {
     this.busy = true;
     this.place();
     playEncounter();
     this.time.addEvent({ delay: 100, repeat: 5, callback: () => this.cover.setVisible(!this.cover.visible) });
-    const battle: BattleData = { foe: pickWild(this.map.wild!), from: { ...this.location } };
     this.time.delayedCall(700, () => this.scene.start('battle', battle));
   }
 
