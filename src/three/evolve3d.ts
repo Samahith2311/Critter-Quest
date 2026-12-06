@@ -89,15 +89,17 @@ export class Evolve3D {
       this.model!.play('evolve');
       const sparkle = (n: number) => {
         if (n <= 0) return;
-        this.fx.sparkles(new THREE.Vector3(0, 0.2, 0), accent.light, 8, 1);
+        this.fx.sparkles(new THREE.Vector3(0, 0.2, 0), accent.light, 8, 1, 2.5);
         this.later(0.18, () => sparkle(n - 1));
       };
       sparkle(10);
+      this.gfx.glow(2.2, 0.6);
       this.later(1.9, () => {
         const fresh = this.place(into);
         fresh.play('emerge');
-        this.fx.sparkles(new THREE.Vector3(0, 1, 0), 0xffffff, 30, 0);
-        this.fx.ring(new THREE.Vector3(0, 1, 0), accent.light, 3);
+        this.fx.sparkles(new THREE.Vector3(0, 1, 0), 0xffffff, 30, 0, 3);
+        this.fx.ring(new THREE.Vector3(0, 1, 0), accent.light, 3, 1.8);
+        this.gfx.glow(1.6, 0.8);
         playHeal();
         this.later(0.9, () => {
           this.ui!.say(`${SPECIES[from].name} grew into ${SPECIES[into].name}!`, () => {

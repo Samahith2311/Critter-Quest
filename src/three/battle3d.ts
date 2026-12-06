@@ -330,8 +330,9 @@ export class Battle3D {
     } else if (/grew to level/.test(text)) {
       ui.banner(`Level ${event.level}!`);
       ui.setXp(0, true);
-      this.fx.sparkles(lift(MINE_SPOT, 0.5), 0xffe27a, 22, 1);
-      this.fx.ring(lift(MINE_SPOT, 0.3), 0xffe27a, 2.2);
+      this.fx.sparkles(lift(MINE_SPOT, 0.5), 0xffe27a, 22, 1, 3);
+      this.fx.ring(lift(MINE_SPOT, 0.3), 0xffe27a, 2.2, 3);
+      this.gfx.glow(1.4, 1.1);
     } else if (/gains \d+ XP/.test(text)) {
       const mine = player.party[event.active];
       ui.setXp(mine.level > event.level ? 1 : this.xpRatio(mine));
@@ -367,7 +368,11 @@ export class Battle3D {
       case 'snare':
         return this.throwBall();
       case 'caught':
-        if (this.ball) this.fx.sparkles(this.ball.position.clone().setY(0.9), 0xf2c740, 20, 0);
+        if (this.ball) {
+          this.fx.sparkles(this.ball.position.clone().setY(0.9), 0xf2c740, 26, 0, 3);
+          this.fx.ring(this.ball.position.clone().setY(0.6), 0xffe27a, 1.6, 3);
+        }
+        this.gfx.glow(1.8, 1.4);
         return;
     }
   }
@@ -409,6 +414,7 @@ export class Battle3D {
     if (!foe) return;
     const ball = new THREE.Group();
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), new THREE.MeshLambertMaterial({ color: 0xf2c740, emissive: 0x6a4a00 }));
+    this.gfx.glow(1.1, 0.8);
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 6, 20), new THREE.MeshLambertMaterial({ color: 0x1b1f33 }));
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshLambertMaterial({ color: 0xfbf8ee }));
     knob.position.z = 0.32;
@@ -425,6 +431,8 @@ export class Battle3D {
       ball.rotation.x += 0.35;
     }, () => {
       foe.setFlash(1);
+      this.fx.sparkles(to, 0xfff4c0, 16, 0, 3);
+      this.gfx.glow(0.9, 1.2);
       this.tween(0.3, (k) => foe.root.scale.setScalar(1.15 * (1 - k)), () => {
         foe.root.visible = false;
         foe.root.scale.setScalar(1.15);

@@ -14,10 +14,12 @@ interface Item {
   swirl?: { center: THREE.Vector3; speed: number };
 }
 
-const materials = new Map<number, THREE.MeshBasicMaterial>();
-const material = (color: number) => {
-  let m = materials.get(color);
-  if (!m) materials.set(color, (m = new THREE.MeshBasicMaterial({ color })));
+const materials = new Map<string, THREE.MeshBasicMaterial>();
+/** `bright` above 1 makes a colour brighter than white, so the high-quality glow picks it up. */
+const material = (color: number, bright = 1) => {
+  const key = `${color}:${bright}`;
+  let m = materials.get(key);
+  if (!m) materials.set(key, (m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(bright) })));
   return m;
 };
 const GEOMETRY = {
@@ -51,8 +53,8 @@ export class Effects {
     return full;
   }
 
-  private particle(geometry: THREE.BufferGeometry, color: number, at: THREE.Vector3): THREE.Mesh {
-    const mesh = new THREE.Mesh(geometry, material(color));
+  private particle(geometry: THREE.BufferGeometry, color: number, at: THREE.Vector3, bright = 1): THREE.Mesh {
+    const mesh = new THREE.Mesh(geometry, material(color, bright));
     mesh.position.copy(at);
     return mesh;
   }
@@ -99,8 +101,8 @@ export class Effects {
   }
 
   /** An expanding ring that fades by shrinking its tube. */
-  ring(at: THREE.Vector3, color: number, size = 1.5): void {
-    const mesh = new THREE.Mesh(GEOMETRY.ring, material(color));
+  ring(at: THREE.Vector3, color: number, size = 1.5, bright = 1): void {
+    const mesh = new THREE.Mesh(GEOMETRY.ring, material(color, bright));
     mesh.position.copy(at);
     mesh.rotation.x = Math.PI / 2;
     mesh.scale.setScalar(0.2);
@@ -108,9 +110,9 @@ export class Effects {
   }
 
   /** Small bits drifting up (`rise` 1), down (-1) or outward (0): healing, catching, send-out. */
-  sparkles(at: THREE.Vector3, color: number, count = 14, rise = 1): void {
+  sparkles(at: THREE.Vector3, color: number, count = 14, rise = 1, bright = 1): void {
     for (let i = 0; i < count; i++) {
-      const p = this.particle(GEOMETRY.cube, i % 3 ? color : 0xffffff, new THREE.Vector3(at.x + rand(-0.5, 0.5), at.y + rand(0, 0.8), at.z + rand(-0.5, 0.5)));
+      const p = this.particle(GEOMETRY.cube, i % 3 ? color : 0xffffff, new THREE.Vector3(at.x + rand(-0.5, 0.5), at.y + rand(0, 0.8), at.z + rand(-0.5, 0.5)), bright);
       const angle = rand(0, Math.PI * 2);
       this.add(p, {
         velocity: rise === 0 ? new THREE.Vector3(Math.cos(angle) * 1.6, rand(0.5, 1.6), Math.sin(angle) * 1.6) : new THREE.Vector3(rand(-0.3, 0.3), rise * rand(1, 2), rand(-0.3, 0.3)),
