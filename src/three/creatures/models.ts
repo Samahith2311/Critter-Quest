@@ -1,24 +1,36 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../../art/palette';
-import { SPECIES } from '../../logic/creature';
-import { lambert } from '../people';
+import { brinemaw, brinny } from './brine';
+import { bonfang, kindlet, lanterlo } from './ember';
+import { galecrest, pipwing } from './gale';
+import { mosshorn, mossop } from './moss';
+import { Kit } from './parts';
 
 /**
- * PLACEHOLDER: one plain blob per species, so the gallery and the game run until the real models are written.
+ * The nine hand-built, low-poly creatures: simple Three.js shapes, no textures, no downloads.
  *
  * Contract for `buildProcedural(id)`: returns a Group with the feet on y = 0, centred on x and z, facing +z (toward the
- * camera in the gallery), about 1.4 to 1.8 units tall. Use `lambert()` (or any material with an `emissive`) so the hit
- * flash works, and name parts so they animate by themselves (see CreatureModel in ../creature.ts).
+ * camera in the gallery), about 1.2 to 2.0 units tall. Materials are `lambert()` ones (or others with an `emissive`) so
+ * the hit flash works, and parts are named so they animate by themselves (see CreatureModel in ../creature.ts): the name
+ * prefixes tail, wing, ear, flame, sprout, leaf, crest, fin, antler, tendril and head. Left parts sit at negative x.
+ * A hovering creature sets `userData.float`.
  */
+const BUILDERS: Record<string, (kit: Kit) => THREE.Group> = {
+  kindlet, bonfang, brinny, brinemaw, mossop, mosshorn, pipwing, galecrest, lanterlo,
+};
+
+/** Stands the model on y = 0 (unless it floats) and centres it on x and z. */
+function settle(built: THREE.Group): THREE.Group {
+  const outer = new THREE.Group();
+  outer.add(built);
+  built.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(built, true);
+  const float = built.userData.float as number | undefined;
+  built.position.set(-(box.min.x + box.max.x) / 2, float === undefined ? -box.min.y : 0.1 - box.min.y, -(box.min.z + box.max.z) / 2);
+  if (float !== undefined) outer.userData.float = float;
+  return outer;
+}
+
 export function buildProcedural(id: string): THREE.Group {
-  const type = TYPE_COLOR[SPECIES[id].type];
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 1), lambert(type.base));
-  body.position.y = 0.65;
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), lambert(0x1b1f33));
-  eyeL.position.set(-0.2, 0.8, 0.52);
-  const eyeR = eyeL.clone();
-  eyeR.position.x = 0.2;
-  group.add(body, eyeL, eyeR);
-  return group;
+  if (!Object.hasOwn(BUILDERS, id)) throw new Error(`No model for creature "${id}"`);
+  return settle(BUILDERS[id](new Kit()));
 }

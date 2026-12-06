@@ -45,7 +45,7 @@ export async function startGallery(): Promise<void> {
     const model = buildCreature(id);
     const column = i % 3;
     const row = Math.floor(i / 3);
-    model.root.position.set((column - 1) * 3.2, 0, (row - 1) * 3.2);
+    model.root.position.set((column - 1) * 3.6, 0, (row - 1) * 3.4);
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.12, 32), new THREE.MeshLambertMaterial({ color: TYPE_COLOR[SPECIES[id].type].light }));
     pad.position.set(model.root.position.x, -0.04, model.root.position.z);
     pad.receiveShadow = true;
@@ -143,12 +143,12 @@ export async function startGallery(): Promise<void> {
     label.textContent = focus < 0 ? 'All nine creatures' : `${SPECIES[CREATURE_IDS[focus]].name} (${SPECIES[CREATURE_IDS[focus]].type})`;
     // Camera: a wide shot of the nine, or close on one.
     if (focus < 0) {
-      focusPoint.set(-2.4, 0.9, 0);
-      cameraPoint.set(-2.4, 6.5, 12.5);
+      focusPoint.set(-1.8, 0.9, 0.4);
+      cameraPoint.set(-1.8, 7.5, 16);
     } else {
       const p = models[focus].root.position;
-      focusPoint.set(p.x - 1.4, 0.85, p.z);
-      cameraPoint.set(p.x - 1.4, 2.4, p.z + 5.2);
+      focusPoint.set(p.x - 0.7, 0.9, p.z);
+      cameraPoint.set(p.x - 0.7, 2.6, p.z + 6.2);
     }
     camera.position.lerp(cameraPoint, 1 - Math.exp(-dt * 5));
     const look = new THREE.Vector3().copy(focusPoint);
