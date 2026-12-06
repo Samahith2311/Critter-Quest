@@ -56,29 +56,49 @@ function grow(creature: Creature, species: string, level: number): void {
   Object.assign(creature, stats, { species, level });
 }
 
-/** A full move set forgets its oldest move. */
-function learn(creature: Creature, move: string, say: (text: string) => void): void {
-  if (creature.moves.includes(move)) return;
-  const name = SPECIES[creature.species].name;
-  if (creature.moves.length === 4) {
-    const forgotten = creature.moves.shift()!;
-    delete creature.uses[forgotten];
-    say(`${name} forgets ${MOVES[forgotten].name}.`);
-  }
+/** A move waiting for the player to pick which known move to forget, or to skip it. */
+export interface Learning { creature: Creature; move: string }
+
+function addMove(creature: Creature, move: string): void {
   creature.moves.push(move);
   creature.uses[move] = MOVES[move].uses!;
-  say(`${name} learned ${MOVES[move].name}!`);
+}
+
+/** Learns at once while there is room; otherwise queues it in `pending`. */
+function learn(creature: Creature, move: string, say: (text: string) => void, pending: Learning[]): void {
+  if (creature.moves.includes(move)) return;
+  const name = SPECIES[creature.species].name;
+  if (creature.moves.length < 4) {
+    addMove(creature, move);
+    say(`${name} learned ${MOVES[move].name}!`);
+  } else {
+    pending.push({ creature, move });
+    say(`${name} wants to learn ${MOVES[move].name}.`);
+  }
+}
+
+/** Finishes a queued move: `forget` is the index of the move to drop, or null to skip the new one. */
+export function resolveLearning({ creature, move }: Learning, forget: number | null, say: (text: string) => void): void {
+  const name = SPECIES[creature.species].name;
+  if (forget === null) {
+    say(`${name} did not learn ${MOVES[move].name}.`);
+    return;
+  }
+  const [forgotten] = creature.moves.splice(forget, 1);
+  delete creature.uses[forgotten];
+  addMove(creature, move);
+  say(`${name} forgets ${MOVES[forgotten].name} and learned ${MOVES[move].name}!`);
 }
 
 /** Applies XP one level at a time, so each message is said while the creature matches it. */
-export function gainXp(creature: Creature, amount: number, say: (text: string) => void): void {
+export function gainXp(creature: Creature, amount: number, say: (text: string) => void, pending: Learning[]): void {
   say(`${SPECIES[creature.species].name} gains ${amount} XP!`);
   creature.xp += amount;
   while (creature.level < MAX_LEVEL && creature.xp >= xpAt(creature.level + 1)) {
     grow(creature, creature.species, creature.level + 1);
     const { name, learnset, evolves } = SPECIES[creature.species];
     say(`${name} grew to level ${creature.level}!`);
-    for (const [at, move] of learnset) if (at === creature.level) learn(creature, move, say);
+    for (const [at, move] of learnset) if (at === creature.level) learn(creature, move, say, pending);
     if (evolves && creature.level >= evolves.level) {
       grow(creature, evolves.into, creature.level);
       say(`${name} grows into ${SPECIES[evolves.into].name}!`);

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FONT_CHARS } from '../art/font';
 import { startBattle, takeTurn } from './battle';
 import {
-  addCreature, catchChance, chooseStarter, deposit, gainXp, makeLead, PARTY_SIZE, STARTERS, withdraw, xpReward,
+  addCreature, catchChance, chooseStarter, deposit, gainXp, makeLead, PARTY_SIZE, resolveLearning, STARTERS, withdraw,
+  xpReward, type Learning,
 } from './collection';
 import { createCreature, SPECIES, xpAt, type Player } from './creature';
 import { paginate } from './world';
@@ -17,8 +18,9 @@ const newPlayer = (...ids: string[]): Player => ({
 
 const teach = (creature = createCreature('kindlet', 5), amount = 0) => {
   const said: string[] = [];
-  gainXp(creature, amount, (text) => said.push(text));
-  return { creature, said };
+  const pending: Learning[] = [];
+  gainXp(creature, amount, (text) => said.push(text), pending);
+  return { creature, said, pending };
 };
 
 describe('species data', () => {
@@ -129,11 +131,26 @@ describe('XP', () => {
     expect(said.at(-1)).toBe('Kindlet grows into Bonfang!');
   });
 
-  it('forgets the oldest move when all four slots are full', () => {
-    const { creature, said } = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
-    expect(creature.moves).toEqual(['draftPeck', 'sootPuff', 'kilnRush', 'pyreCrash']);
-    expect(creature.uses.coalNip).toBeUndefined();
-    expect(said).toContain('Bonfang forgets Coal Nip.');
+  it('queues a fifth move instead of learning it', () => {
+    const { creature, said, pending } = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
+    expect(creature.moves).toEqual(['coalNip', 'draftPeck', 'sootPuff', 'kilnRush']);
+    expect(pending).toEqual([{ creature, move: 'pyreCrash' }]);
+    expect(said).toContain('Bonfang wants to learn Pyre Crash.');
+  });
+
+  it('forgets the chosen move, or skips the new one', () => {
+    const { creature, pending } = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
+    const said: string[] = [];
+    resolveLearning(pending[0], 1, (text) => said.push(text));
+    expect(creature.moves).toEqual(['coalNip', 'sootPuff', 'kilnRush', 'pyreCrash']);
+    expect(creature.uses.draftPeck).toBeUndefined();
+    expect(creature.uses.pyreCrash).toBeGreaterThan(0);
+    expect(said).toEqual(['Bonfang forgets Draft Peck and learned Pyre Crash!']);
+
+    const skipped = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
+    resolveLearning(skipped.pending[0], null, (text) => said.push(text));
+    expect(skipped.creature.moves).toEqual(['coalNip', 'draftPeck', 'sootPuff', 'kilnRush']);
+    expect(said.at(-1)).toBe('Bonfang did not learn Pyre Crash.');
   });
 
   it('goes to the creature that wins, and registers an evolution', () => {
@@ -146,5 +163,39 @@ describe('XP', () => {
     expect(player.caught).toContain('bonfang');
     expect(log[0]).toMatchObject({ species: 'kindlet', level: 5 });
     expect(log.at(-1)).toMatchObject({ species: 'bonfang', level: 12 });
+  });
+});
+
+describe('XP split', () => {
+  const finish = (player: Player, battle: ReturnType<typeof startBattle>) => {
+    battle.foe.hp = 1;
+    takeTurn(battle, { kind: 'move', move: player.party[battle.active].moves[0] }, () => 0.99);
+  };
+
+  it('is shared by the creatures that fought and are still standing', () => {
+    const player = newPlayer('kindlet', 'brinny', 'mossop');
+    const battle = startBattle(player, createCreature('pipwing', 4));
+    takeTurn(battle, { kind: 'switch', index: 1 }, () => 0.99);
+    finish(player, battle);
+    const share = Math.floor(xpReward(battle.foe) / 2);
+    expect(player.party.map((c) => c.xp)).toEqual([xpAt(5) + share, xpAt(5) + share, xpAt(5)]);
+  });
+
+  it('skips a creature that was knocked out', () => {
+    const player = newPlayer('kindlet', 'brinny');
+    const battle = startBattle(player, createCreature('pipwing', 4));
+    takeTurn(battle, { kind: 'switch', index: 1 }, () => 0.99);
+    player.party[0].hp = 0;
+    finish(player, battle);
+    expect(player.party.map((c) => c.xp)).toEqual([xpAt(5), xpAt(5) + xpReward(battle.foe)]);
+  });
+
+  it('queues a fifth move for every creature that earns one', () => {
+    const player = newPlayer('bonfang');
+    player.party[0] = createCreature('bonfang', 19);
+    player.party[0].xp = xpAt(20) - 1;
+    const battle = startBattle(player, createCreature('pipwing', 4));
+    finish(player, battle);
+    expect(battle.learning).toEqual([{ creature: player.party[0], move: 'pyreCrash' }]);
   });
 });

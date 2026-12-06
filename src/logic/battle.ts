@@ -1,4 +1,4 @@
-import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward } from './collection';
+import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward, type Learning } from './collection';
 import { ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player } from './creature';
 
 const CRIT_CHANCE = 1 / 16;
@@ -29,6 +29,8 @@ export interface Battle {
   foe: Creature;
   active: number;
   mustSwitch: boolean;
+  fought: Set<Creature>; // your creatures that took part, for the XP split
+  learning: Learning[]; // moves waiting for a forget-or-skip choice
   outcome: 'won' | 'lost' | 'fled' | 'caught' | null;
 }
 
@@ -75,7 +77,7 @@ export function chooseFoeMove(foe: Creature, target: Creature, random = Math.ran
 export function startBattle(player: Player, foe: Creature): Battle {
   const active = Math.max(0, player.party.findIndex((c) => c.hp > 0));
   markSeen(player, foe.species);
-  return { player, foe, active, mustSwitch: false, outcome: null };
+  return { player, foe, active, mustSwitch: false, fought: new Set([player.party[active]]), learning: [], outcome: null };
 }
 
 export function canSwitch(battle: Battle, index: number): boolean {
@@ -109,8 +111,12 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   say(`${label(defender)} is knocked out!`, 'faint');
   if (defender === battle.foe) {
     battle.outcome = 'won';
-    gainXp(mine, xpReward(battle.foe), say);
-    markCaught(battle.player, mine.species); // in case it just evolved
+    const winners = battle.player.party.filter((c) => c.hp > 0 && battle.fought.has(c));
+    const share = Math.max(1, Math.floor(xpReward(battle.foe) / winners.length));
+    for (const winner of winners) {
+      gainXp(winner, share, say, battle.learning);
+      markCaught(battle.player, winner.species); // in case it just evolved
+    }
     say('You win the battle!');
   } else if (battle.player.party.some((c) => c.hp > 0)) {
     battle.mustSwitch = true;
@@ -136,6 +142,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       if (!canSwitch(battle, action.index)) break;
       const forced = battle.mustSwitch;
       battle.active = action.index;
+      battle.fought.add(mine());
       battle.mustSwitch = false;
       say(`${nameOf(mine())} steps up!`);
       if (!forced) foeTurn();
