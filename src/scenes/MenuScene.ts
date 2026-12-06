@@ -7,6 +7,8 @@ import { ITEMS, player, SPECIES, xpAt } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
 import { browserStore, saveGame } from '../logic/save';
 import { paginate, type Location } from '../logic/world';
+import { TYPE_COLOR } from '../art/palette';
+import { critterKey } from './art';
 import { write } from './text';
 
 type Mode = 'main' | 'team' | 'bag' | 'deposit' | 'withdraw' | 'guide' | 'entry' | 'save';
@@ -154,9 +156,12 @@ export class MenuScene extends Phaser.Scene {
   private drawEntry(): void {
     const id = Object.keys(SPECIES)[this.cursor];
     const { name, type, entry } = SPECIES[id];
-    this.add.image(8, 20, `critter-${id}`).setOrigin(0).setScale(3);
+    const g = this.add.graphics();
+    g.fillStyle(TYPE_COLOR[type].light, 0.6).fillRoundedRect(6, 18, 52, 52, 4);
+    g.fillStyle(TYPE_COLOR[type].base).fillRect(66, 40, 6 * type.length + 6, 10);
+    this.add.image(8, 20, critterKey(id)).setOrigin(0).setDisplaySize(48, 48);
     write(this, 66, 28, name);
-    write(this, 66, 42, type);
+    write(this, 68, 41, type);
     const text = player.caught.includes(id) ? entry : 'Catch one to learn more.';
     paginate(text.toUpperCase(), 24, 4)[0].forEach((line, i) => write(this, 8, 80 + i * 12, line));
   }

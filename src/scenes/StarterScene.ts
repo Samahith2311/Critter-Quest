@@ -5,7 +5,8 @@ import { chooseStarter, STARTERS } from '../logic/collection';
 import { player, SPECIES } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
 import { START } from '../logic/world';
-import { colour } from './dialog';
+import { TYPE_COLOR } from '../art/palette';
+import { critterKey } from './art';
 import { centerText, write } from './text';
 
 export class StarterScene extends Phaser.Scene {
@@ -45,8 +46,10 @@ export class StarterScene extends Phaser.Scene {
     this.children.removeAll(true);
     const chosen = SPECIES[STARTERS[this.cursor]];
     centerText(this, 12, 'CHOOSE A CRITTER');
-    STARTERS.forEach((id, i) => this.add.image(8 + i * 48, 32, `critter-${id}`).setOrigin(0).setScale(3));
-    this.add.graphics().fillStyle(colour(0)).fillRect(8 + this.cursor * 48, 84, 48, 2);
+    const g = this.add.graphics();
+    g.fillStyle(TYPE_COLOR[chosen.type].light, 0.55).fillRoundedRect(8 + this.cursor * 48, 28, 48, 56, 4);
+    g.fillStyle(TYPE_COLOR[chosen.type].base).fillRect(8 + this.cursor * 48, 84, 48, 3);
+    STARTERS.forEach((id, i) => this.add.image(8 + i * 48, 32, critterKey(id)).setOrigin(0).setDisplaySize(48, 48));
     write(this, 8, 94, `${chosen.name} - ${chosen.type}`);
     if (this.asking) {
       write(this, 8, 114, `TAKE ${chosen.name}?`);

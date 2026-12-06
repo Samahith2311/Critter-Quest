@@ -1,13 +1,13 @@
 import * as Phaser from 'phaser';
-import { CREATURE_ART, mirror } from '../art/creatures';
-import { createSprite, TITLE_CRITTER } from '../art/sprites';
+import { drawTitleBackdrop } from '../art/tiles';
 import { audioRunning, playConfirm, playJingle } from '../audio/sound';
 import { input } from '../input';
+import { STARTERS } from '../logic/collection';
 import { player, resetPlayer } from '../logic/creature';
 import { loadGame, readSave, browserStore } from '../logic/save';
-import { GAME_WIDTH } from '../screen';
 import { GAME_TITLE } from '../title';
-import { centerText, createFont } from './text';
+import { critterKey, pixelTexture } from './art';
+import { centerText, shadowText } from './text';
 
 export class TitleScene extends Phaser.Scene {
   private heard = false;
@@ -22,14 +22,13 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    createFont(this);
-    createSprite(this, 'title-critter', TITLE_CRITTER);
-    for (const [id, half] of Object.entries(CREATURE_ART)) createSprite(this, `critter-${id}`, mirror(half));
+    pixelTexture(this, 'title-bg', drawTitleBackdrop());
+    this.add.image(0, 0, 'title-bg').setOrigin(0);
 
     // One word per line; art.test.ts checks that the title fits.
-    GAME_TITLE.toUpperCase().split(' ').forEach((word, i) => centerText(this, 10 + i * 20, word, 2));
-    this.add.image(GAME_WIDTH / 2, 74, 'title-critter').setScale(2);
-    this.prompt = centerText(this, 112, 'PRESS Z OR A');
+    GAME_TITLE.toUpperCase().split(' ').forEach((word, i) => shadowText(this, 8 + i * 20, word, 2));
+    STARTERS.forEach((id, i) => this.add.image(8 + i * 48, 60, critterKey(id)).setOrigin(0).setDisplaySize(48, 48));
+    this.prompt = centerText(this, 118, 'PRESS Z OR A');
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.prompt.setVisible(!this.prompt.visible && !this.choosing) });
     this.saved = readSave(browserStore()) !== null;
     this.choosing = false;
@@ -68,6 +67,6 @@ export class TitleScene extends Phaser.Scene {
 
   private drawChoices(): void {
     this.choices.forEach((text) => text.destroy());
-    this.choices = ['CONTINUE', 'NEW GAME'].map((label, i) => centerText(this, 104 + i * 12, `${i === this.cursor ? '>' : ' '}${label}`));
+    this.choices = ['CONTINUE', 'NEW GAME'].map((label, i) => centerText(this, 112 + i * 12, `${i === this.cursor ? '>' : ' '}${label}`));
   }
 }
