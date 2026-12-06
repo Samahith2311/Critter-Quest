@@ -12,6 +12,15 @@ const creatureArt = () => {
   }
 };
 
+// The .glb creature models found in public/models/, listed the same way.
+const modelFiles = () => {
+  try {
+    return JSON.stringify(readdirSync('public/models').filter((name) => name.endsWith('.glb')));
+  } catch {
+    return '[]';
+  }
+};
+
 // Built here so the game's name stays in src/title.ts only.
 const manifest = JSON.stringify({
   name: GAME_TITLE,
@@ -41,6 +50,10 @@ export default defineConfig({
           response.setHeader('Content-Type', 'application/manifest+json');
           response.end(manifest);
         });
+        server.middlewares.use('/models/index.json', (_request, response) => {
+          response.setHeader('Content-Type', 'application/json');
+          response.end(modelFiles());
+        });
         server.middlewares.use('/art/creatures/index.json', (_request, response) => {
           response.setHeader('Content-Type', 'application/json');
           response.end(creatureArt());
@@ -49,6 +62,7 @@ export default defineConfig({
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest });
         this.emitFile({ type: 'asset', fileName: 'art/creatures/index.json', source: creatureArt() });
+        this.emitFile({ type: 'asset', fileName: 'models/index.json', source: modelFiles() });
       },
     },
   ],
