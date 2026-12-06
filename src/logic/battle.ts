@@ -16,7 +16,7 @@ export type Action =
 
 /** What to animate while a message is up. `byFoe` says whose side acts (attack) or is hit (faint). */
 export type Fx =
-  | { kind: 'attack'; type: TypeId | null; byFoe: boolean; crit: boolean; effect: number; miss: boolean }
+  | { kind: 'attack'; move: string; type: TypeId | null; byFoe: boolean; crit: boolean; effect: number; miss: boolean }
   | { kind: 'faint'; byFoe: boolean }
   | { kind: 'heal' }
   | { kind: 'snare' }
@@ -121,7 +121,7 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const { name, power, accuracy } = MOVES[move];
   if (move in attacker.uses) attacker.uses[move]--;
   if (random() < 1 - accuracy / 100) {
-    say(`${label(attacker)} used ${name}!`, undefined, { kind: 'attack', type: MOVES[move].type ?? null, byFoe, crit: false, effect: 1, miss: true });
+    say(`${label(attacker)} used ${name}!`, undefined, { kind: 'attack', move, type: MOVES[move].type ?? null, byFoe, crit: false, effect: 1, miss: true });
     say('It misses!');
     return;
   }
@@ -131,7 +131,7 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const dealt = damage(attacker.level, crit, power, attacker.atk, defender.def, bonus(attacker, move), effect, roll);
   defender.hp = Math.max(0, defender.hp - dealt);
 
-  say(`${label(attacker)} used ${name}!`, 'hit', { kind: 'attack', type: MOVES[move].type ?? null, byFoe, crit: crit === 2, effect, miss: false });
+  say(`${label(attacker)} used ${name}!`, 'hit', { kind: 'attack', move, type: MOVES[move].type ?? null, byFoe, crit: crit === 2, effect, miss: false });
   if (crit === 2) say('A sharp hit!');
   if (effect > 1) say('It hits hard!');
   if (effect < 1) say('It barely stings.');

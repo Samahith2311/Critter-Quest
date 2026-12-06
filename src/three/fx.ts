@@ -24,6 +24,11 @@ const material = (color: number, bright = 1) => {
 };
 const GEOMETRY = {
   shard: new THREE.TetrahedronGeometry(0.16),
+  burr: new THREE.OctahedronGeometry(0.22),
+  bolt: new THREE.BoxGeometry(0.07, 0.07, 0.8), // long along z, so lookAt points it
+  blade: new THREE.BoxGeometry(0.34, 0.03, 0.5),
+  dart: new THREE.ConeGeometry(0.16, 0.6, 5).rotateX(Math.PI / 2),
+  spike: new THREE.ConeGeometry(0.09, 0.7, 5),
   drop: new THREE.IcosahedronGeometry(0.1, 0),
   leaf: new THREE.BoxGeometry(0.26, 0.03, 0.15),
   streak: new THREE.BoxGeometry(0.55, 0.035, 0.035),
@@ -33,6 +38,61 @@ const GEOMETRY = {
   puff: new THREE.IcosahedronGeometry(0.08, 0),
 };
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+type Shade = 'base' | 'light' | 'dark';
+type Trail = 'sparks' | 'smoke' | 'bubbles' | 'leaves' | 'wind' | 'none';
+type Impact = 'burst' | 'puff' | 'splash' | 'roots' | 'petals' | 'cyclone' | 'pillar';
+
+/** How one move looks: the shot (its shape, size, colour, flight), what it leaves behind, and how it lands. */
+interface Look {
+  shot: keyof typeof GEOMETRY | 'none';
+  size: number;
+  shade: Shade;
+  ms: number;
+  arc: number; // how high the shot curves, in units
+  count?: number; // a volley, 110 ms apart
+  above?: boolean; // drops onto the target from overhead
+  low?: boolean; // runs along the ground
+  aim?: boolean; // points along its path instead of tumbling
+  trail: Trail;
+  impact: Impact;
+}
+
+/** Each move has its own look inside its type's colours. Unknown moves (Tired Swat) use `plain`. */
+export const LOOKS: Record<string, Look> = {
+  // Ember: a quick spark, a smoky puff, a rush of flame bolts, and a fireball from the sky.
+  coalNip: { shot: 'shard', size: 1.3, shade: 'base', ms: 220, arc: 0.3, trail: 'sparks', impact: 'burst' },
+  sootPuff: { shot: 'ball', size: 0.8, shade: 'dark', ms: 430, arc: 0.6, trail: 'smoke', impact: 'puff' },
+  kilnRush: { shot: 'bolt', size: 1, shade: 'light', ms: 170, arc: 0, count: 3, aim: true, trail: 'sparks', impact: 'burst' },
+  pyreCrash: { shot: 'ball', size: 1.8, shade: 'base', ms: 480, arc: 0, above: true, trail: 'sparks', impact: 'pillar' },
+  // Brine: a spray of pellets, a bubbly ball, a wave along the ground, and a falling breaker.
+  saltSpit: { shot: 'drop', size: 1, shade: 'light', ms: 200, arc: 0.2, count: 3, trail: 'none', impact: 'splash' },
+  foamSlap: { shot: 'ball', size: 1, shade: 'light', ms: 330, arc: 0.7, trail: 'bubbles', impact: 'splash' },
+  undertow: { shot: 'ring', size: 0.6, shade: 'base', ms: 460, arc: 0, low: true, trail: 'bubbles', impact: 'splash' },
+  breakerSlam: { shot: 'ball', size: 1.9, shade: 'dark', ms: 480, arc: 0, above: true, trail: 'bubbles', impact: 'splash' },
+  // Moss: a tumbling burr, a pair of leaf blades, roots from the ground, and a storm of petals.
+  burrToss: { shot: 'burr', size: 1.2, shade: 'dark', ms: 400, arc: 1.2, trail: 'none', impact: 'burst' },
+  frondLash: { shot: 'blade', size: 1.2, shade: 'light', ms: 230, arc: 0.2, count: 2, aim: true, trail: 'leaves', impact: 'burst' },
+  rootClamp: { shot: 'none', size: 1, shade: 'dark', ms: 250, arc: 0, trail: 'none', impact: 'roots' },
+  elderBloom: { shot: 'leaf', size: 1.4, shade: 'light', ms: 420, arc: 1, count: 5, trail: 'leaves', impact: 'petals' },
+  // Gale: a thin dart of air, a spinning ring, a dive from above, and a whirlwind.
+  draftPeck: { shot: 'bolt', size: 0.8, shade: 'light', ms: 150, arc: 0, aim: true, trail: 'wind', impact: 'burst' },
+  breezeKick: { shot: 'ring', size: 0.45, shade: 'base', ms: 280, arc: 0.4, trail: 'wind', impact: 'burst' },
+  squallDive: { shot: 'dart', size: 1.2, shade: 'base', ms: 320, arc: 0, above: true, aim: true, trail: 'wind', impact: 'cyclone' },
+  cycloneBeak: { shot: 'ring', size: 0.9, shade: 'light', ms: 360, arc: 0.3, trail: 'wind', impact: 'cyclone' },
+  plain: { shot: 'cube', size: 2, shade: 'base', ms: 260, arc: 0.6, trail: 'none', impact: 'burst' },
+};
+
+interface Shot {
+  mesh?: THREE.Mesh;
+  look: Look;
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  time: number; // ms; below 0 while it waits its turn in a volley
+  type: TypeId | null;
+  onHit?: () => void;
+  trail: number;
+}
 
 const tone = (type: TypeId | null) => {
   if (!type) return { base: 0xffffff, light: 0xffffff, dark: 0xb8c0d0 };
@@ -44,7 +104,7 @@ const tone = (type: TypeId | null) => {
 export class Effects {
   readonly group = new THREE.Group();
   private items: Item[] = [];
-  private shots: { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; time: number; ms: number; type: TypeId | null; onHit: () => void; trail: number }[] = [];
+  private shots: Shot[] = [];
 
   private add(mesh: THREE.Object3D, item: Partial<Item> & { life: number }): Item {
     const full: Item = { mesh, velocity: new THREE.Vector3(), gravity: 0, spin: new THREE.Vector3(), age: 0, size: mesh.scale.x, grow: 0, ...item };
@@ -53,14 +113,15 @@ export class Effects {
     return full;
   }
 
-  private particle(geometry: THREE.BufferGeometry, color: number, at: THREE.Vector3, bright = 1): THREE.Mesh {
+  private particle(geometry: THREE.BufferGeometry, color: number, at: THREE.Vector3, bright = 1, size = 1): THREE.Mesh {
     const mesh = new THREE.Mesh(geometry, material(color, bright));
     mesh.position.copy(at);
+    mesh.scale.setScalar(size);
     return mesh;
   }
 
   /** The burst when a move lands. `power` scales the count (a crit or a super effective hit is bigger). */
-  burst(at: THREE.Vector3, type: TypeId | null, power = 1): void {
+  burst(at: THREE.Vector3, type: TypeId | null, power = 1, size = 1): void {
     const c = tone(type);
     const count = Math.round(16 * power);
     for (let i = 0; i < count; i++) {
@@ -70,29 +131,29 @@ export class Effects {
       const dir = new THREE.Vector3(Math.cos(angle), rand(0.1, 0.9), Math.sin(angle));
       switch (type) {
         case 'ember': {
-          const p = this.particle(GEOMETRY.shard, i % 4 === 0 ? 0xffd34a : color, at);
+          const p = this.particle(GEOMETRY.shard, i % 4 === 0 ? 0xffd34a : color, at, 1, size);
           this.add(p, { velocity: dir.multiplyScalar(speed * 0.6).setY(rand(1.5, 3.2)), gravity: -1.2, life: rand(0.5, 0.9), spin: new THREE.Vector3(rand(-6, 6), rand(-6, 6), 0) });
           break;
         }
         case 'brine': {
-          const p = this.particle(GEOMETRY.drop, color, at);
+          const p = this.particle(GEOMETRY.drop, color, at, 1, size);
           this.add(p, { velocity: dir.multiplyScalar(speed), gravity: 7, life: rand(0.6, 0.9) });
           break;
         }
         case 'moss': {
-          const p = this.particle(GEOMETRY.leaf, color, at);
+          const p = this.particle(GEOMETRY.leaf, color, at, 1, size);
           this.add(p, { velocity: dir.multiplyScalar(speed * 0.8), gravity: 1.2, life: rand(0.7, 1.1), spin: new THREE.Vector3(rand(-8, 8), rand(-8, 8), rand(-8, 8)) });
           break;
         }
         case 'gale': {
-          const p = this.particle(GEOMETRY.streak, color, at);
+          const p = this.particle(GEOMETRY.streak, color, at, 1, size);
           p.rotation.y = angle;
           this.add(p, { velocity: new THREE.Vector3(), life: rand(0.5, 0.8), swirl: { center: at.clone(), speed: rand(5, 9) }, grow: 1 });
           p.position.set(at.x + Math.cos(angle) * 0.2, at.y + rand(-0.3, 0.5), at.z + Math.sin(angle) * 0.2);
           break;
         }
         default: {
-          const p = this.particle(GEOMETRY.cube, color, at);
+          const p = this.particle(GEOMETRY.cube, color, at, 1, size);
           this.add(p, { velocity: dir.multiplyScalar(speed), gravity: 3, life: rand(0.4, 0.7) });
         }
       }
@@ -130,37 +191,149 @@ export class Effects {
     }
   }
 
-  /** A type-coloured shot that flies from one spot to another, then calls `onHit`. */
-  projectile(from: THREE.Vector3, to: THREE.Vector3, type: TypeId | null, ms: number, onHit: () => void): void {
+  /** Fires a move from one spot at another in its own look, then calls `onHit` when the last shot arrives. */
+  shoot(move: string, type: TypeId | null, from: THREE.Vector3, to: THREE.Vector3, onHit: () => void): void {
+    const look = LOOKS[move] ?? LOOKS.plain;
+    const count = look.count ?? 1;
+    for (let i = 0; i < count; i++) {
+      const start = from.clone();
+      const end = to.clone();
+      if (look.above) start.set(to.x - 0.6, to.y + 5, to.z + 0.4);
+      if (look.low) start.y = end.y = 0.45;
+      if (count > 1) end.add(new THREE.Vector3(rand(-0.3, 0.3), rand(-0.2, 0.3), rand(-0.3, 0.3)));
+      let mesh: THREE.Mesh | undefined;
+      if (look.shot !== 'none') {
+        mesh = new THREE.Mesh(GEOMETRY[look.shot], material(tone(type)[look.shade]));
+        mesh.scale.setScalar(look.size);
+        if (look.low) mesh.rotation.x = Math.PI / 2;
+        mesh.visible = false;
+        this.group.add(mesh);
+      }
+      this.shots.push({ mesh, look, from: start, to: end, time: -i * 110, type, onHit: i === count - 1 ? onHit : undefined, trail: 0 });
+    }
+  }
+
+  /** How a move lands. `power` grows it for a sharp or super effective hit. */
+  impact(move: string, type: TypeId | null, at: THREE.Vector3, power = 1): void {
     const c = tone(type);
-    const mesh = new THREE.Mesh(type === 'gale' ? GEOMETRY.ring : GEOMETRY.ball, material(c.base));
-    if (type === 'gale') mesh.scale.setScalar(0.35);
-    mesh.position.copy(from);
-    this.group.add(mesh);
-    this.shots.push({ mesh, from: from.clone(), to: to.clone(), time: 0, ms, type, onHit, trail: 0 });
+    const ground = new THREE.Vector3(at.x, 0.4, at.z);
+    const big = 1.6; // landing bits are bigger than trail bits, so they read next to a large target
+    switch ((LOOKS[move] ?? LOOKS.plain).impact) {
+      case 'burst':
+        return this.burst(at, type, power, big);
+      case 'puff':
+        for (let i = 0; i < 12 * power; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.ball, i % 2 ? c.dark : 0x4a4048, at, 1, big);
+          p.scale.setScalar(rand(0.6, 1.0));
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * 1.6, rand(0.3, 1.2), Math.sin(angle) * 1.6), life: rand(0.6, 0.9), grow: 1 });
+        }
+        return this.burst(at, type, 0.5 * power, big);
+      case 'splash':
+        for (let i = 0; i < 22 * power; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const p = this.particle(GEOMETRY.drop, [c.light, 0xffffff, c.base][i % 3], ground, 1, big * 1.4);
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(0.8, 2.2), rand(3, 5.5), Math.sin(angle) * rand(0.8, 2.2)), gravity: 12, life: rand(0.6, 0.9) });
+        }
+        this.ring(ground, c.light, 1.6 * power);
+        return;
+      case 'roots':
+        for (let i = 0; i < 7; i++) {
+          const angle = (i / 7) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.spike, i % 2 ? c.dark : c.base, new THREE.Vector3(at.x + Math.cos(angle) * 1.1, -0.1, at.z + Math.sin(angle) * 1.1), 1, big);
+          p.rotation.set(Math.sin(angle) * -0.5, 0, Math.cos(angle) * 0.5); // leaning in to grip
+          p.scale.setScalar(1.8 * Math.sqrt(power));
+          this.add(p, { velocity: new THREE.Vector3(0, 3.2, 0), gravity: 9, life: 0.75 });
+        }
+        return this.burst(at, type, 0.6 * power, big);
+      case 'petals':
+        for (let i = 0; i < 26 * power; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const p = this.particle(GEOMETRY.leaf, [c.light, 0xf4a0c0, c.base, 0xfbf8ee][i % 4], new THREE.Vector3(at.x + Math.cos(angle) * 0.4, at.y + rand(-0.4, 0.6), at.z + Math.sin(angle) * 0.4), 1, big);
+          this.add(p, { life: rand(0.8, 1.2), swirl: { center: at.clone(), speed: rand(4, 7) }, spin: new THREE.Vector3(rand(-6, 6), 0, rand(-6, 6)), gravity: -0.6 });
+        }
+        this.ring(at, c.light, 2 * power);
+        return;
+      case 'cyclone':
+        for (let i = 0; i < 24 * power; i++) {
+          const angle = (i / 24) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.streak, i % 2 ? c.light : c.base, new THREE.Vector3(at.x + Math.cos(angle) * 0.5, ground.y + (i / 24) * 1.8, at.z + Math.sin(angle) * 0.5), 1, big);
+          p.rotation.y = angle;
+          this.add(p, { life: rand(0.6, 0.9), swirl: { center: at.clone(), speed: rand(8, 12) }, grow: 1 });
+        }
+        this.ring(ground, c.light, 1.8 * power);
+        return;
+      case 'pillar':
+        for (let i = 0; i < 26 * power; i++) {
+          const p = this.particle(GEOMETRY.shard, [c.base, c.light, 0xffd34a][i % 3], new THREE.Vector3(at.x + rand(-0.4, 0.4), ground.y, at.z + rand(-0.4, 0.4)), 1, big);
+          this.add(p, { velocity: new THREE.Vector3(rand(-0.3, 0.3), rand(3, 6), rand(-0.3, 0.3)), gravity: 2, life: rand(0.6, 1), spin: new THREE.Vector3(rand(-6, 6), rand(-6, 6), 0) });
+        }
+        this.ring(ground, 0xffd34a, 2.2 * power);
+        return this.burst(at, type, power, big);
+    }
+  }
+
+  /** The bits a shot leaves behind it. */
+  private trail(shot: Shot, at: THREE.Vector3): void {
+    const c = tone(shot.type);
+    switch (shot.look.trail) {
+      case 'sparks':
+        this.add(this.particle(GEOMETRY.shard, c.light, at), { velocity: new THREE.Vector3(rand(-0.3, 0.3), 0.8, rand(-0.3, 0.3)), life: 0.3 });
+        return;
+      case 'smoke': {
+        const p = this.particle(GEOMETRY.ball, 0x4a4048, at);
+        p.scale.setScalar(0.35);
+        this.add(p, { velocity: new THREE.Vector3(0, 0.5, 0), life: 0.5, grow: 1 });
+        return;
+      }
+      case 'bubbles':
+        this.add(this.particle(GEOMETRY.drop, 0xffffff, at.clone().add(new THREE.Vector3(rand(-0.15, 0.15), rand(-0.15, 0.15), 0))), { velocity: new THREE.Vector3(0, 0.6, 0), life: 0.4, grow: 1 });
+        return;
+      case 'leaves':
+        this.add(this.particle(GEOMETRY.leaf, c.base, at), { gravity: 1.5, life: 0.45, spin: new THREE.Vector3(rand(-8, 8), rand(-8, 8), 0) });
+        return;
+      case 'wind': {
+        const p = this.particle(GEOMETRY.streak, c.light, at);
+        p.lookAt(shot.to);
+        p.rotateY(Math.PI / 2); // the streak is long along x
+        this.add(p, { life: 0.22 });
+        return;
+      }
+      case 'none':
+    }
   }
 
   update(dt: number): void {
+    const at = new THREE.Vector3();
     for (const shot of this.shots) {
       shot.time += dt * 1000;
-      const k = Math.min(1, shot.time / shot.ms);
-      shot.mesh.position.lerpVectors(shot.from, shot.to, k);
-      shot.mesh.position.y += Math.sin(k * Math.PI) * 0.6;
-      shot.mesh.rotation.x += dt * 9;
-      shot.mesh.rotation.y += dt * 11;
+      if (shot.time < 0) continue;
+      const { look } = shot;
+      const k = Math.min(1, shot.time / look.ms);
+      at.lerpVectors(shot.from, shot.to, look.above ? k * k : k);
+      at.y += Math.sin(k * Math.PI) * look.arc;
+      if (shot.mesh) {
+        shot.mesh.visible = true;
+        shot.mesh.position.copy(at);
+        if (look.aim) shot.mesh.lookAt(shot.to);
+        if (!look.aim && !look.low) {
+          shot.mesh.rotation.x += dt * 9;
+          shot.mesh.rotation.y += dt * 11;
+        } else if (look.low) {
+          shot.mesh.rotation.z += dt * 12;
+        }
+      }
       shot.trail -= dt;
-      if (shot.trail <= 0) {
+      if (shot.trail <= 0 && look.shot !== 'none') {
         shot.trail = 0.035;
-        const c = tone(shot.type);
-        const bit = this.particle(shot.type === 'ember' ? GEOMETRY.shard : GEOMETRY.cube, c.light, shot.mesh.position);
-        this.add(bit, { velocity: new THREE.Vector3(rand(-0.3, 0.3), shot.type === 'ember' ? 0.8 : 0, rand(-0.3, 0.3)), life: 0.3 });
+        this.trail(shot, at);
       }
       if (k >= 1) {
-        this.group.remove(shot.mesh);
-        shot.onHit();
+        if (shot.mesh) this.group.remove(shot.mesh);
+        shot.onHit?.();
       }
     }
-    this.shots = this.shots.filter((s) => s.time < s.ms);
+    this.shots = this.shots.filter((s) => s.time < s.look.ms);
 
     for (const item of this.items) {
       item.age += dt;
@@ -190,7 +363,7 @@ export class Effects {
 
   clear(): void {
     for (const item of this.items) this.group.remove(item.mesh);
-    for (const shot of this.shots) this.group.remove(shot.mesh);
+    for (const shot of this.shots) if (shot.mesh) this.group.remove(shot.mesh);
     this.items = [];
     this.shots = [];
   }

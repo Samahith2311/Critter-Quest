@@ -311,14 +311,15 @@ export class Battle3D {
     const ui = this.ui!;
     if (/leaps out!$|sends out /.test(text)) {
       const foe = this.setModel('foe', event.foeSpecies);
-      foe.play('sendout');
-      this.fx.sparkles(lift(FOE_SPOT, 0.4), 0xffffff, 14, 0);
-      this.fx.ring(lift(FOE_SPOT, 0.35), 0xffffff, 1.6);
+      const appear = () => {
+        foe.play('sendout');
+        this.fx.sparkles(lift(FOE_SPOT, 0.4), 0xffffff, 14, 0);
+        this.fx.ring(lift(FOE_SPOT, 0.35), 0xffffff, 1.6);
+      };
       ui.setSide('foe', SPECIES[event.foeSpecies].name, event.foeLevel, event.foeHp, event.foeMaxHp, true);
       this.lastHp.foe = event.foeHp;
-      if (this.keeperPerson && /sends out/.test(text)) {
-        this.tween(0.6, (k) => this.keeperPerson!.raiseArm(Math.sin(k * Math.PI)));
-      }
+      if (this.keeperPerson && /sends out/.test(text)) this.keeperThrow(appear);
+      else appear();
     } else if (/ steps up!$/.test(text)) {
       const mine = this.setModel('mine', event.species);
       mine.play('sendout');
@@ -391,19 +392,44 @@ export class Battle3D {
     a.play('attack', { direction: 1 });
     const power = 1 + (fx.crit ? 0.7 : 0) + (fx.effect > 1 ? 0.4 : 0) - (fx.effect < 1 ? 0.3 : 0);
     const pending = this.pending;
+    // Effects land on the side of the target that faces the attacker, not inside its body.
+    const face = lift(spot(target), 0.9).lerp(lift(spot(attacker), 0.9), 0.13);
     this.later(0.17, () => {
-      this.fx.projectile(lift(spot(attacker)), lift(spot(target)), fx.type, 260, () => {
+      this.fx.shoot(fx.move, fx.type, lift(spot(attacker)), face, () => {
         if (fx.miss) {
           const home = t.root.position.clone();
           this.tween(0.35, (k) => (t.root.position.x = home.x + Math.sin(k * Math.PI) * 0.9 * (target === 'foe' ? 1 : -1)), () => t.root.position.copy(home));
           this.number(target, 'Miss', 'info');
           return;
         }
-        this.fx.burst(lift(spot(target), 0.9), fx.type, power);
+        this.fx.impact(fx.move, fx.type, face, power);
         t.play('hit');
         if (fx.crit) this.shake = 0.35;
         else this.shake = Math.max(this.shake, 0.12);
         if (pending) this.number(pending.side, `-${pending.amount}`, pending.crit ? 'crit' : 'damage');
+      });
+    });
+  }
+
+  /** The Keeper winds up and lobs an orb onto the platform; the creature pops out where it lands. */
+  private keeperThrow(then: () => void): void {
+    const keeper = this.keeperPerson!;
+    const arena = this.arena!;
+    this.tween(0.32, (k) => keeper.raiseArm(ease(k)), () => {
+      const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), new THREE.MeshLambertMaterial({ color: 0xd8473c, emissive: 0x401010 }));
+      const from = keeper.root.position.clone().add(new THREE.Vector3(-0.3, 2.3, 0));
+      const to = lift(FOE_SPOT, 0.3);
+      arena.group.add(orb); // freed with the arena if the battle ends mid-throw
+      this.tween(0.3, (k) => keeper.raiseArm(1 - k));
+      this.tween(0.45, (k) => {
+        orb.position.lerpVectors(from, to, k);
+        orb.position.y += Math.sin(k * Math.PI) * 1.3;
+        orb.rotation.x += 0.3;
+      }, () => {
+        arena.group.remove(orb);
+        orb.geometry.dispose();
+        (orb.material as THREE.Material).dispose();
+        then();
       });
     });
   }
