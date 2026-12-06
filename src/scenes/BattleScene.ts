@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound';
 import { input, type Direction } from '../input';
+import { resolveLearning } from '../logic/collection';
 import {
   canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent,
 } from '../logic/battle';
@@ -12,7 +13,7 @@ import { write } from './text';
 
 export interface BattleData { foe: Creature; from: Location }
 
-type Mode = 'message' | 'main' | 'moves' | 'items' | 'team' | 'target';
+type Mode = 'message' | 'main' | 'moves' | 'items' | 'team' | 'target' | 'forget';
 type Page = { lines: string[]; event: BattleEvent };
 
 const SOUNDS = { hit: playHit, faint: playFaint, heal: playHeal };
@@ -50,11 +51,11 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     if (direction) {
-      const list = this.mode === 'team' || this.mode === 'target';
+      const list = this.mode === 'team' || this.mode === 'target' || this.mode === 'forget';
       this.cursor = moveCursor(this.cursor, direction, this.options().length, list ? 1 : 2);
       this.draw();
     } else if (confirm) this.choose();
-    else if (cancel && this.mode !== 'main' && !this.battle.mustSwitch) {
+    else if (cancel && this.mode !== 'main' && this.mode !== 'forget' && !this.battle.mustSwitch) {
       playBlip();
       this.open(this.mode === 'target' ? 'items' : 'main');
     }
@@ -79,6 +80,7 @@ export class BattleScene extends Phaser.Scene {
     playBlip();
     this.pages.shift();
     if (this.pages.length) this.startPage();
+    else if (this.battle.learning.length) this.open('forget');
     else if (this.battle.outcome) this.leave();
     else this.open(this.battle.mustSwitch ? 'team' : 'main');
   }
@@ -106,6 +108,8 @@ export class BattleScene extends Phaser.Scene {
         return ['FIGHT', 'ITEM', 'TEAM', 'RUN'];
       case 'moves':
         return this.menuMoves().map((id) => MOVES[id].name);
+      case 'forget':
+        return [...this.battle.learning[0].creature.moves.map((id) => MOVES[id].name), 'SKIP'];
       case 'items':
         return this.ownedItems().map((id) => `${ITEMS[id].name} X${player.bag[id]}`);
       default:
@@ -139,6 +143,13 @@ export class BattleScene extends Phaser.Scene {
       case 'target':
         this.act({ kind: 'item', item: this.item, index: cursor });
         break;
+      case 'forget': {
+        const learning = this.battle.learning.shift()!;
+        const said: string[] = [];
+        resolveLearning(learning, cursor < learning.creature.moves.length ? cursor : null, (text) => said.push(text));
+        this.show(said.map((text) => ({ ...snapshot(this.battle), text })));
+        break;
+      }
       case 'team':
         if (canSwitch(this.battle, cursor)) this.act({ kind: 'switch', index: cursor });
         else playBump();
@@ -178,6 +189,14 @@ export class BattleScene extends Phaser.Scene {
     this.children.removeAll(true);
     const options = this.mode === 'message' ? [] : this.options();
 
+    if (this.mode === 'forget') {
+      const { creature, move } = this.battle.learning[0];
+      this.text(8, 8, `${SPECIES[creature.species].name} WANTS`);
+      this.text(8, 18, `${MOVES[move].name} ${MOVES[move].type ?? '--'} ${MOVES[move].power}`);
+      this.text(8, 28, 'FORGET WHICH MOVE?');
+      options.forEach((option, i) => this.text(8, 46 + i * 14, `${i === this.cursor ? '>' : ' '}${option}`));
+      return;
+    }
     if (this.mode === 'team' || this.mode === 'target') {
       this.text(8, 8, this.mode === 'team' ? 'SEND OUT WHO?' : 'USE IT ON WHO?');
       options.forEach((option, i) => this.text(8, 28 + i * 14, `${i === this.cursor ? '>' : ' '}${option}`));
