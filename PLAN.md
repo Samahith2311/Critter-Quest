@@ -8,7 +8,7 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 - `src/scenes/`: Phaser scenes.
 - `src/title.ts`: the game title, written nowhere else in the game (it will be renamed before launch).
 - `src/data/*.json`: creatures, moves, types, items, maps.
-- `src/art/`, `src/audio/`: pixel art as character grids turned into textures at runtime; sound made with Web Audio oscillators. No binary assets.
+- `src/art/`, `src/audio/`: pixel art drawn by code (`src/art/pixels.ts` engine, full-colour `palette.ts`) and turned into textures at runtime; sound made with Web Audio oscillators. Creature pictures can be replaced by PNG files in `public/art/creatures/` (see `public/art/README.md`); the only other binary files are the home-screen icons.
 
 ## Design
 
@@ -31,3 +31,11 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 4. **Collection (done):** starter choice, catching, party of 6, storage, XP, levels, new moves, evolution, Field Guide. Tests for catching and XP.
 5. **World loop (done):** Keepers, Trial Hall leader and badge, shop, Rest House, pause menu, save/load, ending screen. Tests for save.
 6. **Finish (done):** rename to Samahith, smooth HP bars, phone support (no scroll or zoom, manifest, icons, sound pauses when hidden), text-fit check, originality check, README, Phaser in its own chunk. Launch is deploying `dist` (see `CLAUDE.md`).
+
+## Colour upgrade (branch `color-upgrade`)
+
+- **Look:** full colour instead of four shades. The logical screen stays 160x144 with integer scaling. UI colours are `PALETTE`; art uses the named colours and per-type ramps in `src/art/palette.ts`. Each area has a colour theme (town, route, hall, Rest House, shop) with its own tiles and battle backdrop.
+- **Creatures:** drawn at 48x48 with a front and a back view, shown at 48x48 on screen. Each has its own colour scheme and silhouette plus a type-coloured accent. `public/art/creatures/<id>-front.png` and `-back.png` replace the drawn art when present.
+- **Site:** a landing page (name, Play, controls) in `index.html`; the game loads when Play is pressed and fills the window at the largest whole-number zoom. Volume, mute (M) and fullscreen (F) buttons. Touch controls show only on touch devices.
+- **Animation:** battle intro, attack effects in the move's type colour, faint, smooth HP bars and an evolution scene after the battle. Battle messages carry an `fx` field so the logic stays free of Phaser.
+- **Unchanged:** battle, catching, XP, shop and save logic, the data files and the save format.
