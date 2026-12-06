@@ -44,8 +44,8 @@
       }
       .tagline { font-size: clamp(13px, 1.8vw, 17px); color: #a9c7d4; max-width: 46ch; line-height: 1.5; }
       #critters { display: flex; gap: 12px; align-items: flex-end; justify-content: center; }
-      #critters img { width: clamp(96px, 16vh, 144px); height: clamp(96px, 16vh, 144px); object-fit: contain; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3)); }
-      #critters img:nth-child(2) { width: clamp(128px, 21vh, 192px); height: clamp(128px, 21vh, 192px); }
+      #critters img { width: clamp(72px, min(16vh, 26vw), 144px); height: clamp(72px, min(16vh, 26vw), 144px); object-fit: contain; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3)); }
+      #critters img:nth-child(2) { width: clamp(96px, min(21vh, 34vw), 192px); height: clamp(96px, min(21vh, 34vw), 192px); }
       #play {
         font-size: 24px;
         font-weight: bold;
@@ -153,7 +153,8 @@
       .no-webgl h2 { font-size: 24px; color: #f2c740; }
       .no-webgl p { max-width: 52ch; margin: 0 auto; }
       /* ---------- battle screen ---------- */
-      .bui { position: absolute; inset: 0; pointer-events: none; color: #1f2437; }
+      .bui { position: absolute; inset: 0; container-type: size; pointer-events: none; color: #1f2437; }
+      .bui-dock { display: contents; }
       .bui > * { pointer-events: auto; }
       .bui [hidden] { display: none !important; }
       .bui-panel, .bui-msg, .bui-menu, .bui-info {
@@ -164,7 +165,7 @@
       }
       .bui-panel { position: absolute; width: min(320px, 46vw); padding: 10px 16px 12px; }
       .bui-panel.foe { top: 4%; left: 3%; }
-      .bui-panel.mine { right: 3%; bottom: 25%; }
+      .bui-panel.mine { right: 3%; bottom: 27%; }
       .bui-panel .head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: clamp(15px, 2.4vmin, 22px); }
       .bui-panel .head span { font-size: 0.8em; opacity: 0.7; }
       .bar { height: 14px; margin-top: 6px; background: #3a3f52; border: 2px solid #1f2437; border-radius: 8px; overflow: hidden; }
@@ -223,6 +224,30 @@
       .bui-float.info { color: #bfe0ff; font-size: clamp(16px, 2.6vmin, 26px); }
       .bui-banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 10px 34px; border-radius: 999px; background: linear-gradient(#ffe27a, #f0b92a); border: 3px solid #1f2437; font: 900 clamp(22px, 4.4vmin, 44px) system-ui, sans-serif; animation: toast 1.7s ease both; pointer-events: none; }
       .bui.cinematic .bui-msg, .bui.cinematic .bui-menu, .bui.cinematic .bui-info { opacity: 0; pointer-events: none; }
+      /* A small game area (a phone, or the space between the touch pads): both panels on top, and the message, info card
+         and menu stacked at the bottom so they never cover each other. */
+      @container (max-width: 620px) or (max-height: 470px) {
+        .bui-panel { width: 47%; padding: 6px 10px 8px; border-radius: 14px; }
+        .bui-panel.foe { top: 2%; left: 2%; }
+        .bui-panel.mine { top: 2%; right: 2%; bottom: auto; }
+        .bui-panel .head { font-size: 14px; }
+        .bui-panel .bar { height: 10px; margin-top: 4px; }
+        .bui-panel .nums { margin-top: 2px; font-size: 12px; }
+        .bui-dock { position: absolute; left: 2%; right: 2%; top: 26%; bottom: 2%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; pointer-events: none; }
+        .bui-dock > * { position: relative !important; inset: auto !important; width: auto !important; flex: 0 1 auto; min-height: 0; pointer-events: auto; border-radius: 14px; }
+        .bui-msg { padding: 8px 14px 12px; font-size: 15px; }
+        .bui-msg p { min-height: 1.45em; }
+        .bui-menu { max-height: none; overflow: auto; padding: 8px; }
+        .bui-menu .items { gap: 6px; }
+        .bui-info { padding: 6px 10px; font-size: 13px; line-height: 1.35; }
+      }
+      @media (max-width: 760px) {
+        .bui-panel.foe, .bui-panel.mine { top: calc(54px + env(safe-area-inset-top)); } /* below the tool buttons */
+      }
+      @container (max-height: 470px) {
+        .bui-info { display: none !important; } /* no room for move details on a short screen */
+        .bui-msg { font-size: 14px; padding: 6px 12px 8px; }
+      }
       @keyframes floatup { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
       @keyframes nudge { 50% { transform: translateY(5px); } }
       @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -14px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
@@ -240,6 +265,10 @@
       }
       #actions button:active, button.held { background: #a9c7d4 !important; color: #1f2437 !important; }
 
+      /* Portrait on a phone: suggest turning it sideways, then fade away. The game works either way. */
+      #rotate-hint { display: none; position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: 30vw; max-width: 150px; color: #a9c7d4; font: 700 12px/1.3 system-ui, sans-serif; text-align: center; pointer-events: none; } /* between the d-pad and the A/B buttons */
+      @media (pointer: coarse) and (orientation: portrait) { #rotate-hint { display: block; animation: hint-fade 7s ease forwards; } }
+      @keyframes hint-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
       #fps {
         position: absolute;
         left: calc(8px + env(safe-area-inset-left));
@@ -342,6 +371,7 @@
         <button class="pad-button" type="button" data-button="cancel" aria-label="Cancel">B</button>
         <button class="pad-button" type="button" data-button="confirm" aria-label="Confirm">A</button>
       </div>
+      <div id="rotate-hint">Turn your phone sideways for a bigger view</div>
       <div id="fps" hidden></div>
       <div id="tools" data-muted="false">
         <button id="mute" type="button" aria-label="Mute sound" title="Mute sound">

@@ -12,6 +12,8 @@ bindFps();
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
+// No long-press menu over the game (on the canvas, the creature pictures or the buttons); the landing page keeps it.
+byId('stage').addEventListener('contextmenu', (e) => e.preventDefault());
 
 // The three starters on the landing page: pictures of the 3D models (public/starters/), so no 3D code loads yet.
 for (const id of STARTERS) {

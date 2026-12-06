@@ -44,6 +44,8 @@ export class BattleUI {
   private readonly more = el('i', '', '\u25BC');
   private readonly menuBox = el('div', 'bui-menu');
   private readonly info = el('div', 'bui-info');
+  /** Holds the message, the info card and the menu; on a small game area they stack in it (see index.html). */
+  private readonly dock = el('div', 'bui-dock');
   private readonly bars: Record<Side, { shown: number; target: number; max: number }> = {
     foe: { shown: 0, target: 0, max: 1 },
     mine: { shown: 0, target: 0, max: 1 },
@@ -82,7 +84,8 @@ export class BattleUI {
     this.message.append(this.text, this.more);
     this.menuBox.hidden = true;
     this.info.hidden = true;
-    this.root.append(this.panels.foe.box, this.panels.mine.box, this.info, this.menuBox, this.message);
+    this.dock.append(this.message, this.info, this.menuBox);
+    this.root.append(this.panels.foe.box, this.panels.mine.box, this.dock);
     this.message.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.press();

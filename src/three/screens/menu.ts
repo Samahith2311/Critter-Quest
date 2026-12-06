@@ -8,7 +8,8 @@ import type { Host } from './manager';
 import { SettingsScreen } from './settings';
 import { button, el, hpBar, meter, Nav, type Screen, typeChip } from './ui';
 
-const narrow = (): boolean => window.innerWidth < 760;
+/** The game area is narrow (a phone, or the space between the touch pads): panels go below the 3D model. */
+const narrow = (): boolean => (document.getElementById('screens')?.clientWidth ?? window.innerWidth) < 760;
 const nameOf = (c: Creature): string => SPECIES[c.species].name;
 
 /** Puts one creature (or a silhouette) on the studio stage, to the left of the panel (above it on a narrow window). */
