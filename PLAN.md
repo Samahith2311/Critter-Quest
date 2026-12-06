@@ -30,4 +30,4 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 3. **Battles:** turn-based, max 4 moves, speed order, HP bars, type chart, enemy AI, switch, items, run. Tests for damage, turn order and type chart.
 4. **Collection (done):** starter choice, catching, party of 6, storage, XP, levels, new moves, evolution, Field Guide. Tests for catching and XP.
 5. **World loop (done):** Keepers, Trial Hall leader and badge, shop, Rest House, pause menu, save/load, ending screen. Tests for save.
-6. **Finish:** polish, bug fixing, production build, launch.
+6. **Finish (done):** rename to Samahith, smooth HP bars, phone support (no scroll or zoom, manifest, icons, sound pauses when hidden), text-fit check, originality check, README, Phaser in its own chunk. Launch is deploying `dist` (see `CLAUDE.md`).
