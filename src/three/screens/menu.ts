@@ -334,6 +334,12 @@ export class BagScreen implements Screen {
   }
 }
 
+const SAVE_NOTES = {
+  saved: 'Game saved.',
+  blocked: 'Saving is unavailable: this browser is not letting the game store anything. You can keep playing.',
+  full: "Could not save: this browser's storage for the game is full. You can keep playing.",
+};
+
 /** Saves to this browser. */
 export class SaveScreen implements Screen {
   readonly root: HTMLElement;
@@ -354,10 +360,10 @@ export class SaveScreen implements Screen {
     this.nav = new Nav({
       onPick: (i) => {
         if (i === 1) return back();
-        const ok = saveGame(browserStore(), player, from);
-        if (ok) playConfirm();
+        const result = saveGame(browserStore(), player, from);
+        if (result === 'saved') playConfirm();
         else playBump();
-        note.textContent = ok ? 'Game saved.' : 'Could not save. Your browser may be blocking storage.';
+        note.textContent = SAVE_NOTES[result];
       },
       onBack: () => {
         playBlip();

@@ -74,6 +74,19 @@ export class Gfx {
     return { composer, scene, pass };
   }
 
+  private noticeEl?: HTMLElement;
+
+  /** A small note over the game while the graphics are lost (for example after a graphics driver reset). */
+  private notice(on: boolean): void {
+    if (!this.noticeEl) {
+      this.noticeEl = document.createElement('div');
+      this.noticeEl.className = 'gfx-notice';
+      this.noticeEl.textContent = 'The graphics were interrupted. Getting them back…';
+      (document.getElementById('ui') ?? document.body).append(this.noticeEl);
+    }
+    this.noticeEl.hidden = !on;
+  }
+
   private dropBloom(): void {
     this.bloom?.composer.dispose();
     this.bloom?.pass.dispose();
@@ -88,6 +101,12 @@ export class Gfx {
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+    // Three.js stops drawing while the context is lost and rebuilds what it needs when the browser gives it back.
+    this.renderer.domElement.addEventListener('webglcontextlost', () => this.notice(true));
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this.dropBloom(); // its render targets belonged to the old context
+      this.notice(false);
+    });
     if (old) {
       old.domElement.replaceWith(this.renderer.domElement);
       old.dispose();

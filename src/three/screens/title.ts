@@ -1,7 +1,7 @@
 import { playConfirm, playCry, playMusic } from '../../audio/sound';
 import { chooseStarter, STARTERS } from '../../logic/collection';
 import { player, resetPlayer, SPECIES } from '../../logic/creature';
-import { browserStore, loadGame, readSave } from '../../logic/save';
+import { browserStore, canSave, loadGame, readSave } from '../../logic/save';
 import { START } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
 import type { ShowOptions } from '../showcase';
@@ -43,6 +43,9 @@ export class TitleScreen implements Screen {
       return b;
     });
     this.root.append(menu, el('p', 's-hint', 'Arrows to move · Enter to choose · or click'));
+    if (!canSave(browserStore())) {
+      this.root.append(el('p', 's-warning', 'Saving is unavailable in this browser, so progress lasts until you close the page.'));
+    }
     this.nav = new Nav({ onPick: (i) => items[i].run() });
     this.nav.set(buttons, 0);
     playMusic('title');

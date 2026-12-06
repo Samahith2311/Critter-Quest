@@ -12,6 +12,15 @@ import { ShopScreen } from './three/screens/shop';
 import { TitleScreen } from './three/screens/title';
 import { World3D } from './three/world3d';
 
+/** True when the browser can give us a WebGL 2 context, which Three.js needs. */
+function webglWorks(): boolean {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Starts the game inside #screen. Loaded only when Play is pressed, so the landing page stays small and fast.
  * One WebGL canvas is shared by the 3D world, the battle, the evolution scene and the showcase stage behind the HTML
@@ -20,6 +29,14 @@ import { World3D } from './three/world3d';
 export function startGame(): void {
   const worldBox = document.getElementById('world3d')!;
   const uiLayer = document.getElementById('ui')!;
+  if (!webglWorks()) {
+    const box = document.createElement('div');
+    box.className = 'no-webgl';
+    box.innerHTML = '<h2>3D graphics are not available</h2><p>This game needs WebGL 2, which this browser has turned off or does not support.</p>'
+      + '<p>Try turning on hardware acceleration (graphics acceleration) in the browser settings, updating the browser, or opening the game in a recent Chrome, Edge, Firefox or Safari.</p>';
+    uiLayer.append(box);
+    return;
+  }
   const overlay = new Overlay();
   const gfx = new Gfx(worldBox);
 

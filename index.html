@@ -147,6 +147,11 @@
       #fade { position: absolute; inset: 0; background: #0d1020; opacity: 0; transition: opacity 0.24s; pointer-events: none; }
       #fade.on { opacity: 1; }
       #fade.flash { animation: flash 0.7s steps(1) both; }
+      .gfx-notice { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); padding: 12px 22px; border-radius: 14px; background: rgba(13, 16, 32, 0.85); color: #f4eed6; font-weight: 700; z-index: 7; }
+      .gfx-notice[hidden] { display: none; }
+      .no-webgl { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; background: #1f2437; color: #f4eed6; text-align: center; font: 600 16px/1.5 system-ui, sans-serif; }
+      .no-webgl h2 { font-size: 24px; color: #f2c740; }
+      .no-webgl p { max-width: 52ch; margin: 0 auto; }
       /* ---------- battle screen ---------- */
       .bui { position: absolute; inset: 0; pointer-events: none; color: #1f2437; }
       .bui > * { pointer-events: auto; }

@@ -8,7 +8,13 @@ const MAX_LEVEL = 100;
 const MAX_ITEMS = 99;
 
 /** The part of `localStorage` we use, so tests can pass a fake. */
-export interface SaveStore { getItem(key: string): string | null; setItem(key: string, value: string): void }
+export interface SaveStore { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
+
+/** `blocked`: the browser does not let pages store anything; `full`: its storage for this site is full. */
+export type SaveResult = 'saved' | 'blocked' | 'full';
+
+const isFull = (error: unknown): boolean =>
+  error instanceof DOMException && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED');
 
 export const browserStore = (): SaveStore | null => {
   try {
@@ -18,12 +24,25 @@ export const browserStore = (): SaveStore | null => {
   }
 };
 
-export function saveGame(store: SaveStore | null, player: Player, where: Location): boolean {
+export function saveGame(store: SaveStore | null, player: Player, where: Location): SaveResult {
+  if (!store) return 'blocked';
   try {
-    store?.setItem(SAVE_KEY, JSON.stringify({ version: VERSION, player, where }));
-    return store !== null;
-  } catch {
-    return false; // storage full or blocked
+    store.setItem(SAVE_KEY, JSON.stringify({ version: VERSION, player, where }));
+    return 'saved';
+  } catch (error) {
+    return isFull(error) ? 'full' : 'blocked';
+  }
+}
+
+/** Whether this browser lets the game save at all: some private modes and privacy settings block storage. */
+export function canSave(store: SaveStore | null): boolean {
+  if (!store) return false;
+  try {
+    store.setItem(`${SAVE_KEY}-probe`, '1');
+    store.removeItem?.(`${SAVE_KEY}-probe`);
+    return true;
+  } catch (error) {
+    return isFull(error); // full storage can still take a save once something is cleared; blocked never can
   }
 }
 

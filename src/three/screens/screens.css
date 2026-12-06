@@ -89,6 +89,7 @@
   pointer-events: none;
 }
 .s-tagline { margin: 22px 0 0; padding: 6px 18px; border-radius: 999px; background: rgba(255, 251, 238, 0.9); font-weight: 800; font-size: clamp(13px, 2.2vmin, 19px); pointer-events: none; text-align: center; }
+.s-warning { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(560px, 92vw); padding: 6px 14px; border-radius: 12px; background: #ffe27a; border: 2px solid #1f2437; font-weight: 800; font-size: 13px; text-align: center; }
 .s-title > .s-menu { margin-top: auto; width: min(480px, 92vw); display: grid; gap: 8px; padding: 12px; }
 .s-title .s-hint, .s-starter .s-hint { color: #fffbee; opacity: 0.85; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 .s-big .s-sub { display: block; margin-top: 2px; }

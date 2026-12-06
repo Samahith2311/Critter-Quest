@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
+import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
 import { buy } from './shop';
 import { createCreature, player as livePlayer, resetPlayer, type Player } from './creature';
 import { START, type Location } from './world';
@@ -40,7 +40,7 @@ describe('save and load', () => {
   it('keeps the team, storage, move uses, items, money, Field Guide, badge, Keepers and position', () => {
     const store = memory();
     const before = sample();
-    expect(saveGame(store, before, where)).toBe(true);
+    expect(saveGame(store, before, where)).toBe('saved');
 
     const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badge: false, beaten: [] };
     expect(loadGame(store, target)).toEqual(where);
@@ -168,9 +168,21 @@ describe('save and load', () => {
   });
 
   it('reports a full or blocked store instead of throwing', () => {
-    const full: SaveStore = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
-    expect(saveGame(full, sample(), where)).toBe(false);
-    expect(saveGame(null, sample(), where)).toBe(false);
+    const full: SaveStore = { getItem: () => null, setItem: () => { throw new DOMException('no room', 'QuotaExceededError'); } };
+    const denied: SaveStore = { getItem: () => null, setItem: () => { throw new DOMException('denied', 'SecurityError'); } };
+    expect(saveGame(full, sample(), where)).toBe('full');
+    expect(saveGame(denied, sample(), where)).toBe('blocked');
+    expect(saveGame(null, sample(), where)).toBe('blocked');
+  });
+
+  it('knows when saving is unavailable', () => {
+    const keys = new Map<string, string>();
+    const working: SaveStore = { getItem: (k) => keys.get(k) ?? null, setItem: (k, v) => void keys.set(k, v), removeItem: (k) => void keys.delete(k) };
+    const denied: SaveStore = { getItem: () => null, setItem: () => { throw new DOMException('denied', 'SecurityError'); } };
+    expect(canSave(working)).toBe(true);
+    expect(keys.size).toBe(0); // the probe cleans up after itself
+    expect(canSave(denied)).toBe(false);
+    expect(canSave(null)).toBe(false);
   });
 });
 
