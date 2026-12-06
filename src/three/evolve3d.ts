@@ -8,6 +8,7 @@ import type { CreatureModel } from './creature';
 import { buildCreature } from './creatures';
 import { Effects } from './fx';
 import type { Gfx } from './gfx';
+import { animScale } from './speed';
 
 export interface EvolveHost { finish(next: [string, object]): void }
 
@@ -133,7 +134,7 @@ export class Evolve3D {
   private frame(now: number): void {
     if (!this.running) return;
     this.raf = requestAnimationFrame((t) => this.frame(t));
-    const dt = Math.min((now - this.last) / 1000, 0.05);
+    const dt = Math.min((now - this.last) / 1000, 0.05) * animScale();
     this.last = now;
     this.time += dt;
     for (const t of this.timers) t.left -= dt;

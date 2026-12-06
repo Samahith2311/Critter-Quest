@@ -1,5 +1,6 @@
 import { setAudio } from './audio/sound';
 import { getQuality, setQuality } from './three/quality';
+import { getSpeed, setSpeed } from './three/speed';
 
 const KEY = 'samahith-audio';
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -78,5 +79,18 @@ export function bindTools(): void {
     quality.blur();
   });
   showQuality();
+
+  const speed = byId<HTMLButtonElement>('speed');
+  const showSpeed = () => {
+    const fast = getSpeed() === 'fast';
+    speed.textContent = fast ? '2x' : '1x';
+    speed.title = fast ? 'Animation speed: fast (click for normal)' : 'Animation speed: normal (click for fast)';
+  };
+  speed.addEventListener('click', () => {
+    setSpeed(getSpeed() === 'fast' ? 'normal' : 'fast');
+    showSpeed();
+    speed.blur();
+  });
+  showSpeed();
   apply();
 }

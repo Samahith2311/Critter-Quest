@@ -14,6 +14,7 @@ import { buildCreature } from './creatures';
 import { Effects } from './fx';
 import type { Gfx } from './gfx';
 import { Person } from './people';
+import { animScale } from './speed';
 import { themeFor } from './themes';
 
 export interface BattleData { foe: Creature; from: Location; keeper?: KeeperSide }
@@ -167,7 +168,7 @@ export class Battle3D {
   private frame(now: number): void {
     if (!this.running) return;
     this.raf = requestAnimationFrame((t) => this.frame(t));
-    const dt = Math.min((now - this.last) / 1000, 0.05);
+    const dt = Math.min((now - this.last) / 1000, 0.05) * animScale();
     this.last = now;
     this.update(dt);
     this.gfx.renderer.render(this.scene, this.camera);
