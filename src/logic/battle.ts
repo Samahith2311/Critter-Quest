@@ -29,12 +29,12 @@ export interface BattleEvent {
 }
 
 /** A Keeper's creatures still waiting behind the one in the ring. */
-export interface Trainer { id: string; name: string; rest: Creature[]; prize: number; badge?: boolean }
+export interface KeeperSide { id: string; name: string; rest: Creature[]; prize: number; badge?: boolean }
 
 export interface Battle {
   player: Player;
   foe: Creature;
-  trainer?: Trainer; // absent against wild creatures
+  keeper?: KeeperSide; // absent against wild creatures
   active: number;
   mustSwitch: boolean;
   fought: Set<Creature>; // your creatures that took part, for the XP split
@@ -86,15 +86,15 @@ export function chooseFoeMove(foe: Creature, target: Creature, random = Math.ran
 }
 
 /** The first creature to fight and the Keeper's record, to hand to `startBattle`. */
-export function keeperTeam({ id, name, team, prize, badge }: Keeper): { foe: Creature; trainer: Trainer } {
+export function keeperTeam({ id, name, team, prize, badge }: Keeper): { foe: Creature; keeper: KeeperSide } {
   const [foe, ...rest] = team.map(([species, level]) => createCreature(species, level));
-  return { foe, trainer: { id, name, rest, prize, badge } };
+  return { foe, keeper: { id, name, rest, prize, badge } };
 }
 
-export function startBattle(player: Player, foe: Creature, trainer?: Trainer): Battle {
+export function startBattle(player: Player, foe: Creature, keeper?: KeeperSide): Battle {
   const active = Math.max(0, player.party.findIndex((c) => c.hp > 0));
   markSeen(player, foe.species);
-  return { player, foe, trainer, active, mustSwitch: false, fought: new Set([player.party[active]]), learning: [], outcome: null };
+  return { player, foe, keeper, active, mustSwitch: false, fought: new Set([player.party[active]]), learning: [], outcome: null };
 }
 
 export function canSwitch(battle: Battle, index: number): boolean {
@@ -105,7 +105,7 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
   const mine = battle.player.party[battle.active];
   const [attacker, defender] = byFoe ? [battle.foe, mine] : [mine, battle.foe];
   const label = (creature: Creature) =>
-    creature === battle.foe ? `${battle.trainer ? 'Foe' : 'Wild'} ${nameOf(creature)}` : nameOf(creature);
+    creature === battle.foe ? `${battle.keeper ? 'Foe' : 'Wild'} ${nameOf(creature)}` : nameOf(creature);
 
   const { name, power, accuracy } = MOVES[move];
   if (move in attacker.uses) attacker.uses[move]--;
@@ -134,21 +134,21 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
       gainXp(winner, share, say, battle.learning);
       markCaught(battle.player, winner.species); // in case it just evolved
     }
-    const next = battle.trainer?.rest.shift();
+    const next = battle.keeper?.rest.shift();
     if (next) {
       battle.foe = next;
       battle.fought = new Set([mine]);
       markSeen(battle.player, next.species);
-      say(`${battle.trainer!.name} sends out ${nameOf(next)}!`);
+      say(`${battle.keeper!.name} sends out ${nameOf(next)}!`);
     } else {
       battle.outcome = 'won';
       say('You win the battle!');
-      const { trainer, player } = battle;
-      if (trainer) {
-        player.money += trainer.prize;
-        player.beaten.push(trainer.id);
-        say(`${trainer.name} pays you ${trainer.prize} coins.`);
-        if (trainer.badge) {
+      const { keeper, player } = battle;
+      if (keeper) {
+        player.money += keeper.prize;
+        player.beaten.push(keeper.id);
+        say(`${keeper.name} pays you ${keeper.prize} coins.`);
+        if (keeper.badge) {
           player.badge = true;
           say('You earned the Gale Badge!');
         }
@@ -185,7 +185,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       break;
     }
     case 'run':
-      if (battle.trainer) {
+      if (battle.keeper) {
         say("There is no running from a Keeper!"); // no turn lost
       } else if (random() < fleeChance(mine().spd, battle.foe.spd)) {
         battle.outcome = 'fled';
@@ -199,7 +199,7 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
       const item = ITEMS[action.item];
       if (item.catchBonus) {
         if (!(player.bag[action.item] > 0)) break;
-        if (battle.trainer) {
+        if (battle.keeper) {
           say("You can't catch a Keeper's critter!"); // not used up, and no turn lost
           break;
         }

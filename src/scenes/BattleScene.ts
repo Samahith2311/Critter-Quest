@@ -3,7 +3,7 @@ import { playBlip, playBump, playFaint, playHeal, playHit } from '../audio/sound
 import { input, type Direction } from '../input';
 import { resolveLearning } from '../logic/collection';
 import {
-  canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent, type Trainer,
+  canSwitch, nameOf, snapshot, startBattle, takeTurn, teamLine, type Action, type Battle, type BattleEvent, type KeeperSide,
 } from '../logic/battle';
 import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, SPECIES, usableMoves, type Creature } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
@@ -11,7 +11,7 @@ import { paginate, START, type Location } from '../logic/world';
 import { colour, drawBox } from './dialog';
 import { write } from './text';
 
-export interface BattleData { foe: Creature; from: Location; trainer?: Trainer }
+export interface BattleData { foe: Creature; from: Location; keeper?: KeeperSide }
 
 type Mode = 'message' | 'main' | 'moves' | 'items' | 'team' | 'target' | 'forget';
 type Page = { lines: string[]; event: BattleEvent };
@@ -31,13 +31,13 @@ export class BattleScene extends Phaser.Scene {
     super('battle');
   }
 
-  create({ foe, from, trainer }: BattleData): void {
+  create({ foe, from, keeper }: BattleData): void {
     this.from = from;
-    this.battle = startBattle(player, foe, trainer);
+    this.battle = startBattle(player, foe, keeper);
     const view = snapshot(this.battle);
     this.show([
-      { ...view, text: trainer ? `${trainer.name} wants a battle!` : `A wild ${nameOf(foe)} leaps out!` },
-      ...(trainer ? [{ ...view, text: `${trainer.name} sends out ${nameOf(foe)}!` }] : []),
+      { ...view, text: keeper ? `${keeper.name} wants a battle!` : `A wild ${nameOf(foe)} leaps out!` },
+      ...(keeper ? [{ ...view, text: `${keeper.name} sends out ${nameOf(foe)}!` }] : []),
       { ...view, text: `${nameOf(player.party[view.active])} steps up!` },
     ]);
   }
@@ -166,7 +166,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.battle.outcome === 'lost') {
       healParty(player.party);
       this.scene.start('world', { ...START, message: 'You hurry back to Mosswick, and your team recovers.' });
-    } else if (this.battle.outcome === 'won' && this.battle.trainer?.badge) {
+    } else if (this.battle.outcome === 'won' && this.battle.keeper?.badge) {
       this.scene.start('ending', this.from);
     } else {
       this.scene.start('world', this.from);

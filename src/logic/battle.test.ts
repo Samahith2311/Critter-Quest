@@ -251,8 +251,8 @@ describe('Keeper battles', () => {
   });
   const start = (badge?: boolean) => {
     const player = newPlayer('brinny');
-    const { foe, trainer } = keeper(badge);
-    return { player, battle: startBattle(player, foe, trainer) };
+    const { foe, keeper: side } = keeper(badge);
+    return { player, battle: startBattle(player, foe, side) };
   };
 
   it('sends out the next creature, with no foe attack that turn', () => {
@@ -282,7 +282,7 @@ describe('Keeper battles', () => {
 
   it('gives no badge unless the Keeper carries one', () => {
     const { player, battle } = start();
-    battle.trainer!.rest.length = 0;
+    battle.keeper!.rest.length = 0;
     battle.foe.hp = 1;
     takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
     expect(player).toMatchObject({ money: 40, beaten: ['k'], badge: false });

@@ -74,7 +74,7 @@
     ],
     "npcs": [
       { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 4]], "prize": 40, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
-      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-ash", "name": "Keeper Ash", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
+      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-tarn", "name": "Keeper Tarn", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
     ]
   },
   "hall": {
@@ -100,7 +100,7 @@
     "npcs": [
       { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": true, "after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
       { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" },
-      { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-mica", "name": "Keeper Mica", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
+      { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-bram", "name": "Keeper Bram", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
     ]
   },
   "rest": {
