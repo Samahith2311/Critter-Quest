@@ -111,7 +111,7 @@ export class World3D {
     this.loadMap();
     playMusic(SONG[this.location.map] ?? 'town');
     this.snapCamera();
-    input.endFrame();
+    input.clear(); // presses from the screen before must not walk or talk here
     this.overlay.fade(false);
     if (firstTime) this.overlay.toast(this.theme.title);
     if (message) this.overlay.say(message);
@@ -140,7 +140,7 @@ export class World3D {
   resume(): void {
     this.frozen = false;
     this.busy = false;
-    input.endFrame(); // the press that closed the screen must not walk or talk
+    input.clear(); // presses meant for the screen that closed must not walk or talk
     this.start();
   }
 

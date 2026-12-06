@@ -26,12 +26,19 @@ export const KEY_MAP: Record<string, Button> = {
   Escape: 'cancel',
 };
 
+const QUEUE_MAX = 8; // a burst longer than this is mashing, not a plan
+
+/**
+ * Held buttons, plus a queue of presses. Presses are handed out one per frame in the order they came, so a quick
+ * Down, Down, Enter that lands inside one slow frame still moves twice and then picks.
+ */
 export class InputState {
   private held = new Map<string, Button>(); // source (key code or touch button) -> button
-  private fresh = new Set<Button>();
+  private queue: Button[] = [];
+  private taken = false; // a press was handed out this frame
 
   press(source: string, button: Button): void {
-    if (!this.isDown(button)) this.fresh.add(button);
+    if (!this.isDown(button) && this.queue.length < QUEUE_MAX) this.queue.push(button);
     this.held.delete(source); // re-insert so the newest press is last
     this.held.set(source, button);
   }
@@ -47,20 +54,31 @@ export class InputState {
 
   releaseAll(): void {
     this.held.clear();
-    this.fresh.clear();
+    this.clear();
+  }
+
+  /** Forgets every waiting press, for when the screen changes and old presses must not carry over. */
+  clear(): void {
+    this.queue = [];
+    this.taken = false;
   }
 
   isDown(button: Button): boolean {
     return [...this.held.values()].includes(button);
   }
 
-  /** True once per press. */
+  /** True once per press, for the oldest waiting press only, and for at most one press a frame. */
   takePressed(button: Button): boolean {
-    return this.fresh.delete(button);
+    if (this.taken || this.queue[0] !== button) return false;
+    this.queue.shift();
+    this.taken = true;
+    return true;
   }
 
+  /** The next press waits for the next frame. A press nobody wanted this frame is dropped, so it cannot block others. */
   endFrame(): void {
-    this.fresh.clear();
+    if (!this.taken) this.queue.shift();
+    this.taken = false;
   }
 }
 

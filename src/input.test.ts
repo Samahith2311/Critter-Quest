@@ -33,6 +33,36 @@ describe('InputState', () => {
     expect(input.takePressed('cancel')).toBe(false);
   });
 
+  it('hands out presses from one frame over the next frames, in order', () => {
+    const input = new InputState();
+    for (const button of ['down', 'down', 'confirm'] as const) {
+      input.press('k', button);
+      input.release('k');
+    }
+    const frames: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      frames.push(['confirm', 'cancel', 'down'].find((b) => input.takePressed(b as 'down')) ?? '-');
+      input.endFrame();
+    }
+    expect(frames).toEqual(['down', 'down', 'confirm', '-']);
+  });
+
+  it('drops a press nobody wants, so it cannot block the next one', () => {
+    const input = new InputState();
+    input.press('a', 'left');
+    input.press('b', 'confirm');
+    expect(input.takePressed('confirm')).toBe(false); // the left comes first
+    input.endFrame(); // nobody took the left
+    expect(input.takePressed('confirm')).toBe(true);
+  });
+
+  it('clear forgets waiting presses', () => {
+    const input = new InputState();
+    input.press('a', 'confirm');
+    input.clear();
+    expect(input.takePressed('confirm')).toBe(false);
+  });
+
   it('releaseAll clears held buttons', () => {
     const input = new InputState();
     input.press('ArrowUp', 'up');
