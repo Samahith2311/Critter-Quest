@@ -18,6 +18,7 @@ type Page = { lines: string[]; event: BattleEvent };
 
 const SOUNDS = { hit: playHit, faint: playFaint, heal: playHeal };
 const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+const DRAIN_MS = 600; // a full bar empties in this long
 
 export class BattleScene extends Phaser.Scene {
   private battle!: Battle;
@@ -26,6 +27,7 @@ export class BattleScene extends Phaser.Scene {
   private mode: Mode = 'message';
   private cursor = 0;
   private item = ''; // chosen item while picking its target
+  private shown = { who: '', hp: 0, foeWho: '', foeHp: 0 }; // the bar values on screen, catching up with the real ones
 
   constructor() {
     super('battle');
@@ -35,6 +37,7 @@ export class BattleScene extends Phaser.Scene {
     this.from = from;
     this.battle = startBattle(player, foe, keeper);
     const view = snapshot(this.battle);
+    this.shown = { who: `${view.active}${view.species}`, hp: view.hp, foeWho: `${view.foeSpecies}`, foeHp: view.foeHp };
     this.show([
       { ...view, text: keeper ? `${keeper.name} wants a battle!` : `A wild ${nameOf(foe)} leaps out!` },
       ...(keeper ? [{ ...view, text: `${keeper.name} sends out ${nameOf(foe)}!` }] : []),
@@ -42,7 +45,8 @@ export class BattleScene extends Phaser.Scene {
     ]);
   }
 
-  update(): void {
+  update(_time: number, delta: number): void {
+    if (this.drainBars(Math.min(delta, 50))) this.draw();
     const direction = DIRECTIONS.find((d) => input.takePressed(d));
     const confirm = input.takePressed('confirm');
     const cancel = input.takePressed('cancel');
@@ -60,6 +64,20 @@ export class BattleScene extends Phaser.Scene {
       playBlip();
       this.open(this.mode === 'target' ? 'items' : 'main');
     }
+  }
+
+  /** Moves the shown HP toward the page's HP; a different creature appears at once. Returns true if it moved. */
+  private drainBars(delta: number): boolean {
+    const view = this.pages[0]?.event ?? snapshot(this.battle);
+    const { shown } = this;
+    const before = [shown.hp, shown.foeHp];
+    if (shown.who !== `${view.active}${view.species}`) [shown.who, shown.hp] = [`${view.active}${view.species}`, view.hp];
+    if (shown.foeWho !== view.foeSpecies) [shown.foeWho, shown.foeHp] = [view.foeSpecies, view.foeHp];
+    const approach = (now: number, target: number, max: number) =>
+      now < target ? Math.min(target, now + (max * delta) / DRAIN_MS) : Math.max(target, now - (max * delta) / DRAIN_MS);
+    shown.hp = approach(shown.hp, view.hp, view.maxHp);
+    shown.foeHp = approach(shown.foeHp, view.foeHp, view.foeMaxHp);
+    return shown.hp !== before[0] || shown.foeHp !== before[1];
   }
 
   /** Queues messages; each one carries the HP to display with it. */
@@ -210,11 +228,11 @@ export class BattleScene extends Phaser.Scene {
     const view = this.pages[0]?.event ?? snapshot(this.battle);
     const mine = player.party[view.active];
 
-    this.status(4, 4, view.foeSpecies, view.foeLevel, view.foeHp, view.foeMaxHp);
+    this.status(4, 4, view.foeSpecies, view.foeLevel, this.shown.foeHp, view.foeMaxHp);
     if (view.foeHp > 0 && !view.caught) this.add.image(104, 2, `critter-${view.foeSpecies}`).setOrigin(0).setScale(3);
     if (view.hp > 0) this.add.image(8, 54, `critter-${view.species}`).setOrigin(0).setScale(3);
-    this.status(86, 56, view.species, view.level, view.hp, view.maxHp);
-    this.text(86, 83, `${view.hp}/${view.maxHp}`);
+    this.status(86, 56, view.species, view.level, this.shown.hp, view.maxHp);
+    this.text(86, 83, `${Math.round(this.shown.hp)}/${view.maxHp}`);
 
     if (this.mode === 'moves') {
       const id = this.menuMoves()[this.cursor];
