@@ -32,7 +32,11 @@ export class Person {
   private readonly legs: THREE.Group[] = [];
   private readonly arms: THREE.Group[] = [];
   private readonly body: THREE.Group = new THREE.Group();
+  private readonly head = new THREE.Group();
   private time = Math.random() * 6;
+  private idle = Math.random() * 20; // seconds standing still, for the look-around and the wave
+  /** Glance around and now and then wave while standing. Off for the hero, who only breathes. */
+  fidget = true;
 
   constructor(name: OutfitName) {
     const o: Outfit = OUTFITS[name];
@@ -62,7 +66,7 @@ export class Person {
       this.arms.push(arm);
       this.body.add(arm);
     }
-    const head = new THREE.Group();
+    const head = this.head;
     head.position.y = 0.98;
     head.add(part(new THREE.IcosahedronGeometry(0.21, 1), o.skin, 0, 0));
     for (const x of [-0.075, 0.075]) head.add(part(new THREE.SphereGeometry(0.035, 6, 5), 0x1b1f33, x, 0.0, 0.19));
@@ -100,12 +104,36 @@ export class Person {
   /** `walk` 0..1 is how much the legs and arms swing. Call every frame. */
   animate(dt: number, walk: number): void {
     this.time += dt * (walk > 0 ? 11 : 2.2);
+    this.idle = walk > 0 ? 0 : this.idle + dt;
     const swing = Math.sin(this.time) * 0.8 * walk;
     this.legs[0].rotation.x = swing;
     this.legs[1].rotation.x = -swing;
     this.arms[0].rotation.x = -swing * 0.8;
     this.arms[1].rotation.x = swing * 0.8;
     this.body.position.y = walk > 0 ? Math.abs(Math.sin(this.time)) * 0.04 : Math.sin(this.time) * 0.008;
+    this.body.scale.y = walk > 0 ? 1 : 1 + Math.sin(this.time * 0.9) * 0.012; // breathing
+    if (walk > 0 || !this.fidget) {
+      this.head.rotation.set(0, 0, 0);
+      return;
+    }
+    // Standing about: a slow look left and right, a tilt, and a short wave every 9 seconds or so.
+    const t = this.idle;
+    this.head.rotation.y = Math.sin(t * 0.45) * 0.45 * Math.min(1, t);
+    this.head.rotation.z = Math.sin(t * 0.3 + 1) * 0.08;
+    const wave = (t % 9) - 7;
+    if (wave > 0) {
+      const k = Math.sin((wave / 2) * Math.PI);
+      this.arms[0].rotation.z = -k * 2.4;
+      this.arms[0].rotation.x = Math.sin(t * 14) * 0.25 * k;
+    } else {
+      this.arms[0].rotation.z = 0;
+    }
+  }
+
+  /** Face straight ahead, for talking. */
+  lookAhead(): void {
+    this.idle = 0;
+    this.head.rotation.set(0, 0, 0);
   }
 
   /** Lifts the right arm for a throw: 0 is down, 1 is overhead. */

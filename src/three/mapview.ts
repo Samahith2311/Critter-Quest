@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameMap } from '../logic/world';
+import { ripple, sway } from './ambient';
 import { findBuildings, tilesOf } from './layout';
 import { lambert } from './people';
 import type { AreaTheme } from './themes';
@@ -61,7 +62,9 @@ function sign(theme: AreaTheme): THREE.Group {
 
 const ROOFS = [0xd8473c, 0x3d6fcf, 0xe8873a, 0x7a58b8];
 
-function house(b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number): THREE.Group {
+function house(
+  b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number, doors: Map<string, THREE.Object3D>,
+): THREE.Group {
   const group = new THREE.Group();
   const wall = lambert(theme.wall);
   const body = (x: number, z: number, h: number, y: number) => {
@@ -87,11 +90,16 @@ function house(b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, ra
       const lintel = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, 1), wall);
       lintel.position.set(x, WALL_H - 0.2, y);
       lintel.castShadow = true;
+      // The door swings on a hinge at its left edge; the world opens it while the hero stands on or walks onto the tile.
+      const hinge = new THREE.Group();
+      hinge.position.set(x - 0.36, 0, y - 0.46);
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.0, 0.08), lambert(theme.trim));
-      door.position.set(x, 0.5, y - 0.46);
+      door.position.set(0.36, 0.5, 0);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), lambert(0xf2c740));
-      knob.position.set(x + 0.2, 0.5, y - 0.4);
-      group.add(lintel, door, knob);
+      knob.position.set(0.56, 0.5, 0.06);
+      hinge.add(door, knob);
+      doors.set(`${x},${y}`, hinge);
+      group.add(lintel, hinge);
     }
   }
   // Hip roof over the whole footprint, a little wider than the walls.
@@ -136,7 +144,8 @@ function prop(theme: AreaTheme, x: number, z: number): THREE.Group {
 
 export interface MapView {
   group: THREE.Group;
-  water?: THREE.InstancedMesh;
+  /** Door hinges by tile, "x,y". */
+  doors: Map<string, THREE.Object3D>;
   /** Free everything the map uses on the GPU. */
   dispose(): void;
 }
@@ -167,18 +176,16 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   skirt.receiveShadow = true;
   group.add(skirt);
 
-  const result: MapView = { group, dispose: () => disposeGroup(group) };
+  const result: MapView = { group, doors: new Map(), dispose: () => disposeGroup(group) };
 
-  // Water: a gently moving blue sheet sitting below the grass.
+  // Water: a rippling blue sheet sitting below the grass.
   const waterTiles = tilesOf(map, 'W');
   if (waterTiles.length) {
-    const sheet = new THREE.MeshLambertMaterial({ color: theme.water, transparent: true, opacity: 0.88, emissive: 0x0b3a70 });
-    const water = instanced(
+    const sheet = ripple(new THREE.MeshLambertMaterial({ color: theme.water, transparent: true, opacity: 0.88, emissive: 0x0b3a70 }));
+    group.add(instanced(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sheet,
       waterTiles.map(({ x, y }) => ({ x, y: -0.12, z: y, color: new THREE.Color(0xffffff) })), false, true,
-    );
-    group.add(water);
-    result.water = water;
+    ));
   }
 
   // Trees: a trunk and two stacked blobs of leaves.
@@ -187,9 +194,9 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
     const spots = trees.map(({ x, y }) => ({ x: x + (random() - 0.5) * 0.15, z: y + (random() - 0.5) * 0.15, s: 0.9 + random() * 0.3, ry: random() * 6 }));
     group.add(instanced(new THREE.CylinderGeometry(0.1, 0.15, 0.6, 6), lambert(0xffffff),
       spots.map((t) => ({ ...t, y: 0.3, s: t.s, color: new THREE.Color(0x8a5a34) }))));
-    group.add(instanced(new THREE.IcosahedronGeometry(0.5, 0), lambert(0xffffff),
+    group.add(instanced(new THREE.IcosahedronGeometry(0.5, 0), sway(lambert(0xffffff), 0.06, -0.6),
       spots.map((t) => ({ ...t, y: 0.95 * t.s, color: jitter(theme.tallGrass, random, 0.12).offsetHSL(0, 0.05, 0.02) }))));
-    group.add(instanced(new THREE.IcosahedronGeometry(0.36, 0), lambert(0xffffff),
+    group.add(instanced(new THREE.IcosahedronGeometry(0.36, 0), sway(lambert(0xffffff), 0.1, -0.6),
       spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.ground, random, 0.1) }))));
   }
 
@@ -203,7 +210,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
       });
     }
   }
-  if (blades.length) group.add(instanced(new THREE.ConeGeometry(0.1, 0.55, 4), lambert(0xffffff), blades, true, true));
+  if (blades.length) group.add(instanced(new THREE.ConeGeometry(0.1, 0.55, 4), sway(lambert(0xffffff), 0.26, -0.275), blades, true, true));
 
   // Flowers on open grass outdoors.
   if (theme.outdoors) {
@@ -215,7 +222,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   }
 
   // Houses.
-  findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i)));
+  findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors)));
 
   // Signs stand on the tile the data puts them on.
   for (const s of map.signs) {

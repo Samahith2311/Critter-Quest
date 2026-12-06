@@ -6,6 +6,8 @@ import { healParty, pickWild, player } from '../logic/creature';
 import {
   canWalk, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Npc, type Warp,
 } from '../logic/world';
+import { Ambient, shaderTime } from './ambient';
+import { Effects } from './fx';
 import { buildMap, disposeGroup, type MapView } from './mapview';
 import type { Overlay } from './overlay';
 import { outfitOf, Person } from './people';
@@ -17,6 +19,7 @@ const BUMP_MS = 350;
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const CAMERA_HEIGHT = 10; // equal height and distance: a 45 degree look down
 const CAMERA_BACK = 10;
+const DOOR_OPEN = 1.9; // radians: doors swing inward
 
 /** What the world asks of the rest of the game. */
 export interface WorldHost {
@@ -35,6 +38,9 @@ export class World3D {
   private readonly sky = new THREE.HemisphereLight(0xbfe4ff, 0x5a7a4a, 1.5);
   private readonly focus = new THREE.Vector3();
   private readonly hero = new Person('hero');
+  private readonly ambient = new Ambient();
+  private readonly fx = new Effects();
+  private talker?: Person; // the person whose words are on screen: they look at you, not around
   private view?: MapView;
   private background?: THREE.CanvasTexture;
   private people: Person[] = [];
@@ -63,7 +69,8 @@ export class World3D {
     cam.near = 1;
     cam.far = 40;
     this.sun.shadow.bias = -0.0006;
-    this.scene.add(this.sky, this.sun, this.sun.target, this.hero.root);
+    this.scene.add(this.sky, this.sun, this.sun.target, this.hero.root, this.ambient.group, this.fx.group);
+    this.hero.fidget = false;
 
     this.applyQuality();
     window.addEventListener('quality', () => this.applyQuality());
@@ -175,7 +182,11 @@ export class World3D {
     this.sky.groundColor.set(this.theme.outdoors ? 0x5a7a4a : 0x7a6a60);
     this.sun.color.set(this.theme.sun);
     this.sun.intensity = this.theme.outdoors ? 2.4 : 2.0;
+    this.ambient.setup(this.map.rows[0].length, this.map.rows.length, this.theme.outdoors);
+    this.fx.clear();
+    this.talker = undefined;
     this.placeHero();
+    this.view.doors.get(`${this.location.x},${this.location.y}`)?.rotation.set(0, DOOR_OPEN, 0); // came out of this door
   }
 
   // ---------- per frame ----------
@@ -186,6 +197,7 @@ export class World3D {
     const dt = Math.min((now - this.last) / 1000, 0.05); // no jumps after the tab was hidden
     this.last = now;
     this.clock += dt;
+    shaderTime.value = this.clock;
     this.update(dt * 1000);
     this.overlay.update(dt);
     this.animate(dt);
@@ -218,11 +230,14 @@ export class World3D {
 
   private animate(dt: number): void {
     this.hero.animate(dt, this.walking ? 1 : 0);
-    this.people.forEach((p) => p.animate(dt, 0));
+    for (const person of this.people) {
+      person.fidget = !(this.overlay.open && person === this.talker);
+      person.animate(dt, 0);
+    }
     this.placeHero();
-
-    const water = this.view?.water;
-    if (water) water.position.y = Math.sin(this.clock * 1.6) * 0.025;
+    this.swingDoors(dt);
+    this.fx.update(dt);
+    this.ambient.update(dt, this.clock, this.focus);
 
     // The camera glides after the hero.
     this.focus.lerp(this.focusTarget(), 1 - Math.exp(-dt * 9));
@@ -233,6 +248,17 @@ export class World3D {
     this.sun.position.set(this.focus.x + 6, 12, this.focus.z + 4);
     this.sun.target.position.set(this.focus.x, 0, this.focus.z);
     this.sun.target.updateMatrixWorld();
+  }
+
+  /** A door stands open while the hero is on its tile or stepping onto it, and swings shut after. */
+  private swingDoors(dt: number): void {
+    if (!this.view?.doors.size) return;
+    const here = `${this.location.x},${this.location.y}`;
+    const next = this.walking ? `${this.ahead().x},${this.ahead().y}` : here;
+    for (const [tile, hinge] of this.view.doors) {
+      const want = tile === here || tile === next ? DOOR_OPEN : 0;
+      hinge.rotation.y += (want - hinge.rotation.y) * Math.min(1, dt * 12);
+    }
   }
 
   /** Where the camera looks: at the hero, but never so far that it shows past the edge of the map. */
@@ -278,6 +304,8 @@ export class World3D {
     if (canWalk(this.map, x, y)) {
       this.walking = true;
       this.steps++;
+      const { x: hx, z: hz } = this.hero.root.position;
+      this.fx.dust(new THREE.Vector3(hx - STEP[direction].x * 0.2, 0, hz - STEP[direction].y * 0.2), this.dustColor());
     } else if (this.bumpWait <= 0) {
       playBump();
       this.bumpWait = BUMP_MS;
@@ -302,6 +330,10 @@ export class World3D {
     }
   }
 
+  private dustColor(): number {
+    return new THREE.Color(this.theme.path).lerp(new THREE.Color(0xffffff), 0.35).getHex();
+  }
+
   private ahead(): { x: number; y: number } {
     const step = STEP[this.location.facing];
     return { x: this.location.x + step.x, y: this.location.y + step.y };
@@ -310,7 +342,11 @@ export class World3D {
   private interact(): void {
     const { x, y } = this.ahead();
     const npc = npcAt(this.map, x, y);
-    if (npc) this.people[this.map.npcs.indexOf(npc)].face(OPPOSITE[this.location.facing]);
+    if (npc) {
+      this.talker = this.people[this.map.npcs.indexOf(npc)];
+      this.talker.face(OPPOSITE[this.location.facing]);
+      this.talker.lookAhead();
+    }
     const found = npc ?? signAt(this.map, x, y);
     if (!found) return;
     playBlip();
@@ -356,6 +392,7 @@ export class World3D {
     this.stop();
     if (this.view) disposeGroup(this.view.group);
     disposeGroup(this.hero.root);
+    disposeGroup(this.ambient.group);
     this.background?.dispose();
   }
 }

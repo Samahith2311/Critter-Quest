@@ -28,6 +28,7 @@ const GEOMETRY = {
   cube: new THREE.BoxGeometry(0.1, 0.1, 0.1),
   ball: new THREE.IcosahedronGeometry(0.3, 1),
   ring: new THREE.TorusGeometry(1, 0.06, 6, 24),
+  puff: new THREE.IcosahedronGeometry(0.08, 0),
 };
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -115,6 +116,15 @@ export class Effects {
         velocity: rise === 0 ? new THREE.Vector3(Math.cos(angle) * 1.6, rand(0.5, 1.6), Math.sin(angle) * 1.6) : new THREE.Vector3(rand(-0.3, 0.3), rise * rand(1, 2), rand(-0.3, 0.3)),
         life: rand(0.6, 1.1), spin: new THREE.Vector3(rand(-4, 4), rand(-4, 4), 0),
       });
+    }
+  }
+
+  /** A few soft puffs that swell and fade, kicked up by a footstep. */
+  dust(at: THREE.Vector3, color: number, count = 3): void {
+    for (let i = 0; i < count; i++) {
+      const p = this.particle(GEOMETRY.puff, color, new THREE.Vector3(at.x + rand(-0.12, 0.12), at.y + 0.05, at.z + rand(-0.12, 0.12)));
+      p.scale.setScalar(rand(0.7, 1.1));
+      this.add(p, { velocity: new THREE.Vector3(rand(-0.4, 0.4), rand(0.25, 0.5), rand(-0.4, 0.4)), life: rand(0.35, 0.55), grow: 1 });
     }
   }
 
