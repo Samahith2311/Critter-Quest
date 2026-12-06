@@ -4,7 +4,9 @@ import { unlockAudio } from './audio/sound';
 import { bindInput, input } from './input';
 import { player } from './logic/creature';
 import { BattleScene } from './scenes/BattleScene';
+import { EndingScene } from './scenes/EndingScene';
 import { MenuScene } from './scenes/MenuScene';
+import { ShopScene } from './scenes/ShopScene';
 import { StarterScene } from './scenes/StarterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -27,7 +29,7 @@ const game = new Phaser.Game({
   banner: false,
   audio: { noAudio: true }, // sound is generated in audio/sound.ts
   scale: { mode: Phaser.Scale.NONE, zoom: zoom() },
-  scene: [TitleScene, StarterScene, WorldScene, BattleScene, MenuScene],
+  scene: [TitleScene, StarterScene, WorldScene, BattleScene, MenuScene, ShopScene, EndingScene],
   callbacks: {
     postBoot: (booted) => {
       new ResizeObserver(() => booted.scale.setZoom(zoom())).observe(parent);
