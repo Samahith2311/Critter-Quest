@@ -165,6 +165,19 @@
       }
       #actions button:active, button.held { background: #a9c7d4 !important; color: #1f2437 !important; }
 
+      #fps {
+        position: absolute;
+        left: calc(8px + env(safe-area-inset-left));
+        top: calc(8px + env(safe-area-inset-top));
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: rgba(13, 16, 32, 0.7);
+        color: #8fe08f;
+        font: 700 13px ui-monospace, Consolas, monospace;
+        z-index: 6;
+        pointer-events: none;
+      }
+      #fps[hidden] { display: none; }
       #tools {
         position: absolute;
         top: calc(8px + env(safe-area-inset-top));
@@ -222,7 +235,7 @@
             <dt><kbd>&#8592;</kbd><kbd>&#8593;</kbd><kbd>&#8594;</kbd><kbd>&#8595;</kbd> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move and choose</dd>
             <dt><kbd>Z</kbd><kbd>Enter</kbd></dt><dd>Confirm, talk, read on</dd>
             <dt><kbd>X</kbd><kbd>Esc</kbd></dt><dd>Cancel, go back, open the menu</dd>
-            <dt><kbd>M</kbd><kbd>F</kbd></dt><dd>Mute sound, fullscreen</dd>
+            <dt><kbd>M</kbd><kbd>F</kbd><kbd>P</kbd></dt><dd>Mute sound, fullscreen, show frame rate</dd>
           </dl>
           <dl class="touch-only">
             <dt><kbd>&#9650;&#9664;&#9654;&#9660;</kbd></dt><dd>On-screen pad: move and choose</dd>
@@ -254,6 +267,7 @@
         <button class="pad-button" type="button" data-button="cancel" aria-label="Cancel">B</button>
         <button class="pad-button" type="button" data-button="confirm" aria-label="Confirm">A</button>
       </div>
+      <div id="fps" hidden></div>
       <div id="tools" data-muted="false">
         <button id="mute" type="button" aria-label="Mute sound" title="Mute sound">
           <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /><path class="cross" d="M17 9l5 6M22 9l-5 6" style="display: none" /></svg>

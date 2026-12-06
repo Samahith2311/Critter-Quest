@@ -1,6 +1,7 @@
 import { unlockAudio } from './audio/sound';
 import { paintPixels } from './art/canvas';
 import { drawCreature } from './art/creatures';
+import { bindFps } from './fps';
 import { bindInput } from './input';
 import { STARTERS } from './logic/collection';
 import { bindTools } from './tools';
@@ -9,6 +10,7 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 
 bindInput();
 bindTools();
+bindFps();
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
