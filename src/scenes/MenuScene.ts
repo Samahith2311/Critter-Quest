@@ -3,18 +3,19 @@ import { playBlip, playBump } from '../audio/sound';
 import { input } from '../input';
 import { teamLine } from '../logic/battle';
 import { deposit, makeLead, PARTY_SIZE, withdraw } from '../logic/collection';
-import { player, SPECIES, xpAt } from '../logic/creature';
+import { ITEMS, player, SPECIES, xpAt } from '../logic/creature';
 import { moveCursor } from '../logic/menu';
+import { browserStore, saveGame } from '../logic/save';
 import { paginate, type Location } from '../logic/world';
 import { write } from './text';
 
-type Mode = 'main' | 'team' | 'deposit' | 'withdraw' | 'guide' | 'entry';
+type Mode = 'main' | 'team' | 'bag' | 'deposit' | 'withdraw' | 'guide' | 'entry' | 'save';
 
 const MAIN: [Mode, string][] = [
-  ['team', 'TEAM'], ['deposit', 'DEPOSIT'], ['withdraw', 'WITHDRAW'], ['guide', 'FIELD GUIDE'],
+  ['team', 'TEAM'], ['bag', 'BAG'], ['deposit', 'DEPOSIT'], ['withdraw', 'WITHDRAW'], ['guide', 'FIELD GUIDE'], ['save', 'SAVE'],
 ];
 const TITLES: Record<Mode, string> = {
-  main: 'MENU', team: 'YOUR TEAM', deposit: 'LEAVE WHO IN STORAGE?', withdraw: 'TAKE WHO ALONG?',
+  main: 'MENU', team: 'YOUR TEAM', bag: 'BAG', save: 'SAVE', deposit: 'LEAVE WHO IN STORAGE?', withdraw: 'TAKE WHO ALONG?',
   guide: 'FIELD GUIDE', entry: 'FIELD GUIDE',
 };
 const ROWS = 8; // list rows that fit between the title and the footer
@@ -24,6 +25,7 @@ export class MenuScene extends Phaser.Scene {
   private from!: Location;
   private mode: Mode = 'main';
   private cursor = 0;
+  private note = ''; // result of the last save
 
   constructor() {
     super('menu');
@@ -31,6 +33,7 @@ export class MenuScene extends Phaser.Scene {
 
   create(from: Location): void {
     this.from = from;
+    this.note = '';
     this.open('main');
   }
 
@@ -67,6 +70,8 @@ export class MenuScene extends Phaser.Scene {
         return player.party.map(teamLine);
       case 'withdraw':
         return player.storage.map(teamLine);
+      case 'bag':
+        return Object.keys(player.bag).filter((id) => player.bag[id] > 0).map((id) => `${ITEMS[id].name} X${player.bag[id]}`);
       case 'guide':
         return Object.entries(SPECIES).map(([id, { name }], i) => {
           const status = player.caught.includes(id) ? 'CAUGHT' : player.seen.includes(id) ? 'SEEN' : '';
@@ -82,7 +87,13 @@ export class MenuScene extends Phaser.Scene {
     let ok = true;
     switch (this.mode) {
       case 'main':
-        this.open(MAIN[cursor][0]);
+        if (MAIN[cursor][0] === 'save') {
+          ok = saveGame(browserStore(), player, this.from);
+          this.note = ok ? 'GAME SAVED.' : 'COULD NOT SAVE.';
+        } else this.open(MAIN[cursor][0]);
+        break;
+      case 'bag':
+        ok = false; // tonics are used in battle
         break;
       case 'team':
         makeLead(player, cursor);
@@ -123,7 +134,12 @@ export class MenuScene extends Phaser.Scene {
       write(this, 2, 20 + i * 12, `${first + i === this.cursor ? '>' : ' '}${option}`);
     });
 
-    if (this.mode === 'team') {
+    if (this.mode === 'main') {
+      write(this, 8, 110, `COINS ${player.money}  BADGE ${player.badge ? 'GALE' : 'NONE'}`);
+      write(this, 8, 122, this.note);
+    } else if (this.mode === 'bag') {
+      if (!options.length) write(this, 8, 20, 'YOUR BAG IS EMPTY.');
+    } else if (this.mode === 'team') {
       const lead = player.party[this.cursor];
       write(this, 8, 110, `NEXT LEVEL IN ${xpAt(lead.level + 1) - lead.xp} XP`);
       write(this, 8, 122, 'Z OR A: SEND FIRST');
