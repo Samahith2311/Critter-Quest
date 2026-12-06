@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FONT_CHARS } from '../art/font';
 import { CREATURE_ART } from '../art/creatures';
-import { chooseFoeMove, damage, fleeChance, startBattle, takeTurn } from './battle';
+import { chooseFoeMove, damage, fleeChance, keeperTeam, startBattle, takeTurn } from './battle';
 import {
   createCreature, FALLBACK_MOVE, healParty, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, usableMoves,
   type Player,
@@ -18,6 +18,9 @@ const newPlayer = (...ids: string[]): Player => ({
   bag: { tonic: 1 },
   seen: [],
   caught: [],
+  money: 0,
+  badge: false,
+  beaten: [],
 });
 
 describe('data', () => {
@@ -239,5 +242,59 @@ describe('menu cursor', () => {
     expect(moveCursor(0, 'down', 3, 1)).toBe(1);
     expect(moveCursor(2, 'down', 3, 1)).toBe(2);
     expect(moveCursor(2, 'left', 3, 1)).toBe(2);
+  });
+});
+
+describe('Keeper battles', () => {
+  const keeper = (badge?: boolean) => keeperTeam({
+    id: 'k', name: 'Keeper Test', team: [['pipwing', 4], ['pipwing', 4]], prize: 40, badge, after: '',
+  });
+  const start = (badge?: boolean) => {
+    const player = newPlayer('brinny');
+    const { foe, trainer } = keeper(badge);
+    return { player, battle: startBattle(player, foe, trainer) };
+  };
+
+  it('sends out the next creature, with no foe attack that turn', () => {
+    const { player, battle } = start();
+    const first = battle.foe;
+    first.hp = 1;
+    const log = takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    expect(battle.foe).not.toBe(first);
+    expect(battle.outcome).toBeNull();
+    expect(player.party[0].hp).toBe(player.party[0].maxHp);
+    expect(log.map((e) => e.text)).toContain('Keeper Test sends out Pipwing!');
+    expect(log.at(-1)).toMatchObject({ foeHp: battle.foe.hp, foeSpecies: 'pipwing' });
+    expect(player.seen).toContain('pipwing');
+  });
+
+  it('pays the prize and records the win only after the last creature', () => {
+    const { player, battle } = start(true);
+    battle.foe.hp = 1;
+    takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    expect(player).toMatchObject({ money: 0, beaten: [], badge: false });
+    battle.foe.hp = 1;
+    const log = takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    expect(battle.outcome).toBe('won');
+    expect(player).toMatchObject({ money: 40, beaten: ['k'], badge: true });
+    expect(log.at(-1)?.text).toBe('You earned the Gale Badge!');
+  });
+
+  it('gives no badge unless the Keeper carries one', () => {
+    const { player, battle } = start();
+    battle.trainer!.rest.length = 0;
+    battle.foe.hp = 1;
+    takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    expect(player).toMatchObject({ money: 40, beaten: ['k'], badge: false });
+  });
+
+  it('does not allow running or catching, and costs no turn', () => {
+    const { player, battle } = start();
+    player.bag.snare = 1;
+    takeTurn(battle, { kind: 'run' }, () => 0);
+    takeTurn(battle, { kind: 'item', item: 'snare', index: 0 }, () => 0);
+    expect(battle.outcome).toBeNull();
+    expect(player.bag.snare).toBe(1);
+    expect(player.party[0].hp).toBe(player.party[0].maxHp);
   });
 });

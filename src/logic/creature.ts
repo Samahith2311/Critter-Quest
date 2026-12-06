@@ -17,7 +17,7 @@ export interface Species {
 /** The fallback move has no type (always neutral) and never runs out. */
 export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }
 /** An item either heals or catches. */
-export interface Item { name: string; heal?: number; catchBonus?: number }
+export interface Item { name: string; price: number; heal?: number; catchBonus?: number }
 
 // JSON imports widen the literal types; battle.test.ts validates the references.
 export const SPECIES = creatures as unknown as Record<string, Species>;
@@ -55,6 +55,9 @@ export interface Player {
   bag: Record<string, number>; // item id -> count
   seen: string[]; // species ids, for the Field Guide
   caught: string[];
+  money: number; // coins
+  badge: boolean; // the Trial Hall badge
+  beaten: string[]; // ids of the Keepers already beaten
 }
 
 /** Total XP a creature has on reaching a level. */
@@ -82,14 +85,22 @@ export function pickWild(table: Wild[], random = Math.random): Creature {
   return createCreature(wild.species, wild.min + Math.floor(random() * (wild.max - wild.min + 1)));
 }
 
-/** The game in progress; the party is empty until a starter is chosen. shortcut: Phase 5 saves it. */
-export const player: Player = {
+const freshPlayer = (): Player => ({
   party: [],
   storage: [],
-  bag: { snare: 20, tonic: 3, bigTonic: 1 }, // the Phase 5 shop sells more
+  bag: { snare: 5, tonic: 3, bigTonic: 1 }, // the shop sells more
   seen: [],
   caught: [],
-};
+  money: 100,
+  badge: false,
+  beaten: [],
+});
+
+/** The game in progress; the party is empty until a starter is chosen. Saved by save.ts. */
+export const player: Player = freshPlayer();
+
+/** Starts over in place, because every scene holds the same `player` object. */
+export const resetPlayer = (): void => void Object.assign(player, freshPlayer());
 
 export function healParty(party: Creature[]): void {
   for (const creature of party) {

@@ -4,7 +4,10 @@ import type { Wild } from './creature';
 
 export interface Warp { x: number; y: number; to: string; tx: number; ty: number; facing: Direction }
 export interface Sign { x: number; y: number; text: string }
-export interface Npc extends Sign { facing: Direction }
+/** An opposing tamer. `text` is said before the battle and `after` once they are beaten. */
+export interface Keeper { id: string; name: string; team: [string, number][]; prize: number; badge?: boolean; after: string }
+/** A Keeper battles, a nurse heals the team and a clerk opens the shop. */
+export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk' }
 export interface GameMap {
   rows: string[]; // one character per tile; see art/tiles.ts
   encounterRate: number;

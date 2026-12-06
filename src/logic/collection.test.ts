@@ -14,6 +14,9 @@ const newPlayer = (...ids: string[]): Player => ({
   bag: { snare: 2 },
   seen: [],
   caught: [],
+  money: 0,
+  badge: false,
+  beaten: [],
 });
 
 const teach = (creature = createCreature('kindlet', 5), amount = 0) => {

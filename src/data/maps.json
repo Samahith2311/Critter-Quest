@@ -10,9 +10,9 @@
       "T..,...,,...,S.T",
       "T..,,,,,,,,,,..T",
       "T......,,......T",
-      "T.WWWW.,,......T",
+      "T.WWWW.,,.RRRRRT",
+      "T.WWWW.,,SHHDHHT",
       "T.WWWW.........T",
-      "T.WWWW.....TT..T",
       "T..............T",
       "TTTTTTTTTTTTTTTT"
     ],
@@ -20,16 +20,18 @@
     "warps": [
       { "x": 7, "y": 0, "to": "route", "tx": 7, "ty": 18, "facing": "up" },
       { "x": 8, "y": 0, "to": "route", "tx": 8, "ty": 18, "facing": "up" },
-      { "x": 12, "y": 5, "to": "hall", "tx": 4, "ty": 9, "facing": "up" }
+      { "x": 12, "y": 5, "to": "hall", "tx": 4, "ty": 9, "facing": "up" },
+      { "x": 3, "y": 5, "to": "rest", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 12, "y": 10, "to": "shop", "tx": 4, "ty": 7, "facing": "up" }
     ],
     "signs": [
       { "x": 9, "y": 2, "text": "NORTH: FERNWAY ROUTE. MIND THE TALL GRASS!" },
       { "x": 13, "y": 6, "text": "MOSSWICK TRIAL HALL. ALL KEEPERS WELCOME." },
-      { "x": 3, "y": 5, "text": "REST HOUSE. CLOSED FOR REPAIRS." }
+      { "x": 9, "y": 10, "text": "MOSSWICK SHOP. SNARES AND TONICS." }
     ],
     "npcs": [
-      { "x": 5, "y": 8, "facing": "right", "text": "WELCOME TO MOSSWICK! THE TRIAL HALL IS THE BIG HOUSE TO THE EAST." },
-      { "x": 11, "y": 10, "facing": "left", "text": "TALL GRASS ON FERNWAY HIDES WILD CRITTERS. THEY RUSTLE WHEN THEY NOTICE YOU." }
+      { "x": 5, "y": 8, "facing": "right", "text": "WELCOME TO MOSSWICK! THE REST HOUSE HEALS YOUR TEAM FOR FREE. THE TRIAL HALL IS THE BIG HOUSE TO THE EAST." },
+      { "x": 10, "y": 12, "facing": "left", "text": "TALL GRASS ON FERNWAY HIDES WILD CRITTERS. THEY RUSTLE WHEN THEY NOTICE YOU." }
     ]
   },
   "route": {
@@ -71,8 +73,8 @@
       { "x": 5, "y": 1, "text": "FERNWAY ENDS HERE. THE NORTH ROAD IS BLOCKED BY FALLEN TREES." }
     ],
     "npcs": [
-      { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. IT WAS GONE IN A BLINK." },
-      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. STAY ON THE PATH IF YOU ARE IN A HURRY." }
+      { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 4]], "prize": 40, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
+      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-ash", "name": "Keeper Ash", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
     ]
   },
   "hall": {
@@ -96,8 +98,53 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. TRAIN YOUR TEAM FIRST, THEN COME AND FACE ME." },
-      { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" }
+      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": true, "after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
+      { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" },
+      { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-mica", "name": "Keeper Mica", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
+    ]
+  },
+  "rest": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "town", "tx": 3, "ty": 6, "facing": "down" },
+      { "x": 5, "y": 8, "to": "town", "tx": 3, "ty": 6, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "nurse", "text": "WELCOME TO THE REST HOUSE! LET ME HEAL YOUR TEAM." }
+    ]
+  },
+  "shop": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "town", "tx": 12, "ty": 11, "facing": "down" },
+      { "x": 5, "y": 8, "to": "town", "tx": 12, "ty": 11, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "clerk", "text": "WELCOME! WHAT CAN I GET YOU?" }
     ]
   }
 }

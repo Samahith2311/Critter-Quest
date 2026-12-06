@@ -1,5 +1,5 @@
 {
-  "snare": { "name": "Snare", "catchBonus": 1 },
-  "tonic": { "name": "Tonic", "heal": 20 },
-  "bigTonic": { "name": "Big Tonic", "heal": 50 }
+  "snare": { "name": "Snare", "price": 15, "catchBonus": 1 },
+  "tonic": { "name": "Tonic", "price": 20, "heal": 20 },
+  "bigTonic": { "name": "Big Tonic", "price": 50, "heal": 50 }
 }

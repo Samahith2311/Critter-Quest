@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FONT_CHARS } from '../art/font';
+import { SPECIES } from './creature';
 import { canWalk, MAPS, paginate, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
 
 const maps = Object.entries(MAPS);
@@ -28,8 +29,31 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has a town, a route and a hall', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['hall', 'route', 'town']);
+  it('has a town, a route, a hall, a Rest House and a shop', () => {
+    expect(Object.keys(MAPS).sort()).toEqual(['hall', 'rest', 'route', 'shop', 'town']);
+  });
+
+  it('has Keepers with real teams, unique ids and one badge', () => {
+    const keepers = maps.flatMap(([, map]) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
+    expect(new Set(keepers.map((k) => k.id)).size).toBe(keepers.length);
+    expect(keepers.filter((k) => k.badge)).toHaveLength(1);
+    for (const { name, team, prize, after } of keepers) {
+      expect(team.length, name).toBeGreaterThan(0);
+      expect(team.length, name).toBeLessThanOrEqual(6);
+      for (const [species, level] of team) {
+        expect(SPECIES[species], name).toBeDefined();
+        expect(level, name).toBeGreaterThanOrEqual(1);
+      }
+      expect(prize, name).toBeGreaterThan(0);
+      for (const ch of `${name} ${after}`.toUpperCase()) expect(FONT_CHARS, name).toContain(ch);
+      for (const line of paginate(after.toUpperCase()).flat()) expect(line.length, line).toBeLessThanOrEqual(24);
+    }
+  });
+
+  it('has a nurse, a clerk and a door to each', () => {
+    const roles = maps.flatMap(([id, map]) => map.npcs.filter((n) => n.role).map((n) => `${id}:${n.role}`));
+    expect(roles.sort()).toEqual(['rest:nurse', 'shop:clerk']);
+    for (const id of ['rest', 'shop']) expect(MAPS.town.warps.some((w) => w.to === id)).toBe(true);
   });
 
   it.each(maps)('%s is a rectangle of known tiles that fills the screen', (_, map) => {
