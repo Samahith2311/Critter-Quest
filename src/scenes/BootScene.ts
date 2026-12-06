@@ -13,11 +13,18 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.on('loaderror', () => undefined); // a missing file is normal: the generated art is used
+    // index.json lists the PNGs in the folder (made by vite.config.ts), so only files that exist are requested.
     const folder = `${import.meta.env.BASE_URL}art/creatures/`;
-    for (const id of CREATURE_IDS) {
-      for (const view of ['front', 'back'] as const) this.load.image(critterKey(id, view), `${folder}${id}-${view}.png`);
-    }
+    this.load.json('creature-art', `${folder}index.json`);
+    this.load.once('filecomplete-json-creature-art', (_key: string, _type: string, files: unknown) => {
+      const present = new Set(Array.isArray(files) ? files : []);
+      for (const id of CREATURE_IDS) {
+        for (const view of ['front', 'back'] as const) {
+          if (present.has(`${id}-${view}.png`)) this.load.image(critterKey(id, view), `${folder}${id}-${view}.png`);
+        }
+      }
+    });
+    this.load.on('loaderror', () => undefined); // a broken picture falls back to the drawn one
   }
 
   create(): void {

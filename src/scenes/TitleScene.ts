@@ -7,6 +7,7 @@ import { player, resetPlayer } from '../logic/creature';
 import { loadGame, readSave, browserStore } from '../logic/save';
 import { GAME_TITLE } from '../title';
 import { critterKey, pixelTexture } from './art';
+import { FONT_LIGHT } from '../art/font';
 import { centerText, shadowText } from './text';
 
 export class TitleScene extends Phaser.Scene {
@@ -28,7 +29,7 @@ export class TitleScene extends Phaser.Scene {
     // One word per line; art.test.ts checks that the title fits.
     GAME_TITLE.toUpperCase().split(' ').forEach((word, i) => shadowText(this, 8 + i * 20, word, 2));
     STARTERS.forEach((id, i) => this.add.image(8 + i * 48, 60, critterKey(id)).setOrigin(0).setDisplaySize(48, 48));
-    this.prompt = centerText(this, 118, 'PRESS Z OR A');
+    this.prompt = centerText(this, 118, 'PRESS Z OR A', 1, FONT_LIGHT);
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.prompt.setVisible(!this.prompt.visible && !this.choosing) });
     this.saved = readSave(browserStore()) !== null;
     this.choosing = false;
@@ -67,6 +68,6 @@ export class TitleScene extends Phaser.Scene {
 
   private drawChoices(): void {
     this.choices.forEach((text) => text.destroy());
-    this.choices = ['CONTINUE', 'NEW GAME'].map((label, i) => centerText(this, 112 + i * 12, `${i === this.cursor ? '>' : ' '}${label}`));
+    this.choices = ['CONTINUE', 'NEW GAME'].map((label, i) => centerText(this, 112 + i * 12, `${i === this.cursor ? '>' : ' '}${label}`, 1, FONT_LIGHT));
   }
 }

@@ -1,6 +1,16 @@
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { PALETTE } from './src/art/palette.ts';
 import { GAME_TITLE } from './src/title.ts';
+
+// The PNG creature pictures found in public/art/creatures/, so the game loads only files that exist.
+const creatureArt = () => {
+  try {
+    return JSON.stringify(readdirSync('public/art/creatures').filter((name) => name.endsWith('.png')));
+  } catch {
+    return '[]';
+  }
+};
 
 // Built here so the game's name stays in src/title.ts only.
 const manifest = JSON.stringify({
@@ -26,13 +36,19 @@ export default defineConfig({
     {
       name: 'game-title',
       transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE),
-      configureServer: (server) =>
-        void server.middlewares.use('/manifest.webmanifest', (_request, response) => {
+      configureServer(server) {
+        server.middlewares.use('/manifest.webmanifest', (_request, response) => {
           response.setHeader('Content-Type', 'application/manifest+json');
           response.end(manifest);
-        }),
+        });
+        server.middlewares.use('/art/creatures/index.json', (_request, response) => {
+          response.setHeader('Content-Type', 'application/json');
+          response.end(creatureArt());
+        });
+      },
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest });
+        this.emitFile({ type: 'asset', fileName: 'art/creatures/index.json', source: creatureArt() });
       },
     },
   ],
