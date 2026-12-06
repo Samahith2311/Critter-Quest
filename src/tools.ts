@@ -32,6 +32,7 @@ function apply(): void {
   } catch {
     /* storage blocked: the choice just lasts until the page closes */
   }
+  window.dispatchEvent(new Event('sound')); // the settings screen shows the same values
 }
 
 /** Volume and mute, shared by the tool buttons and the settings screen. */

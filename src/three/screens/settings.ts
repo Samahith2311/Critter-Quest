@@ -68,15 +68,21 @@ export class SettingsScreen implements Screen {
     });
     this.nav.set(buttons, 0);
     this.refresh();
+    // The toolbar, M, F and the auto quality switch change these too, while this screen is open.
+    for (const name of ['sound', 'quality', 'speed']) window.addEventListener(name, this.refresh);
   }
 
-  private refresh(): void {
+  destroy(): void {
+    for (const name of ['sound', 'quality', 'speed']) window.removeEventListener(name, this.refresh);
+  }
+
+  private readonly refresh = (): void => {
     this.slider.value = String(Math.round(sound.volume * 100));
     this.values[0].textContent = `${Math.round(sound.volume * 100)}%`;
     this.values[1].textContent = sound.muted ? 'Off' : 'On';
     this.values[2].textContent = getQuality() === 'high' ? 'High (shadows)' : 'Low (faster)';
     this.values[3].textContent = getSpeed() === 'fast' ? 'Fast' : 'Normal';
-  }
+  };
 
   update(): void {
     this.nav.poll();
