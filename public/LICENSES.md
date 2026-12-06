@@ -5,7 +5,7 @@
 Everything you see and hear in this game was made for it:
 
 - **Creatures, people, maps and every 3D model:** built from simple shapes in code (`src/three/`). No model files are downloaded. `public/models/` is empty apart from its README.
-- **Pictures:** the home-screen icons (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) are pixel art of Kindlet drawn by the game's earlier 2D art code. The three starter pictures on the landing page (`starters/`) and the link-preview picture (`og-image.png`) are renders of our own 3D models.
+- **Pictures:** the favicon, the home-screen icons (`favicon-32.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`), the three starter pictures on the landing page (`starters/`) and the link-preview picture (`og-image.png`) are renders of our own 3D models. `scripts/render-icons.mjs` makes the icons again from the models.
 - **Music, creature cries and sound effects:** generated while you play with the Web Audio API (`src/audio/`). There are no audio files.
 - **Fonts:** none are downloaded; the game uses the fonts already on your device.
 - **Names and text:** all creature, move, item, place and character names and all dialogue are original.

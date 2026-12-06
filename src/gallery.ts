@@ -15,6 +15,8 @@ export async function startGallery(): Promise<void> {
   document.body.style.cssText = 'margin:0;overflow:hidden;background:#20243a;font:600 14px system-ui,sans-serif;color:#f4eed6';
 
   await loadModelLibrary();
+  const params = new URLSearchParams(location.search);
+  if (params.has('icon')) return drawIcon(params);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -158,4 +160,68 @@ export async function startGallery(): Promise<void> {
   camera.position.set(0, 7.5, 13);
   requestAnimationFrame(frame);
   Object.assign(window, { gallery: { models, scene, camera } });
+}
+
+/**
+ * Dev-only: draws one app icon from the 3D models, for scripts/render-icons.mjs to save.
+ * /?gallery&icon=group&size=512 shows the three starters; icon=face is Kindlet alone, for the tiny favicon.
+ * Adding &maskable keeps the creatures inside the middle 80%, the part every phone's icon mask leaves visible.
+ */
+function drawIcon(params: URLSearchParams): void {
+  const size = Number(params.get('size') ?? 512);
+  const face = params.get('icon') === 'face';
+  const room = params.has('maskable') ? 1 / 0.8 : 1;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(size, size);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const sky = document.createElement('canvas');
+  sky.width = 2;
+  sky.height = 256;
+  const g = sky.getContext('2d')!;
+  const fill = g.createLinearGradient(0, 0, 0, 256);
+  fill.addColorStop(0, '#5fb6ee');
+  fill.addColorStop(1, '#e4f5ff');
+  g.fillStyle = fill;
+  g.fillRect(0, 0, 2, 256);
+  scene.background = new THREE.CanvasTexture(sky);
+  (scene.background as THREE.Texture).colorSpace = THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xdff0ff, 0x6a8a58, 1.8));
+  const sun = new THREE.DirectionalLight(0xfff2d6, 2.6);
+  sun.position.set(4, 9, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
+  scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6cc653 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const place = (id: string, x: number, z: number, turn: number) => {
+    const model = buildCreature(id);
+    model.root.position.set(x, 0, z);
+    model.root.rotation.y = turn;
+    model.update(0);
+    scene.add(model.root);
+  };
+  const camera = new THREE.PerspectiveCamera(face ? 28 : 34, 1, 0.1, 100);
+  if (face) {
+    place('kindlet', 0, 0, 0);
+    camera.position.set(0, 1.2, 2.2 * room); // the head fills the tiny favicon
+    camera.lookAt(0, 0.95, 0);
+  } else {
+    place('brinny', -1.15, -0.5, 0.35);
+    place('mossop', 1.15, -0.5, -0.35);
+    place('kindlet', 0, 0.55, 0);
+    camera.position.set(0, 1.5, 6.6 * room);
+    camera.lookAt(0, 0.75, 0);
+  }
+  renderer.render(scene, camera);
+  document.body.dataset.ready = 'yes';
 }
