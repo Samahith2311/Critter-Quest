@@ -1,4 +1,5 @@
 import { setAudio } from './audio/sound';
+import { getQuality, setQuality } from './three/quality';
 
 const KEY = 'samahith-audio';
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -9,6 +10,7 @@ export function bindTools(): void {
   const mute = byId<HTMLButtonElement>('mute');
   const volume = byId<HTMLInputElement>('volume');
   const fullscreen = byId<HTMLButtonElement>('fullscreen');
+  const quality = byId<HTMLButtonElement>('quality');
 
   const saved = (() => {
     try {
@@ -65,5 +67,16 @@ export function bindTools(): void {
     if (e.code === 'KeyM') toggleMute();
     else if (e.code === 'KeyF' && document.fullscreenEnabled) toggleFullscreen();
   });
+  const showQuality = () => {
+    const high = getQuality() === 'high';
+    quality.textContent = high ? 'HQ' : 'LQ';
+    quality.title = high ? 'Graphics quality: shadows on (click for faster)' : 'Graphics quality: shadows off (click for prettier)';
+  };
+  quality.addEventListener('click', () => {
+    setQuality(getQuality() === 'high' ? 'low' : 'high');
+    showQuality();
+    quality.blur();
+  });
+  showQuality();
   apply();
 }
