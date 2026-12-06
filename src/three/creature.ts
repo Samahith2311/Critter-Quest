@@ -51,6 +51,7 @@ export class CreatureModel {
   /** Starts a one-shot animation. `direction` is +1 or -1 along z: which way an attack lunges. */
   play(name: CreatureAnim, options: { direction?: number; onDone?: () => void } = {}): void {
     this.finish(false);
+    if (name === 'sendout' || name === 'emerge') this.root.visible = true;
     this.effect = { name, time: 0, direction: options.direction ?? 1, onDone: options.onDone };
   }
 

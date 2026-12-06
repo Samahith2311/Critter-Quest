@@ -108,6 +108,11 @@ export class Person {
     this.body.position.y = walk > 0 ? Math.abs(Math.sin(this.time)) * 0.04 : Math.sin(this.time) * 0.008;
   }
 
+  /** Lifts the right arm for a throw: 0 is down, 1 is overhead. */
+  raiseArm(amount: number): void {
+    this.arms[1].rotation.x = -amount * 2.7;
+  }
+
   /** Turn to face a map direction. */
   face(direction: 'up' | 'down' | 'left' | 'right'): void {
     this.root.rotation.y = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[direction];
