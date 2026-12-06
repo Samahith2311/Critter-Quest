@@ -28,8 +28,8 @@ const manifest = JSON.stringify({
 
 export default defineConfig({
   build: {
-    // Phaser alone is about 1.2 MB minified; its own chunk is cached across game updates.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\/]phaser/ }] } } },
+    // Phaser (about 1.2 MB) and Three.js each get their own chunk, cached across game updates.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\/]phaser/ }, { name: 'three', test: /node_modules[\/]three/ }] } } },
     chunkSizeWarningLimit: 1500,
   },
   plugins: [

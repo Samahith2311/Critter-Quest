@@ -39,3 +39,13 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 - **Site:** a landing page (name, Play, controls) in `index.html`; the game loads when Play is pressed and fills the window at the largest whole-number zoom. Volume, mute (M) and fullscreen (F) buttons. Touch controls show only on touch devices.
 - **Animation:** battle intro, attack effects in the move's type colour, faint, smooth HP bars and an evolution scene after the battle. Battle messages carry an `fx` field so the logic stays free of Phaser.
 - **Unchanged:** battle, catching, XP, shop and save logic, the data files and the save format.
+
+## 3D upgrade (branch `3d-upgrade`, from `color-upgrade`)
+
+Goal: a colourful low-poly 3D browser game with HTML/CSS screens. Rules, data, saves and their tests do not change; only drawing and screens do. The landing page, volume/mute/fullscreen controls, type colours, area themes, the hero look (teal cap, orange jacket) and the battle-message `fx` hints stay.
+
+- **Tech:** Three.js (WebGL), loaded only when Play is pressed. One 3D unit is one map tile; tile (x, y) is at world (x, 0, y). `src/three/` holds the layout (pure, tested), map builder, people, world controller, overlay and quality setting.
+- **Stage 1 (done):** Three.js foundation and the 3D overworld: town, route, Rest House, shop and hall as 3D maps (extruded from `maps.json`), movement, 45 degree follow camera, doors, signs, NPC dialogue in an HTML overlay, grass encounters, Keepers, the nurse and the clerk. Battles, menus, the shop and the title still use the old Phaser screens, which show on top of the 3D canvas and hand back to it (`src/bridge.ts`).
+- **Stage 2:** 3D battle scene, creature models (with `.glb` loading from `public/models/`), animations, effects and all battle menus.
+- **Stage 3:** starter choice, team, storage, Field Guide, bag, shop, Rest House, save/continue and ending as HTML screens; then remove Phaser and the 2D tile, sprite and PNG-sprite art.
+- **Stage 4:** polish, performance, mobile, README, production build.
