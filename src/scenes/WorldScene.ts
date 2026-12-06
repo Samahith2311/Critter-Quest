@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { PALETTE } from '../art/palette';
-import { createSprite, drawGrid } from '../art/sprites';
-import { PEOPLE, TILES } from '../art/tiles';
+import { paintPixels } from '../art/canvas';
+import { drawPerson, drawTile, OUTFITS, themeFor, TILE_SIZE, type PersonFrame } from '../art/tiles';
 import { playBlip, playBump, playDoor, playEncounter, playHeal } from '../audio/sound';
 import { input, type Direction } from '../input';
 import { keeperTeam } from '../logic/battle';
@@ -11,15 +11,23 @@ import {
 } from '../logic/world';
 import { GAME_HEIGHT, GAME_WIDTH } from '../screen';
 import type { BattleData } from './BattleScene';
+import { pixelTexture } from './art';
 import { Dialog } from './dialog';
 
-const TILE = 16;
+const TILE = TILE_SIZE;
 const STEP_MS = 180;
 const BUMP_MS = 350;
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
-/** Townsfolk reuse the hero art with the two middle shades swapped. */
-const swapShades = (rows: string[]) => rows.map((row) => row.replace(/[12]/g, (shade) => (shade === '1' ? '2' : '1')));
+const FRAMES: PersonFrame[] = ['down-0', 'down-1', 'up-0', 'up-1', 'side-0', 'side-1'];
+
+/** Who a person looks like: the hero, a nurse, a clerk, Keepers, or one of two villager outfits. */
+function outfitOf(npc: Npc, index: number): keyof typeof OUTFITS {
+  if (npc.role === 'nurse') return 'nurse';
+  if (npc.role === 'clerk') return 'clerk';
+  if (npc.keeper) return npc.keeper.badge ? 'leader' : 'keeper';
+  return index % 2 ? 'villagerAlt' : 'villager';
+}
 
 const art = (facing: Direction) => (facing === 'left' || facing === 'right' ? 'side' : facing);
 
@@ -28,6 +36,7 @@ export class WorldScene extends Phaser.Scene {
   private map!: GameMap;
   private player!: Phaser.GameObjects.Image;
   private people: Phaser.GameObjects.Image[] = [];
+  private outfits: (keyof typeof OUTFITS)[] = [];
   private dialog!: Dialog;
   private afterDialog?: () => void; // what the person we talked to does once the text is read
   private cover!: Phaser.GameObjects.Rectangle;
@@ -51,16 +60,16 @@ export class WorldScene extends Phaser.Scene {
     this.bumpWait = 0;
     this.afterDialog = undefined;
 
-    for (const [name, rows] of Object.entries(PEOPLE)) {
-      createSprite(this, `hero-${name}`, rows);
-      createSprite(this, `folk-${name}`, swapShades(rows));
+    this.outfits = this.map.npcs.map(outfitOf);
+    for (const outfit of new Set<keyof typeof OUTFITS>(['hero', ...this.outfits])) {
+      for (const frame of FRAMES) pixelTexture(this, `person-${outfit}-${frame}`, drawPerson(frame, OUTFITS[outfit]));
     }
     this.add.image(0, 0, this.drawMap()).setOrigin(0);
-    this.people = this.map.npcs.map((npc) => {
-      const image = this.add.image(npc.x * TILE, npc.y * TILE, `folk-${art(npc.facing)}-0`).setOrigin(0);
+    this.people = this.map.npcs.map((npc, i) => {
+      const image = this.add.image(npc.x * TILE, npc.y * TILE, `person-${this.outfits[i]}-${art(npc.facing)}-0`).setOrigin(0);
       return image.setFlipX(npc.facing === 'right');
     });
-    this.player = this.add.image(0, 0, 'hero-down-0').setOrigin(0);
+    this.player = this.add.image(0, 0, 'person-hero-down-0').setOrigin(0);
     this.place();
 
     this.cameras.main
@@ -155,7 +164,8 @@ export class WorldScene extends Phaser.Scene {
     const npc = npcAt(this.map, x, y);
     if (npc) {
       const facing = OPPOSITE[this.location.facing];
-      this.people[this.map.npcs.indexOf(npc)].setTexture(`folk-${art(facing)}-0`).setFlipX(facing === 'right');
+      const i = this.map.npcs.indexOf(npc);
+      this.people[i].setTexture(`person-${this.outfits[i]}-${art(facing)}-0`).setFlipX(facing === 'right');
     }
     const found = npc ?? signAt(this.map, x, y);
     if (!found) return;
@@ -207,7 +217,7 @@ export class WorldScene extends Phaser.Scene {
     const stride = this.walking && this.progress < STEP_MS / 2;
     // Walking up or down mirrors every other stride so the legs alternate.
     const mirror = facing === 'right' || (stride && art(facing) !== 'side' && this.steps % 2 === 0);
-    this.player.setTexture(`hero-${art(facing)}-${stride ? 1 : 0}`).setFlipX(mirror);
+    this.player.setTexture(`person-hero-${art(facing)}-${stride ? 1 : 0}`).setFlipX(mirror);
   }
 
   /** Bakes the whole map into one texture. */
@@ -215,16 +225,10 @@ export class WorldScene extends Phaser.Scene {
     const key = `map-${this.location.map}`;
     if (this.textures.exists(key)) return key;
     const { rows } = this.map;
+    const theme = themeFor(this.location.map);
     const texture = this.textures.createCanvas(key, rows[0].length * TILE, rows.length * TILE)!;
     rows.forEach((row, y) => {
-      [...row].forEach((tile, x) => {
-        const grid = TILES[tile];
-        for (let top = 0; top < TILE; top += grid.length) {
-          for (let left = 0; left < TILE; left += grid.length) {
-            drawGrid(texture.context, grid, x * TILE + left, y * TILE + top);
-          }
-        }
-      });
+      [...row].forEach((tile, x) => paintPixels(texture.context, drawTile(tile, theme, x * 3 + y * 5), x * TILE, y * TILE));
     });
     texture.refresh();
     return key;
