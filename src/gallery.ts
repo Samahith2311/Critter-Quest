@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SPECIES } from './logic/creature';
 import { CREATURE_IDS, buildCreature, loadModelLibrary } from './three/creatures';
 import type { CreatureAnim, CreatureModel } from './three/creature';
-import { TYPE_COLOR } from './art/palette';
+import { TYPE_COLOR } from './palette';
 
 type View = 'front' | 'side' | 'back' | 'spin';
 const ROTATION: Record<Exclude<View, 'spin'>, number> = { front: 0, side: Math.PI / 2, back: Math.PI };

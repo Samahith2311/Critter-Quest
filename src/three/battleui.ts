@@ -1,4 +1,4 @@
-import { TYPE_COLOR, css } from '../art/palette';
+import { TYPE_COLOR, css } from '../palette';
 import { input, type Direction } from '../input';
 import type { TypeId } from '../logic/creature';
 

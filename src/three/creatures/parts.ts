@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { shade } from '../../art/palette';
+import { shade } from '../../palette';
 import { lambert } from '../people';
 
 /** Small toolkit for building the low-poly creatures: shared geometries and materials, plus a few face helpers. */

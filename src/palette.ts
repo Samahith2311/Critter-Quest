@@ -1,4 +1,4 @@
-import type { TypeId } from '../logic/creature';
+import type { TypeId } from './logic/creature';
 
 /** UI colours, darkest to lightest: ink, mid blue, pale blue, cream. Text is ink on cream. */
 export const PALETTE = ['#1f2437', '#4c6a8a', '#a9c7d4', '#f4eed6'] as const;

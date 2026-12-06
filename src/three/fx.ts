@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../art/palette';
+import { TYPE_COLOR } from '../palette';
 import type { TypeId } from '../logic/creature';
 
 interface Item {

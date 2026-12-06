@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../../art/palette';
+import { TYPE_COLOR } from '../../palette';
 import { INK, Kit, type V3 } from './parts';
 
 const GREEN = TYPE_COLOR.moss.base;

@@ -1,6 +1,4 @@
 import { unlockAudio } from './audio/sound';
-import { paintPixels } from './art/canvas';
-import { drawCreature } from './art/creatures';
 import { bindFps } from './fps';
 import { bindInput } from './input';
 import { STARTERS } from './logic/collection';
@@ -15,12 +13,12 @@ window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
 
-// The three starters on the landing page, drawn by the same code the game uses.
+// The three starters on the landing page: pictures of the 3D models (public/starters/), so no 3D code loads yet.
 for (const id of STARTERS) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 48;
-  paintPixels(canvas.getContext('2d')!, drawCreature(id, 'front'));
-  byId('critters').append(canvas);
+  const picture = new Image();
+  picture.src = `${import.meta.env.BASE_URL}starters/${id}.png`;
+  picture.alt = '';
+  byId('critters').append(picture);
 }
 
 const play = byId<HTMLButtonElement>('play');
@@ -30,4 +28,4 @@ play.addEventListener('click', () => {
   byId('stage').hidden = false;
   document.body.classList.add('playing');
   void import('./game').then(({ startGame }) => startGame());
-});
+}, { once: true }); // a second click must not start a second game

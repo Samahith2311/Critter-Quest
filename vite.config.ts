@@ -1,16 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import { PALETTE } from './src/art/palette.ts';
+import { PALETTE } from './src/palette.ts';
 import { GAME_TITLE } from './src/title.ts';
-
-// The PNG creature pictures found in public/art/creatures/, so the game loads only files that exist.
-const creatureArt = () => {
-  try {
-    return JSON.stringify(readdirSync('public/art/creatures').filter((name) => name.endsWith('.png')));
-  } catch {
-    return '[]';
-  }
-};
 
 // The .glb creature models found in public/models/, listed the same way.
 const modelFiles = () => {
@@ -37,8 +28,8 @@ const manifest = JSON.stringify({
 
 export default defineConfig({
   build: {
-    // Phaser (about 1.2 MB) and Three.js each get their own chunk, cached across game updates.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\/]phaser/ }, { name: 'three', test: /node_modules[\/]three/ }] } } },
+    // Three.js gets its own chunk, cached across game updates.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three/ }] } } },
     chunkSizeWarningLimit: 1500,
   },
   plugins: [
@@ -54,14 +45,9 @@ export default defineConfig({
           response.setHeader('Content-Type', 'application/json');
           response.end(modelFiles());
         });
-        server.middlewares.use('/art/creatures/index.json', (_request, response) => {
-          response.setHeader('Content-Type', 'application/json');
-          response.end(creatureArt());
-        });
       },
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest });
-        this.emitFile({ type: 'asset', fileName: 'art/creatures/index.json', source: creatureArt() });
         this.emitFile({ type: 'asset', fileName: 'models/index.json', source: modelFiles() });
       },
     },

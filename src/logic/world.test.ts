@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FONT_CHARS } from '../art/font';
 import { SPECIES } from './creature';
-import { canWalk, MAPS, paginate, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
+import { canWalk, MAPS, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
 
 const maps = Object.entries(MAPS);
 const directions = Object.keys(STEP);
@@ -45,8 +44,7 @@ describe('map data', () => {
         expect(level, name).toBeGreaterThanOrEqual(1);
       }
       expect(prize, name).toBeGreaterThan(0);
-      for (const ch of `${name} ${after}`.toUpperCase()) expect(FONT_CHARS, name).toContain(ch);
-      for (const line of paginate(after.toUpperCase()).flat()) expect(line.length, line).toBeLessThanOrEqual(24);
+      expect(after.length, name).toBeGreaterThan(0);
     }
   });
 
@@ -96,11 +94,8 @@ describe('map data', () => {
     });
   });
 
-  it.each(maps)('%s has text the font can show', (_, map) => {
-    for (const { text } of [...map.signs, ...map.npcs]) {
-      for (const ch of text.toUpperCase()) expect(FONT_CHARS, text).toContain(ch);
-      for (const line of paginate(text).flat()) expect(line.length, line).toBeLessThanOrEqual(24);
-    }
+  it.each(maps)('%s has something to say on every sign and person', (_, map) => {
+    for (const { text } of [...map.signs, ...map.npcs]) expect(text.length, text).toBeGreaterThan(0);
   });
 });
 
@@ -125,11 +120,5 @@ describe('movement', () => {
     expect(startsEncounter(sample, 2, 1, () => 0.49)).toBe(true);
     expect(startsEncounter(sample, 2, 1, () => 0.5)).toBe(false);
     expect(startsEncounter(sample, 1, 1, () => 0)).toBe(false);
-  });
-});
-
-describe('paginate', () => {
-  it('wraps words into pages of two lines', () => {
-    expect(paginate('one two three four five', 9)).toEqual([['one two', 'three'], ['four five']]);
   });
 });

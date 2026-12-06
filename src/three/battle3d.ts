@@ -109,7 +109,7 @@ export class Battle3D {
 
     if (data.keeper) {
       this.keeperPerson = new Person(data.keeper.badge ? 'leader' : 'keeper');
-      this.keeperPerson.root.position.set(FOE_SPOT.x + 2.1, 0, FOE_SPOT.z - 2.1);
+      this.keeperPerson.root.position.set(FOE_SPOT.x + 3.0, 0, FOE_SPOT.z + 1.8);
       this.keeperPerson.root.rotation.y = Math.atan2(MINE_SPOT.x - FOE_SPOT.x, MINE_SPOT.z - FOE_SPOT.z);
       this.keeperPerson.root.scale.setScalar(1.6);
       this.scene.add(this.keeperPerson.root);

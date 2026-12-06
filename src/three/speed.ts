@@ -20,6 +20,7 @@ export function setSpeed(speed: Speed): void {
   } catch {
     /* storage blocked: the choice lasts until the page closes */
   }
+  window.dispatchEvent(new CustomEvent('speed', { detail: speed }));
 }
 
 /** Seconds of animation per real second. Read every frame, so getSpeed caches. */

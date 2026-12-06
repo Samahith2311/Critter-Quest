@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../art/palette';
+import { TYPE_COLOR } from '../palette';
 import { playBlip, playHeal } from '../audio/sound';
 import { input } from '../input';
 import { SPECIES } from '../logic/creature';

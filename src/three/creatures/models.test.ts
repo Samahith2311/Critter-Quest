@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { TYPE_COLOR } from '../../art/palette';
+import { TYPE_COLOR } from '../../palette';
 import { SPECIES } from '../../logic/creature';
 import { buildProcedural } from './models';
 import brineSource from './brine.ts?raw';

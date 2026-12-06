@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR, shade } from '../../art/palette';
+import { TYPE_COLOR, shade } from '../../palette';
 import { INK, Kit, type V3 } from './parts';
 
 const BLUE = TYPE_COLOR.brine.base;

@@ -25,7 +25,7 @@ function random(seed: number): () => number {
   };
 }
 
-function gradient(top: number, bottom: number): THREE.CanvasTexture {
+export function gradient(top: number, bottom: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 2;
   canvas.height = 256;
@@ -40,7 +40,7 @@ function gradient(top: number, bottom: number): THREE.CanvasTexture {
   return texture;
 }
 
-function platform(at: THREE.Vector3, top: number, rim: number, ring?: number): THREE.Group {
+export function platform(at: THREE.Vector3, top: number, rim: number, ring?: number): THREE.Group {
   const group = new THREE.Group();
   group.position.set(at.x, 0, at.z);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.0, 0.3, 28), lambert(rim));
@@ -59,7 +59,7 @@ function platform(at: THREE.Vector3, top: number, rim: number, ring?: number): T
 }
 
 /** A grassy meadow with trees, hills, flowers and drifting clouds. */
-function meadow(): Arena {
+function meadow(platforms: boolean): Arena {
   const group = new THREE.Group();
   const r = random(11);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2), lambert(0x6cc653));
@@ -119,7 +119,7 @@ function meadow(): Arena {
     clouds.push(cloud);
     group.add(cloud);
   }
-  group.add(platform(MINE_SPOT, 0x8cd36f, 0xb08a5a), platform(FOE_SPOT, 0x8cd36f, 0xb08a5a));
+  if (platforms) group.add(platform(MINE_SPOT, 0x8cd36f, 0xb08a5a), platform(FOE_SPOT, 0x8cd36f, 0xb08a5a));
   const homes = clouds.map((c) => c.position.x);
   return finish(group, gradient(0x5fb6ee, 0xe4f5ff), new THREE.Fog(0xcfeeff, 28, 70), (time) => {
     clouds.forEach((cloud, i) => (cloud.position.x = homes[i] + Math.sin(time * 0.06 + i * 1.7) * 4));
@@ -182,4 +182,5 @@ function finish(group: THREE.Group, background: THREE.Texture, fog: THREE.Fog, u
   };
 }
 
-export const buildArena = (kind: ArenaKind): Arena => (kind === 'hall' ? hall() : meadow());
+/** `platforms: false` gives the same meadow with nothing on it, for the title, starter and ending screens. */
+export const buildArena = (kind: ArenaKind, platforms = true): Arena => (kind === 'hall' ? hall() : meadow(platforms));

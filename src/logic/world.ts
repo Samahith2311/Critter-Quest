@@ -9,7 +9,7 @@ export interface Keeper { id: string; name: string; team: [string, number][]; pr
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. */
 export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk' }
 export interface GameMap {
-  rows: string[]; // one character per tile; see art/tiles.ts
+  rows: string[]; // one character per tile; see three/layout.ts and three/mapview.ts
   encounterRate: number;
   wild?: Wild[]; // who appears in tall grass
   warps: Warp[];
@@ -49,17 +49,4 @@ export function canWalk(map: GameMap, x: number, y: number): boolean {
 
 export function startsEncounter(map: GameMap, x: number, y: number, random = Math.random): boolean {
   return tileAt(map, x, y) === TALL_GRASS && random() < map.encounterRate;
-}
-
-/** Word-wraps text into dialogue pages of at most `lines` lines. */
-export function paginate(text: string, width = 24, lines = 2): string[][] {
-  const wrapped: string[] = [];
-  for (const word of text.split(' ')) {
-    const last = wrapped.at(-1);
-    if (last !== undefined && last.length + 1 + word.length <= width) wrapped[wrapped.length - 1] = `${last} ${word}`;
-    else wrapped.push(word);
-  }
-  const pages: string[][] = [];
-  for (let i = 0; i < wrapped.length; i += lines) pages.push(wrapped.slice(i, i + lines));
-  return pages;
 }

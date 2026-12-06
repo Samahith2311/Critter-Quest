@@ -44,6 +44,7 @@ export class World3D {
   private theme: AreaTheme = themeFor(START.map);
   private afterDialog?: () => void;
   private busy = false; // warping or starting an encounter
+  private frozen = false; // an HTML screen is on top: keep drawing, but leave the keys to it
   private walking = false;
   private progress = 0; // ms into the current step
   private steps = 0;
@@ -96,6 +97,7 @@ export class World3D {
     this.location = { ...(at.map ? (at as Location) : START) };
     this.afterDialog = undefined;
     this.busy = false;
+    this.frozen = false;
     this.walking = false;
     this.progress = 0;
     this.bumpWait = 0;
@@ -119,6 +121,19 @@ export class World3D {
   stop(): void {
     this.running = false;
     cancelAnimationFrame(this.raf);
+  }
+
+  /** An HTML screen (pause menu, shop) is about to cover the world: it keeps drawing, and the screen reads the keys. */
+  freeze(): void {
+    this.frozen = true;
+  }
+
+  /** The screen is gone: play on where the world stopped. */
+  resume(): void {
+    this.frozen = false;
+    this.busy = false;
+    input.endFrame(); // the press that closed the screen must not walk or talk
+    this.start();
   }
 
   private loadMap(): void {
@@ -177,11 +192,11 @@ export class World3D {
     this.overlay.update(dt);
     this.animate(dt);
     this.renderer.render(this.scene, this.camera);
-    input.endFrame();
+    if (!this.frozen) input.endFrame(); // the screen on top clears the presses itself
   }
 
   private update(elapsed: number): void {
-    if (this.busy) return;
+    if (this.busy || this.frozen) return;
     if (this.overlay.open) {
       if (input.takePressed('confirm') || input.takePressed('cancel')) this.confirm();
       return;

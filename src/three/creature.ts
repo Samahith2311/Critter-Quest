@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export type CreatureAnim = 'attack' | 'hit' | 'faint' | 'evolve' | 'emerge' | 'sendout';
 
 const DURATION: Record<CreatureAnim, number> = { attack: 0.5, hit: 0.55, faint: 1.0, evolve: 1.8, emerge: 0.9, sendout: 0.7 };
+const SILHOUETTE = new THREE.Color(0x1c2240);
+const SILHOUETTE_GLOW = new THREE.Color(0x0a0e22);
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
@@ -22,7 +24,7 @@ export class CreatureModel {
   /** The animated wrapper: lunges and tilts move this, never `root`. */
   private readonly body = new THREE.Group();
   private readonly wobbles: Wobble[] = [];
-  private readonly materials: { material: THREE.Material; emissive?: THREE.Color; opacity: number; transparent: boolean }[] = [];
+  private readonly materials: { material: THREE.Material; emissive?: THREE.Color; color?: THREE.Color; opacity: number; transparent: boolean }[] = [];
   private time = Math.random() * 10;
   private effect?: { name: CreatureAnim; time: number; direction: number; onDone?: () => void };
 
@@ -39,7 +41,8 @@ export class CreatureModel {
         if (seen.has(material)) continue;
         seen.add(material);
         const emissive = (material as THREE.MeshLambertMaterial).emissive?.clone();
-        this.materials.push({ material, emissive, opacity: material.opacity, transparent: material.transparent });
+        const color = (material as THREE.MeshLambertMaterial).color?.clone();
+        this.materials.push({ material, emissive, color, opacity: material.opacity, transparent: material.transparent });
       }
     });
   }
@@ -70,6 +73,16 @@ export class CreatureModel {
   setFlash(level: number): void {
     for (const { material, emissive } of this.materials) {
       if (emissive) (material as THREE.MeshLambertMaterial).emissive.setRGB(emissive.r + level, emissive.g + level, emissive.b + level);
+    }
+  }
+
+  /** A flat dark shape, for creatures the player has not caught yet (the Field Guide). */
+  setSilhouette(on: boolean): void {
+    for (const { material, color, emissive } of this.materials) {
+      const m = material as THREE.MeshLambertMaterial;
+      if (!color || !m.color) continue;
+      m.color.copy(on ? SILHOUETTE : color);
+      m.emissive?.copy(on ? SILHOUETTE_GLOW : (emissive ?? m.emissive));
     }
   }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../../art/palette';
+import { TYPE_COLOR } from '../../palette';
 import { Kit, aim, glow, type V3 } from './parts';
 
 const ORANGE = TYPE_COLOR.ember.base;
