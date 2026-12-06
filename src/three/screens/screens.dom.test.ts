@@ -75,9 +75,9 @@ describe('storage screen', () => {
   });
 
   it('keeps one creature that can fight in the team', () => {
-    const [fighter, fainted] = team(2);
-    fainted.hp = 0;
-    player.party = [fighter, fainted];
+    const [fighter, knockedOut] = team(2);
+    knockedOut.hp = 0;
+    player.party = [fighter, knockedOut];
     const screen = mount(new StorageScreen(fakeHost(), vi.fn()));
     screen.root.querySelector<HTMLButtonElement>('.s-col .s-btn')!.click(); // the only one still standing
     expect(note(screen.root)).toBe('Your team needs a creature that can still fight.');

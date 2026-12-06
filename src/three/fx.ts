@@ -120,7 +120,7 @@ export class Effects {
     return mesh;
   }
 
-  /** The burst when a move lands. `power` scales the count (a crit or a super effective hit is bigger). */
+  /** The burst when a move lands. `power` scales the count (a sharp hit, or one its type is weak to, is bigger). */
   burst(at: THREE.Vector3, type: TypeId | null, power = 1, size = 1): void {
     const c = tone(type);
     const count = Math.round(16 * power);
@@ -213,7 +213,7 @@ export class Effects {
     }
   }
 
-  /** How a move lands. `power` grows it for a sharp or super effective hit. */
+  /** How a move lands. `power` grows it for a sharp hit, or one its type is weak to. */
   impact(move: string, type: TypeId | null, at: THREE.Vector3, power = 1): void {
     const c = tone(type);
     const ground = new THREE.Vector3(at.x, 0.4, at.z);
