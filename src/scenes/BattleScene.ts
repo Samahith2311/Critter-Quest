@@ -246,9 +246,9 @@ export class BattleScene extends Phaser.Scene {
       this.pages[0]?.lines.forEach((line, i) => this.text(8, 112 + i * 12, line));
       return;
     }
-    // Two columns inside the box; move names are up to 12 characters wide.
+    // Two columns inside the box (inner edge 158px); with the cursor, move names are 13 characters wide.
     options.forEach((option, i) => {
-      this.text(i % 2 ? 82 : 4, 112 + Math.floor(i / 2) * 14, `${i === this.cursor ? '>' : ' '}${option}`);
+      this.text(i % 2 ? 81 : 3, 112 + Math.floor(i / 2) * 14, `${i === this.cursor ? '>' : ' '}${option}`);
     });
   }
 }

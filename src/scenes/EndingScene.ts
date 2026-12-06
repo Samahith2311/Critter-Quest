@@ -20,7 +20,8 @@ export class EndingScene extends Phaser.Scene {
     centerText(this, 40, 'THE GALE BADGE IS YOURS.');
     centerText(this, 52, 'MOSSWICK CHEERS FOR YOU.');
     centerText(this, 76, `CAUGHT ${player.caught.length} OF ${Object.keys(SPECIES).length}`);
-    centerText(this, 100, `THANKS FOR PLAYING ${GAME_TITLE.toUpperCase()}`);
+    centerText(this, 98, 'THANKS FOR PLAYING');
+    centerText(this, 108, GAME_TITLE.toUpperCase());
     centerText(this, 124, 'Z OR A: KEEP PLAYING');
     playJingle();
   }

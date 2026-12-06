@@ -52,7 +52,7 @@ export class ShopScene extends Phaser.Scene {
     IDS.forEach((id, i) => {
       const { name, price } = ITEMS[id];
       write(this, 2, 24 + i * 14, `${i === this.cursor ? '>' : ' '}${name.padEnd(10)}${String(price).padStart(3)}`);
-      write(this, 120, 24 + i * 14, `HAVE ${player.bag[id] ?? 0}`);
+      write(this, 112, 24 + i * 14, `HAVE ${player.bag[id] ?? 0}`);
     });
     write(this, 8, 110, this.note);
     write(this, 8, 134, 'Z OR A: BUY  X OR B: BACK');
