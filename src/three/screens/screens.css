@@ -1,0 +1,150 @@
+/* The HTML screens over the 3D canvas: title, starter choice, pause menu, team, storage, guide, bag, save, settings, shop, ending. */
+
+#screens { position: absolute; inset: 0; pointer-events: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1f2437; }
+#screens[hidden] { display: none; }
+.s-screen { position: absolute; inset: 0; pointer-events: none; }
+.s-screen > * { pointer-events: auto; }
+.s-scrim { background: linear-gradient(90deg, transparent 30%, rgba(13, 16, 32, 0.5)); pointer-events: none !important; }
+.s-scrim, .s-screen > .s-scrim { position: absolute; inset: 0; }
+
+.s-panel {
+  background: rgba(255, 251, 238, 0.97);
+  border: 3px solid #1f2437;
+  border-radius: 22px;
+  box-shadow: 0 7px 0 rgba(31, 36, 55, 0.3), 0 20px 44px rgba(0, 0, 0, 0.35);
+  padding: 16px 18px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.s-right { position: absolute; right: 3%; top: 8%; width: min(520px, 46vw); max-height: 86%; }
+.s-roomy { width: min(780px, 60vw); }
+.s-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); max-height: 90%; }
+
+.s-heading { margin: 0 0 12px; padding-bottom: 6px; border-bottom: 4px solid #f2c740; font-size: clamp(20px, 3.2vmin, 30px); font-weight: 900; letter-spacing: 0.02em; }
+.s-panel h3 { margin: 0 0 8px; font-size: clamp(15px, 2.4vmin, 20px); font-weight: 900; }
+.s-panel p { margin: 0; }
+.s-list { display: grid; gap: 8px; }
+.s-line { display: flex; align-items: center; gap: 8px; }
+.s-line .bar { flex: 1; min-width: 60px; margin: 0; }
+.s-note { min-height: 1.3em; margin-top: 10px !important; font-weight: 700; }
+.s-hint { margin-top: 8px !important; font-size: 12px; font-weight: 600; opacity: 0.6; text-align: center; }
+.s-text { line-height: 1.45; font-weight: 600; }
+.s-sub { font-size: 0.85em; font-weight: 700; opacity: 0.7; }
+.s-empty { padding: 10px 4px; font-weight: 700; opacity: 0.6; }
+
+.s-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 3px solid #1f2437;
+  border-radius: 14px;
+  background: #fff;
+  color: #1f2437;
+  font: 750 clamp(15px, 2.4vmin, 20px) system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.08s;
+}
+.s-btn.sel { background: #ffe9a8; transform: translateY(-2px); box-shadow: 0 4px 0 rgba(31, 36, 55, 0.35); }
+.s-btn:active { transform: translateY(1px); }
+.s-big { align-items: center; text-align: center; font-size: clamp(17px, 2.8vmin, 24px); }
+.s-label { flex: 1; font-weight: 800; }
+.s-chip { min-width: 4.8em; text-align: center; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border: 2px solid #1f2437; }
+.s-chip.plain { background: #aab3c2; color: #fff; }
+.s-meter { height: 9px; border-radius: 5px; background: #cfd6e6; overflow: hidden; }
+.s-meter-fill { height: 100%; border-radius: 5px; }
+.s-detail { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #eef3fb; display: grid; gap: 6px; }
+.s-stats { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 800; }
+.s-moves { display: grid; gap: 6px; margin-top: 6px; }
+.s-move { display: flex; align-items: center; gap: 8px; }
+.s-coins, .s-price { font-weight: 900; color: #a8610a; }
+.s-coins { padding: 3px 12px; border-radius: 999px; background: linear-gradient(#ffe27a, #f0b92a); color: #1f2437; border: 2px solid #1f2437; }
+
+.s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.s-col h3 { color: #6a7388; }
+.s-col.active h3 { color: #e8572a; }
+.s-col:not(.active) .s-btn.sel { background: #fff; transform: none; box-shadow: none; border-color: #8d97b8; }
+.s-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.s-tile { min-height: 82px; align-items: flex-start; }
+.s-tile.caught { background: #e9f8e6; }
+.s-tile.caught.sel { background: #ffe9a8; }
+.s-setting { flex-direction: row; align-items: center; gap: 10px; }
+.s-value { min-width: 6.5em; text-align: right; font-weight: 900; }
+.s-slider { width: 130px; accent-color: #e8572a; }
+
+/* ---------- title ---------- */
+.s-title, .s-starter, .s-ending { display: flex; flex-direction: column; align-items: center; padding: 4% 3% 3%; }
+.s-logo {
+  margin: 0;
+  font-size: clamp(44px, 13vmin, 130px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fffbee;
+  text-shadow: 0 5px 0 #e8572a, 0 10px 0 #1b1f33, 0 18px 30px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.s-tagline { margin: 22px 0 0; padding: 6px 18px; border-radius: 999px; background: rgba(255, 251, 238, 0.9); font-weight: 800; font-size: clamp(13px, 2.2vmin, 19px); pointer-events: none; text-align: center; }
+.s-title > .s-menu { margin-top: auto; width: min(480px, 92vw); display: grid; gap: 8px; padding: 12px; }
+.s-title .s-hint, .s-starter .s-hint { color: #fffbee; opacity: 0.85; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.s-big .s-sub { display: block; margin-top: 2px; }
+
+/* ---------- starter choice ---------- */
+.s-starter .s-heading {
+  border: 0;
+  padding: 6px 22px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(#ffe27a, #f0b92a);
+  border: 3px solid #1f2437;
+  box-shadow: 0 5px 0 rgba(31, 36, 55, 0.3);
+  pointer-events: none;
+}
+.s-cards { margin-top: auto; width: min(980px, 96vw); display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.s-card { gap: 6px; }
+.s-card .s-label { flex: none; font-size: 1.15em; }
+.s-card .s-chip { align-self: flex-start; }
+.s-stat { display: grid; grid-template-columns: 66px 1fr; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; }
+.s-blurb { margin: 10px 0 0; min-height: 2.8em; max-width: min(720px, 92vw); padding: 8px 16px; border-radius: 14px; background: rgba(255, 251, 238, 0.92); font-weight: 700; text-align: center; line-height: 1.4; }
+.s-modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(13, 16, 32, 0.5); }
+.s-dialog { width: min(420px, 90vw); text-align: center; }
+.s-dialog p { margin: 4px 0 !important; font-weight: 600; }
+.s-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+/* ---------- ending ---------- */
+.s-credits { position: relative; flex: 1; width: min(760px, 92vw); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent); pointer-events: none; }
+.s-scroll { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 18px; text-align: center; color: #fffbee; font-weight: 800; font-size: clamp(16px, 2.8vmin, 24px); text-shadow: 0 2px 0 #1f2437, 0 0 12px rgba(0, 0, 0, 0.5); animation: credits 30s linear 0.5s forwards; }
+.s-scroll p { margin: 0; }
+.s-big-line { font-size: clamp(34px, 9vmin, 80px); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 4px 0 #e8572a, 0 8px 0 #1b1f33; }
+.s-mid-line { font-size: clamp(20px, 4.4vmin, 38px); color: #ffe27a; }
+.s-small-line { font-size: clamp(12px, 2vmin, 16px); opacity: 0.85; }
+.s-ending .s-btn { width: min(340px, 80vw); margin-bottom: 1%; }
+@keyframes credits { to { transform: translateY(calc(-100% - 46vh)); } }
+
+@media (max-width: 760px) {
+  .s-scrim { background: linear-gradient(0deg, rgba(13, 16, 32, 0.55) 40%, transparent); }
+  .s-right, .s-center { left: 3%; right: 3%; width: auto; top: auto; bottom: 3%; transform: none; max-height: 58%; }
+  .s-two { grid-template-columns: 1fr; gap: 8px; }
+  .s-cards { gap: 6px; }
+  .s-stat { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (max-height: 520px) {
+  .s-tagline { display: none; }
+  .s-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-btn { transition: none; }
+  .s-scroll { animation: none; top: 4%; }
+}
+
+/* One-line rows (the team list): the label takes the free space and the HP bar a fixed share. */
+.s-compact .bar { flex: 0 0 34%; }
+.s-row { padding: 8px 12px; }
+.s-panel { scrollbar-width: thin; }
+@media (max-width: 760px) {
+  .s-title, .s-starter, .s-ending { padding-top: 64px; } /* below the tool buttons */
+}

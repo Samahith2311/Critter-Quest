@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { FONT_CHARS } from '../art/font';
-import { CREATURE_ART } from '../art/creatures';
 import { chooseFoeMove, damage, fleeChance, keeperTeam, startBattle, takeTurn } from './battle';
 import {
   createCreature, FALLBACK_MOVE, healParty, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, usableMoves,
@@ -39,16 +37,13 @@ describe('data', () => {
     }
   });
 
-  it('only refers to things that exist, with names the font can show', () => {
+  it('only refers to things that exist, with names that fit the menus', () => {
     for (const [id, species] of Object.entries(SPECIES)) {
       expect(TYPES[species.type], id).toBeDefined();
-      expect(CREATURE_ART[id], id).toHaveLength(16);
-      for (const row of CREATURE_ART[id]) expect(row, id).toMatch(/^[.0-3]{8}$/);
       for (const [, move] of species.learnset) expect(MOVES[move], move).toBeDefined();
     }
     for (const { name } of [...Object.values(SPECIES), ...Object.values(MOVES), ...Object.values(ITEMS)]) {
       expect(name.length, name).toBeLessThanOrEqual(12);
-      for (const ch of name.toUpperCase()) expect(FONT_CHARS, name).toContain(ch);
     }
   });
 

@@ -1,7 +1,24 @@
 let context: AudioContext | undefined;
+let master: GainNode | undefined; // every sound goes through this, so volume and mute are one setting
+const settings = { volume: 0.8, muted: false };
+
+const level = () => (settings.muted ? 0 : settings.volume);
 
 function audio(): AudioContext {
-  return (context ??= new AudioContext());
+  if (!context) {
+    context = new AudioContext();
+    master = context.createGain();
+    master.gain.value = level();
+    master.connect(context.destination);
+  }
+  return context;
+}
+
+/** Volume is 0..1. Works before the first sound, too. */
+export function setAudio(volume: number, muted: boolean): void {
+  settings.volume = Math.min(1, Math.max(0, volume));
+  settings.muted = muted;
+  if (master) master.gain.value = level();
 }
 
 export function audioRunning(): boolean {
@@ -25,7 +42,7 @@ function tone(midi: number, delay: number, length: number, type: OscillatorType,
   osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
   gain.gain.setValueAtTime(volume, start);
   gain.gain.exponentialRampToValueAtTime(0.001, start + length);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(master!); // `audio()` above made the master
   osc.start(start);
   osc.stop(start + length);
 }

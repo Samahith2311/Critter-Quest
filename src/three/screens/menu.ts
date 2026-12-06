@@ -1,0 +1,373 @@
+import { playBlip, playBump, playConfirm } from '../../audio/sound';
+import { deposit, makeLead, PARTY_SIZE, withdraw } from '../../logic/collection';
+import { type Creature, ITEMS, MOVES, player, SPECIES, xpAt } from '../../logic/creature';
+import { browserStore, saveGame } from '../../logic/save';
+import type { Location } from '../../logic/world';
+import { themeFor } from '../themes';
+import type { Host } from './manager';
+import { SettingsScreen } from './settings';
+import { button, el, hpBar, meter, Nav, type Screen, typeChip } from './ui';
+
+const narrow = (): boolean => window.innerWidth < 760;
+const nameOf = (c: Creature): string => SPECIES[c.species].name;
+
+/** Puts one creature (or a silhouette) on the studio stage, to the left of the panel (above it on a narrow window). */
+function preview(host: Host, species: string | null, silhouette = false, shiftX = 0.2): void {
+  host.screens.stage({
+    backdrop: 'studio', layout: 'single', slots: species ? [{ species, silhouette }] : [],
+    tint: species && !silhouette ? SPECIES[species].type : null, shift: narrow() ? { x: 0, y: 0.2 } : { x: shiftX, y: 0 },
+  });
+}
+
+/** A row for a creature: name, level, type, HP numbers and bar. */
+function creatureRow(c: Creature, lead = false, compact = false): HTMLButtonElement {
+  const row = button('', compact ? 's-btn s-row s-compact' : 's-btn s-row');
+  const top = el('span', 's-line');
+  top.append(el('span', 's-label', `${lead ? '★ ' : ''}${nameOf(c)}`), typeChip(SPECIES[c.species].type), el('span', 's-sub', `Lv ${c.level}`));
+  const hp = compact ? top : el('span', 's-line');
+  hp.append(hpBar(c.hp, c.maxHp), el('span', 's-sub', `${c.hp}/${c.maxHp}`));
+  row.append(top);
+  if (!compact) row.append(hp);
+  return row;
+}
+
+/** A screen with a heading panel (`body`) pinned to the right, or a roomier one with `s-roomy`. */
+function panel(title: string, className = 's-right'): { root: HTMLElement; body: HTMLElement } {
+  const root = el('div', 's-screen');
+  const body = el('div', `s-panel ${className}`);
+  body.append(el('h2', 's-heading', title));
+  root.append(el('div', 's-scrim'), body);
+  return { root, body };
+}
+
+/** The pause menu over the frozen 3D world. */
+export class PauseMenu implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+
+  constructor(private readonly host: Host, private readonly from: Location, cursor = 0) {
+    host.screens.useWorld();
+    const { root, body } = panel('Menu');
+    this.root = root;
+    const entries: [string, () => Screen][] = [
+      ['Team', () => new TeamScreen(host, this.back)],
+      ['Bag', () => new BagScreen(host, this.back)],
+      ['Storage', () => new StorageScreen(host, this.back)],
+      ['Field Guide', () => new GuideScreen(host, this.back)],
+      ['Save', () => new SaveScreen(host, from, this.back)],
+      ['Settings', () => new SettingsScreen(this.back)],
+    ];
+    const list = el('div', 's-list');
+    const buttons = [...entries.map(([label]) => label), 'Resume'].map((label) => {
+      const b = button(label, 's-btn s-big');
+      list.append(b);
+      return b;
+    });
+    const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length} · Badge ${player.badge ? 'Gale' : 'none'}`);
+    body.append(list, info, el('p', 's-hint', 'X or Esc to close'));
+    this.nav = new Nav({
+      onPick: (i) => {
+        playBlip();
+        if (i === entries.length) host.resumeWorld();
+        else {
+          this.cursor = i;
+          host.screens.show(entries[i][1]());
+        }
+      },
+      onBack: () => host.resumeWorld(),
+    });
+    this.nav.set(buttons, cursor);
+    this.cursor = cursor;
+  }
+
+  private cursor: number;
+
+  /** Used by the sub-screens to come back with the cursor where it was. */
+  private readonly back = (): void => this.host.screens.show(new PauseMenu(this.host, this.from, this.cursor));
+
+  update(): void {
+    this.nav.poll();
+  }
+}
+
+/** The team: a list on the right, the chosen creature on the 3D stage, and its moves. */
+export class TeamScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+  private readonly list = el('div', 's-list');
+  private readonly detail = el('div', 's-detail');
+  private readonly note = el('p', 's-note');
+
+  constructor(private readonly host: Host, back: () => void) {
+    const { root, body } = panel('Your team');
+    this.root = root;
+    body.append(this.list, this.detail, this.note, el('p', 's-hint', 'Enter: send first · X: back'));
+    this.nav = new Nav({
+      onPick: (i) => {
+        makeLead(player, i);
+        playConfirm();
+        this.note.textContent = `${nameOf(player.party[0])} leads the team.`;
+        this.fill(0);
+      },
+      onBack: () => {
+        playBlip();
+        back();
+      },
+      onMove: (i) => this.show(i),
+    });
+    this.fill(0);
+  }
+
+  private fill(cursor: number): void {
+    const rows = player.party.map((c, i) => creatureRow(c, i === 0, true));
+    this.list.replaceChildren(...rows);
+    this.nav.set(rows, cursor);
+  }
+
+  private show(i: number): void {
+    const c = player.party[i];
+    if (!c) return;
+    preview(this.host, c.species);
+    this.detail.replaceChildren();
+    const stats = el('div', 's-stats');
+    for (const [label, value] of [['Attack', c.atk], ['Defence', c.def], ['Speed', c.spd]] as const) stats.append(el('span', '', `${label} ${value}`));
+    const next = xpAt(c.level + 1) - c.xp;
+    const have = c.xp - xpAt(c.level);
+    this.detail.append(
+      stats,
+      el('p', 's-sub', `Next level in ${next} XP`),
+      meter(have / (have + next), 'linear-gradient(#7cc4ff, #3d82e8)'),
+    );
+    const moves = el('div', 's-moves');
+    for (const id of c.moves) {
+      const move = MOVES[id];
+      const row = el('div', 's-move');
+      row.append(move.type ? typeChip(move.type) : el('span', 's-chip plain', 'plain'), el('span', 's-label', move.name), el('span', 's-sub', `Pow ${move.power} · ${c.uses[id]}/${move.uses}`));
+      moves.append(row);
+    }
+    this.detail.append(moves);
+  }
+
+  update(): void {
+    this.nav.poll();
+  }
+}
+
+/** Team on the left, storage on the right: pick a creature to move it across. */
+export class StorageScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly cols = [el('div', 's-list'), el('div', 's-list')];
+  private readonly heads = [el('h3'), el('h3')];
+  private readonly navs: [Nav, Nav];
+  private readonly note = el('p', 's-note');
+  private active: 0 | 1 = 0;
+
+  constructor(private readonly host: Host, back: () => void) {
+    const { root, body } = panel('Storage', 's-right s-roomy');
+    this.root = root;
+    const grid = el('div', 's-two');
+    ([0, 1] as const).forEach((c) => {
+      const col = el('div', 's-col');
+      col.append(this.heads[c], this.cols[c]);
+      grid.append(col);
+    });
+    body.append(grid, this.note, el('p', 's-hint', 'Left / right: switch side · Enter: move across · X: back'));
+    const make = (side: 0 | 1) => new Nav({
+      onPick: (i) => this.move(side, i),
+      onBack: () => {
+        playBlip();
+        back();
+      },
+      onMove: (i) => this.look(side, i),
+      onArrow: (direction) => {
+        const to = direction === 'left' ? 0 : direction === 'right' ? 1 : null;
+        if (to === null || to === side) return false;
+        this.setActive(to);
+        return true;
+      },
+    });
+    this.navs = [make(0), make(1)];
+    this.fill();
+    this.setActive(0, false);
+  }
+
+  private list(side: 0 | 1): Creature[] {
+    return side === 0 ? player.party : player.storage;
+  }
+
+  private fill(): void {
+    ([0, 1] as const).forEach((side) => {
+      const creatures = this.list(side);
+      this.heads[side].textContent = side === 0 ? `Team ${creatures.length}/${PARTY_SIZE}` : `Storage ${creatures.length}`;
+      const rows = creatures.map((c) => creatureRow(c));
+      this.cols[side].replaceChildren(...rows);
+      if (!rows.length) this.cols[side].append(el('p', 's-empty', side === 0 ? 'No one here.' : 'Storage is empty.'));
+      this.navs[side].set(rows, this.navs[side].cursor);
+    });
+  }
+
+  private setActive(side: 0 | 1, sound = true): void {
+    if (side !== this.active && this.list(side).length === 0) {
+      playBump();
+      return;
+    }
+    this.active = side;
+    this.cols.forEach((col, i) => col.parentElement!.classList.toggle('active', i === side));
+    this.look(side, this.navs[side].cursor);
+    if (sound) playBlip();
+  }
+
+  private look(side: 0 | 1, i: number): void {
+    if (side !== this.active) return;
+    const c = this.list(side)[i];
+    preview(this.host, c ? c.species : null, false, 0.3);
+  }
+
+  private move(side: 0 | 1, i: number): void {
+    const c = this.list(side)[i];
+    if (!c) return;
+    const ok = side === 0 ? deposit(player, i) : withdraw(player, i);
+    if (ok) {
+      playConfirm();
+      this.note.textContent = side === 0 ? `${nameOf(c)} went to storage.` : `${nameOf(c)} joined your team.`;
+    } else {
+      playBump();
+      this.note.textContent = side === 0 ? 'Your team needs a creature that can still fight.' : 'Your team is full.';
+    }
+    this.fill();
+    this.look(this.active, Math.min(this.navs[this.active].cursor, Math.max(0, this.list(this.active).length - 1)));
+  }
+
+  update(): void {
+    this.navs[this.active].poll();
+  }
+}
+
+/** All nine creatures: caught ones in 3D with their entry, the rest as silhouettes. */
+export class GuideScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+  private readonly detail = el('div', 's-detail');
+
+  constructor(private readonly host: Host, back: () => void) {
+    const { root, body } = panel('Field Guide');
+    this.root = root;
+    const ids = Object.keys(SPECIES);
+    body.append(el('p', 's-note', `Seen ${player.seen.length} · Caught ${player.caught.length} of ${ids.length}`));
+    const grid = el('div', 's-grid');
+    const tiles = ids.map((id, i) => {
+      const caught = player.caught.includes(id);
+      const seen = caught || player.seen.includes(id);
+      const tile = button('', `s-btn s-tile${caught ? ' caught' : ''}`);
+      tile.append(el('span', 's-sub', `#${i + 1}`), el('span', 's-label', seen ? SPECIES[id].name : '?????'));
+      if (seen) tile.append(typeChip(SPECIES[id].type));
+      grid.append(tile);
+      return tile;
+    });
+    body.append(grid, this.detail, el('p', 's-hint', 'Arrows: look · X: back'));
+    this.nav = new Nav({
+      columns: 3,
+      onPick: () => playBlip(),
+      onBack: () => {
+        playBlip();
+        back();
+      },
+      onMove: (i) => this.show(ids[i]),
+    });
+    this.nav.set(tiles, 0);
+  }
+
+  private show(id: string): void {
+    const caught = player.caught.includes(id);
+    const seen = caught || player.seen.includes(id);
+    preview(this.host, id, !caught);
+    const { name, type, entry } = SPECIES[id];
+    this.detail.replaceChildren();
+    const head = el('div', 's-line');
+    head.append(el('span', 's-label', seen ? name : 'Not met yet'));
+    if (seen) head.append(typeChip(type));
+    this.detail.append(head, el('p', 's-text', caught ? entry : seen ? 'Catch one to learn more.' : 'Find it on Fernway Route.'));
+  }
+
+  update(): void {
+    this.nav.poll();
+  }
+}
+
+/** What you are carrying. Tonics are used in battle, so picking one here only says so. */
+export class BagScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+
+  constructor(host: Host, back: () => void) {
+    host.screens.useWorld();
+    const { root, body } = panel('Bag');
+    this.root = root;
+    const owned = Object.keys(player.bag).filter((id) => player.bag[id] > 0);
+    const list = el('div', 's-list');
+    const note = el('p', 's-note', owned.length ? 'Tonics are used in a battle.' : 'Your bag is empty.');
+    const rows = owned.map((id) => {
+      const item = ITEMS[id];
+      const row = button('', 's-btn s-row');
+      const line = el('span', 's-line');
+      line.append(el('span', 's-label', item.name), el('span', 's-sub', `x${player.bag[id]}`));
+      row.append(line, el('span', 's-sub', item.heal ? `Heals ${item.heal} HP` : 'Catches a wild creature'));
+      list.append(row);
+      return row;
+    });
+    body.append(list, note, el('p', 's-hint', 'X: back'));
+    this.nav = new Nav({
+      onPick: () => {
+        playBump();
+        note.textContent = 'Tonics are used in a battle.';
+      },
+      onBack: () => {
+        playBlip();
+        back();
+      },
+    });
+    this.nav.set(rows, 0);
+  }
+
+  update(): void {
+    this.nav.poll();
+  }
+}
+
+/** Saves to this browser. */
+export class SaveScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+
+  constructor(host: Host, from: Location, back: () => void) {
+    host.screens.useWorld();
+    const { root, body } = panel('Save');
+    this.root = root;
+    const lead = player.party[0];
+    const info = el('p', 's-text', `${themeFor(from.map).title} · ${nameOf(lead)} Lv ${lead.level} · ${player.caught.length} caught · ${player.money} coins`);
+    const note = el('p', 's-note', 'Saving replaces your old save in this browser.');
+    const save = button('Save game', 's-btn s-big');
+    const cancel = button('Back', 's-btn s-big');
+    const list = el('div', 's-list');
+    list.append(save, cancel);
+    body.append(info, list, note);
+    this.nav = new Nav({
+      onPick: (i) => {
+        if (i === 1) return back();
+        const ok = saveGame(browserStore(), player, from);
+        if (ok) playConfirm();
+        else playBump();
+        note.textContent = ok ? 'Game saved.' : 'Could not save. Your browser may be blocking storage.';
+      },
+      onBack: () => {
+        playBlip();
+        back();
+      },
+    });
+    this.nav.set([save, cancel], 0);
+  }
+
+  update(): void {
+    this.nav.poll();
+  }
+}

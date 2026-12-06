@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+import { TYPE_COLOR } from '../../palette';
+import { INK, Kit, type V3 } from './parts';
+
+const GREEN = TYPE_COLOR.moss.base;
+const MOSS_DARK = 0x3a8a3a;
+const LEAF = 0x8fdc66;
+const BELLY = 0xd2efa4;
+const BROWN = 0x9a6a3e;
+const PALE = 0xf0dcb0;
+const HOOF = 0x5a3a24;
+const ANTLER = 0xd9b985;
+const PINK = 0xff8fb0;
+const SUN = 0xffe066;
+
+/** Mossop: a round green blob with a leafy sprout, moss patches, tiny feet and a sleepy smile. */
+export function mossop(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    k.ball(g, BROWN, [s * 0.22, 0.07, 0.18], [0.13, 0.075, 0.17]);
+    k.ball(g, GREEN, [s * 0.54, 0.5, 0.1], [0.1, 0.15, 0.1], { rot: [0, 0, -s * 0.5] });
+  }
+  const head = k.group(g, 'head', [0, 0.6, 0]);
+  const blob: V3 = [0.56, 0.5, 0.52];
+  k.ball(head, GREEN, [0, 0, 0], blob);
+  const belly = { parent: head, radii: [0.36, 0.34, 0.4] as V3, center: [0, -0.1, 0.14] as V3 };
+  k.ball(head, BELLY, belly.center, belly.radii);
+  k.eyes({ parent: head, radii: blob }, 0.2, 0.13, 0.1, GREEN);
+  k.cheeks({ parent: head, radii: blob }, 0.37, -0.03, 0.07);
+  k.smile(belly, 0, 0.0, 0.2);
+  const patch = { parent: head, radii: blob };
+  for (const [x, y, z, w] of [[-0.3, 0.3, -0.3, 0.15], [0.36, 0.22, -0.34, 0.13], [0.05, 0.38, -0.4, 0.12], [-0.52, -0.02, -0.1, 0.1], [0.52, -0.1, -0.1, 0.09]]) {
+    k.decal(patch, MOSS_DARK, x, y, [w, w * 0.7, 0.04], z);
+  }
+  const sprout = k.group(head, 'sprout', [0, 0.47, 0]);
+  k.bar(sprout, MOSS_DARK, [0, -0.04, 0], [0, 0.14, 0], 0.04, 0.03);
+  for (const s of [-1, 1]) {
+    const leaf = k.group(sprout, s < 0 ? 'leafL' : 'leafR', [0, 0.13, 0], [0, 0, -s * 0.8]);
+    k.ball(leaf, LEAF, [0, 0.14, 0], [0.075, 0.17, 0.035], { rot: [0, 0, 0] });
+  }
+  k.ball(sprout, LEAF, [0, 0.22, 0], [0.05, 0.1, 0.04], { name: 'leafC' });
+  return g;
+}
+
+/** A leafy flower for the antlers. */
+function flower(k: Kit, parent: THREE.Object3D, pos: V3, color: number, size: number): void {
+  k.ball(parent, color, pos, size, { seg: 6 });
+  k.ball(parent, SUN, [pos[0], pos[1] + size * 0.5, pos[2] + size * 0.55], size * 0.45, { seg: 5 });
+}
+
+/** Mosshorn: mossop grown into a sturdy stag, with a mossy back and antlers that carry moss, leaves and flowers. */
+export function mosshorn(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  k.ball(g, BROWN, [0, 0.82, -0.12], [0.46, 0.46, 0.78]);
+  k.ball(g, PALE, [0, 0.66, 0.05], [0.36, 0.3, 0.5]);
+  k.ball(g, PALE, [0, 0.9, 0.5], [0.28, 0.32, 0.22]);
+  k.ball(g, GREEN, [0, 1.2, 0.0], [0.3, 0.16, 0.3]);
+  k.ball(g, GREEN, [-0.04, 1.2, -0.34], [0.32, 0.16, 0.3]);
+  k.ball(g, MOSS_DARK, [0.1, 1.17, -0.6], [0.24, 0.13, 0.22]);
+  [[-0.1, 1.3, 0.05, -0.1], [0.12, 1.31, -0.25, 0.1], [0, 1.28, -0.5, 0]].forEach(([x, y, z, tilt], i) => {
+    k.cone(g, LEAF, [x, y - 0.04, z], 0.07, 0.2, { name: `leafBack${i}`, rot: [-0.2, 0, tilt * 2] });
+  });
+  flower(k, g, [-0.2, 1.3, -0.4], PINK, 0.06);
+  for (const s of [-1, 1]) {
+    k.bar(g, BROWN, [s * 0.26, 0.74, 0.46], [s * 0.26, 0.4, 0.52], 0.12, 0.085);
+    k.bar(g, BROWN, [s * 0.26, 0.4, 0.52], [s * 0.26, 0.1, 0.54], 0.085, 0.075);
+    k.ball(g, HOOF, [s * 0.26, 0.06, 0.58], [0.1, 0.06, 0.13]);
+    k.bar(g, BROWN, [s * 0.27, 0.74, -0.58], [s * 0.26, 0.4, -0.66], 0.13, 0.085);
+    k.bar(g, BROWN, [s * 0.26, 0.4, -0.66], [s * 0.26, 0.1, -0.6], 0.085, 0.075);
+    k.ball(g, HOOF, [s * 0.26, 0.06, -0.56], [0.1, 0.06, 0.13]);
+  }
+  k.limb(g, BROWN, [[0, 1.0, 0.5], [0, 1.2, 0.64]], 0.26, 0.2);
+  const tail = k.group(g, 'tail', [0, 0.96, -0.84]);
+  k.ball(tail, BROWN, [0, 0, -0.03], [0.12, 0.12, 0.12]);
+  k.cone(tail, LEAF, [0, 0.0, -0.08], 0.06, 0.18, { rot: [-1.9, 0, 0] });
+
+  const head = k.group(g, 'head', [0, 1.34, 0.82]);
+  const skull: V3 = [0.38, 0.34, 0.36];
+  k.ball(head, BROWN, [0, 0, 0], skull);
+  const muzzle = { parent: head, radii: [0.2, 0.15, 0.18] as V3, center: [0, -0.1, 0.27] as V3 };
+  k.ball(head, PALE, muzzle.center, muzzle.radii);
+  k.ball(head, INK, [0, -0.04, 0.45], [0.06, 0.045, 0.04]);
+  k.eyes({ parent: head, radii: skull }, 0.17, 0.07, 0.09);
+  k.cheeks({ parent: head, radii: skull }, 0.28, -0.07, 0.06);
+  k.smile(muzzle, 0, -0.05, 0.15);
+  for (const s of [-1, 1]) {
+    const ear = k.group(head, s < 0 ? 'earL' : 'earR', [s * 0.34, 0.12, -0.06], [0, 0, -s * 1.1]);
+    k.ball(ear, BROWN, [0, 0.12, 0], [0.09, 0.21, 0.05]);
+    const antler = k.group(head, s < 0 ? 'antlerL' : 'antlerR', [s * 0.14, 0.27, -0.04], [0, 0, -s * 0.05]);
+    k.bar(antler, ANTLER, [0, 0, 0], [s * 0.08, 0.15, 0], 0.04, 0.032);
+    k.bar(antler, ANTLER, [s * 0.08, 0.15, 0], [s * 0.18, 0.3, -0.02], 0.032, 0.025);
+    k.bar(antler, ANTLER, [s * 0.1, 0.17, 0], [s * 0.27, 0.22, 0.02], 0.025, 0.015);
+    k.bar(antler, ANTLER, [s * 0.18, 0.3, -0.02], [s * 0.1, 0.46, -0.04], 0.025, 0.015);
+    k.bar(antler, ANTLER, [s * 0.18, 0.3, -0.02], [s * 0.32, 0.43, -0.02], 0.025, 0.013);
+    k.ball(antler, GREEN, [s * 0.08, 0.13, 0.0], [0.07, 0.06, 0.07], { seg: 6 });
+    k.ball(antler, GREEN, [s * 0.18, 0.29, -0.02], [0.06, 0.05, 0.06], { seg: 6 });
+    k.ball(antler, LEAF, [s * 0.33, 0.45, -0.02], [0.09, 0.035, 0.05], { rot: [0, 0, -s * 0.5], seg: 6 });
+    flower(k, antler, [s * 0.1, 0.48, -0.04], s < 0 ? PINK : SUN, 0.05);
+  }
+  g.scale.setScalar(0.92);
+  return g;
+}
+

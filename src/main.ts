@@ -1,43 +1,6 @@
-import * as Phaser from 'phaser';
-import { PALETTE } from './art/palette';
-import { unlockAudio } from './audio/sound';
-import { bindInput, input } from './input';
-import { player } from './logic/creature';
-import { BattleScene } from './scenes/BattleScene';
-import { EndingScene } from './scenes/EndingScene';
-import { MenuScene } from './scenes/MenuScene';
-import { ShopScene } from './scenes/ShopScene';
-import { StarterScene } from './scenes/StarterScene';
-import { TitleScene } from './scenes/TitleScene';
-import { WorldScene } from './scenes/WorldScene';
-import { GAME_HEIGHT, GAME_WIDTH, pixelZoom } from './screen';
-
-const parent = document.getElementById('screen')!;
-const zoom = () => pixelZoom(parent.clientWidth, parent.clientHeight, window.devicePixelRatio);
-
-bindInput();
-window.addEventListener('keydown', unlockAudio);
-window.addEventListener('pointerup', unlockAudio);
-document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
-
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent,
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
-  backgroundColor: PALETTE[3],
-  pixelArt: true,
-  banner: false,
-  audio: { noAudio: true }, // sound is generated in audio/sound.ts
-  scale: { mode: Phaser.Scale.NONE, zoom: zoom() },
-  scene: [TitleScene, StarterScene, WorldScene, BattleScene, MenuScene, ShopScene, EndingScene],
-  callbacks: {
-    postBoot: (booted) => {
-      new ResizeObserver(() => booted.scale.setZoom(zoom())).observe(parent);
-      booted.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
-    },
-  },
-});
-
-// Lets play-test scripts read the game state; removed from production builds.
-if (import.meta.env.DEV) Object.assign(window, { game, player });
+// The creature gallery is a development tool: only the dev server serves it, at /?gallery.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('gallery')) {
+  void import('./gallery').then(({ startGallery }) => startGallery());
+} else {
+  void import('./landing');
+}

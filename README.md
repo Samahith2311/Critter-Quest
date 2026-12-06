@@ -1,6 +1,6 @@
 # Samahith
 
-A monster-catching adventure in the style of old handheld RPGs. It runs in desktop and mobile browsers at 160x144 with a four-shade palette.
+A colourful low-poly 3D monster-catching adventure. It runs in desktop and mobile browsers, fills the window, and is built for a laptop first. The menus, dialogue and battle screens are HTML over the 3D canvas, so they work with the keyboard, the mouse and a finger.
 
 Pick a starter, explore Mosswick and Fernway Route, catch creatures, beat the Keepers and win the Gale Badge at the Trial Hall.
 
@@ -11,8 +11,9 @@ Pick a starter, explore Mosswick and Fernway Route, catch creatures, beat the Ke
 | Move / pick | Arrow keys or WASD | On-screen d-pad |
 | Confirm, talk | Z or Enter | A |
 | Cancel, open the menu | X or Esc | B |
+| Mute / fullscreen / frame rate | M / F / P (or the buttons at the top right) | Buttons at the top right |
 
-The menu (X) has your team, bag, storage, the Field Guide and SAVE. The game keeps one save in your browser (`localStorage`); the title screen offers CONTINUE when it finds one.
+The menu (X) has your team, bag, storage, the Field Guide, Save and Settings. The game keeps one save in your browser (`localStorage`); the title screen offers Continue when it finds one. The buttons at the top right set the volume, graphics quality (HQ has shadows, LQ does not) and animation speed (1x or 2x); Settings in the menu sets the same things.
 
 ## Run it
 
@@ -26,12 +27,16 @@ npm run build      # type-check and build into dist/
 npm run preview    # serve the production build
 ```
 
-The page can be added to a phone's home screen. The icons in `public/` are made by `node scripts/make-icons.mjs` from the title critter.
+The page can be added to a phone's home screen. The creature pictures on the landing page are in `public/starters/`; they are renders of our own 3D models. During development, open `/?gallery` to look at every creature model and animation.
+
+## Your own creature models
+
+Drop `<id>.glb` files into `public/models/` and the game uses them instead of the models built in code; any missing file falls back to the built one. See `public/models/README.md`.
 
 ## Built with
 
-Phaser 4, TypeScript, Vite and Vitest. Game rules live in `src/logic/` (no Phaser, unit-tested); scenes are in `src/scenes/`; creatures, moves, types, items and maps are JSON in `src/data/`. See `PLAN.md` for the design.
+Three.js, TypeScript, Vite and Vitest. Game rules live in `src/logic/` (pure, unit-tested); the 3D world, battle, evolution and showcase stage are in `src/three/`; the HTML screens are in `src/three/screens/`; creatures, moves, types, items and maps are JSON in `src/data/`. See `PLAN.md` for the design.
 
 ## Originality
 
-All creatures, names, pixel art, music, sound effects, maps and text in this game are original. The art is drawn as character grids in code and the sound is generated with Web Audio, so there are no borrowed image or audio files.
+All creatures, names, models, music, sound effects, maps and text in this game are original. The models are built from simple shapes in code and the sound is generated with Web Audio, so there are no borrowed model, image or audio files.

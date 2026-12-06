@@ -1,6 +1,16 @@
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import { PALETTE } from './src/art/palette.ts';
+import { PALETTE } from './src/palette.ts';
 import { GAME_TITLE } from './src/title.ts';
+
+// The .glb creature models found in public/models/, listed the same way.
+const modelFiles = () => {
+  try {
+    return JSON.stringify(readdirSync('public/models').filter((name) => name.endsWith('.glb')));
+  } catch {
+    return '[]';
+  }
+};
 
 // Built here so the game's name stays in src/title.ts only.
 const manifest = JSON.stringify({
@@ -18,21 +28,27 @@ const manifest = JSON.stringify({
 
 export default defineConfig({
   build: {
-    // Phaser alone is about 1.2 MB minified; its own chunk is cached across game updates.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\/]phaser/ }] } } },
+    // Three.js gets its own chunk, cached across game updates.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three/ }] } } },
     chunkSizeWarningLimit: 1500,
   },
   plugins: [
     {
       name: 'game-title',
       transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE),
-      configureServer: (server) =>
-        void server.middlewares.use('/manifest.webmanifest', (_request, response) => {
+      configureServer(server) {
+        server.middlewares.use('/manifest.webmanifest', (_request, response) => {
           response.setHeader('Content-Type', 'application/manifest+json');
           response.end(manifest);
-        }),
+        });
+        server.middlewares.use('/models/index.json', (_request, response) => {
+          response.setHeader('Content-Type', 'application/json');
+          response.end(modelFiles());
+        });
+      },
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest });
+        this.emitFile({ type: 'asset', fileName: 'models/index.json', source: modelFiles() });
       },
     },
   ],

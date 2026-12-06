@@ -1,0 +1,258 @@
+import * as THREE from 'three';
+import type { GameMap } from '../logic/world';
+import { findBuildings, tilesOf } from './layout';
+import { lambert } from './people';
+import type { AreaTheme } from './themes';
+
+const WALL_H = 1.5;
+
+/** Small deterministic random numbers (mulberry32), so a map looks the same every visit. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const jitter = (color: number, random: () => number, amount = 0.07): THREE.Color =>
+  new THREE.Color(color).offsetHSL(0, 0, (random() - 0.5) * amount);
+
+/** One instanced mesh from a list of placements (position, y rotation, scale, colour). */
+function instanced(
+  geometry: THREE.BufferGeometry, material: THREE.Material,
+  items: { x: number; y: number; z: number; ry?: number; s?: number; sx?: number; sy?: number; sz?: number; color: THREE.Color }[],
+  cast = true, receive = true,
+): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, items.length));
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  items.forEach((item, i) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), item.ry ?? 0);
+    const s = item.s ?? 1;
+    m.compose(new THREE.Vector3(item.x, item.y, item.z), q, new THREE.Vector3(item.sx ?? s, item.sy ?? s, item.sz ?? s));
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, item.color);
+  });
+  mesh.count = items.length;
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.castShadow = cast;
+  mesh.receiveShadow = receive;
+  return mesh;
+}
+
+function sign(theme: AreaTheme): THREE.Group {
+  const group = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.7, 0.1), lambert(theme.trim));
+  post.position.y = 0.35;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 0.07), lambert(0xc99a62));
+  board.position.set(0, 0.78, 0.02);
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.02), lambert(0x6e4527));
+  plank.position.set(0, 0.8, 0.07);
+  const plank2 = plank.clone();
+  plank2.position.y = 0.7;
+  group.add(post, board, plank, plank2);
+  group.traverse((o) => (o.castShadow = true));
+  return group;
+}
+
+const ROOFS = [0xd8473c, 0x3d6fcf, 0xe8873a, 0x7a58b8];
+
+function house(b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number): THREE.Group {
+  const group = new THREE.Group();
+  const wall = lambert(theme.wall);
+  const body = (x: number, z: number, h: number, y: number) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wall);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  for (const { x, y, tile } of b.tiles) {
+    if (tile !== 'D') {
+      body(x, y, WALL_H, WALL_H / 2);
+      if (tile === 'H') {
+        const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.52), lambert(0xfbf8ee));
+        frame.position.set(x, 0.82, y + 0.506);
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshLambertMaterial({ color: 0x9fd8f5, emissive: 0x2a6a9a }));
+        glass.position.set(x, 0.82, y + 0.512);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.1), lambert(theme.trim));
+        sill.position.set(x, 0.54, y + 0.54);
+        group.add(frame, glass, sill);
+      }
+    } else {
+      // The door tile is open ground under a porch roof; the door itself is set into the wall behind it.
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, 1), wall);
+      lintel.position.set(x, WALL_H - 0.2, y);
+      lintel.castShadow = true;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.0, 0.08), lambert(theme.trim));
+      door.position.set(x, 0.5, y - 0.46);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), lambert(0xf2c740));
+      knob.position.set(x + 0.2, 0.5, y - 0.4);
+      group.add(lintel, door, knob);
+    }
+  }
+  // Hip roof over the whole footprint, a little wider than the walls.
+  const roofGeometry = new THREE.ConeGeometry(Math.SQRT1_2, 1.15, 4).rotateY(Math.PI / 4);
+  const roof = new THREE.Mesh(roofGeometry, lambert(theme.outdoors ? ROOFS[index % ROOFS.length] : theme.roof));
+  roof.scale.set(b.w + 0.7, 1, b.h + 0.7);
+  roof.position.set(b.x + (b.w - 1) / 2, WALL_H + 0.575, b.y + (b.h - 1) / 2);
+  roof.castShadow = true;
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.6, 0.24), lambert(0xa85a48));
+  chimney.position.set(b.x + b.w - 1.2 - random() * 0.4, WALL_H + 0.8, b.y + (b.h - 1) / 2 - 0.2);
+  chimney.castShadow = true;
+  group.add(roof, chimney);
+  return group;
+}
+
+function prop(theme: AreaTheme, x: number, z: number): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  const add = (g: THREE.BufferGeometry, color: number, px: number, py: number, pz: number) => {
+    const m = new THREE.Mesh(g, lambert(color));
+    m.position.set(px, py, pz);
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+  };
+  if (theme.prop === 'pillar') {
+    add(new THREE.BoxGeometry(0.7, 0.18, 0.7), 0xd9deea, 0, 0.09, 0);
+    add(new THREE.CylinderGeometry(0.24, 0.27, 1.3, 8), 0xeef1f8, 0, 0.83, 0);
+    add(new THREE.BoxGeometry(0.7, 0.16, 0.7), 0xd9deea, 0, 1.56, 0);
+  } else if (theme.prop === 'cabinet') {
+    add(new THREE.BoxGeometry(0.84, 1.0, 0.62), 0xfdf6f4, 0, 0.5, 0);
+    add(new THREE.BoxGeometry(0.28, 0.08, 0.02), 0xe5483a, 0, 0.62, 0.32);
+    add(new THREE.BoxGeometry(0.08, 0.28, 0.02), 0xe5483a, 0, 0.62, 0.32);
+    add(new THREE.BoxGeometry(0.84, 0.06, 0.66), theme.wall, 0, 1.02, 0);
+  } else {
+    add(new THREE.BoxGeometry(0.9, 1.3, 0.5), theme.trim, 0, 0.65, 0);
+    for (const [i, c] of [0xe5483a, 0x3d6fcf, 0xf2c740, 0x52b043].entries()) {
+      for (const row of [0.35, 0.82]) add(new THREE.BoxGeometry(0.14, 0.26, 0.2), c, -0.3 + i * 0.2, row, 0.16);
+    }
+  }
+  return group;
+}
+
+export interface MapView {
+  group: THREE.Group;
+  water?: THREE.InstancedMesh;
+  /** Free everything the map uses on the GPU. */
+  dispose(): void;
+}
+
+/** Builds the whole map in 3D. One tile is one world unit; tile (x, y) is at world (x, 0, y), so south is +z. */
+export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
+  const group = new THREE.Group();
+  const random = seeded(id.split('').reduce((n, c) => n * 31 + c.charCodeAt(0), 7));
+  const rows = map.rows;
+  const lastRow = rows.length - 1;
+
+  // Ground: one instanced box per tile, tinted by what is on it.
+  const base: Parameters<typeof instanced>[2] = [];
+  const baseColor: Record<string, number> = { ',': theme.path, D: theme.path, ';': theme.tallGrass };
+  rows.forEach((row, y) => {
+    [...row].forEach((tile, x) => {
+      if (tile === 'W' || tile === 'B') return;
+      const checker = (x + y) % 2 ? theme.groundAlt : theme.ground;
+      base.push({ x, y: -0.15, z: y, color: jitter(baseColor[tile] ?? checker, random), sy: 1 });
+    });
+  });
+  const ground = instanced(new THREE.BoxGeometry(1, 0.3, 1), lambert(0xffffff), base, false, true);
+  group.add(ground);
+
+  // Deep skirt under the island, so water and edges have something below them.
+  const skirt = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), lambert(theme.outdoors ? 0x2f7a3a : theme.skyBottom));
+  skirt.position.set((rows[0].length - 1) / 2, -0.32, lastRow / 2);
+  skirt.receiveShadow = true;
+  group.add(skirt);
+
+  const result: MapView = { group, dispose: () => disposeGroup(group) };
+
+  // Water: a gently moving blue sheet sitting below the grass.
+  const waterTiles = tilesOf(map, 'W');
+  if (waterTiles.length) {
+    const sheet = new THREE.MeshLambertMaterial({ color: theme.water, transparent: true, opacity: 0.88, emissive: 0x0b3a70 });
+    const water = instanced(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sheet,
+      waterTiles.map(({ x, y }) => ({ x, y: -0.12, z: y, color: new THREE.Color(0xffffff) })), false, true,
+    );
+    group.add(water);
+    result.water = water;
+  }
+
+  // Trees: a trunk and two stacked blobs of leaves.
+  const trees = tilesOf(map, 'T');
+  if (trees.length) {
+    const spots = trees.map(({ x, y }) => ({ x: x + (random() - 0.5) * 0.15, z: y + (random() - 0.5) * 0.15, s: 0.9 + random() * 0.3, ry: random() * 6 }));
+    group.add(instanced(new THREE.CylinderGeometry(0.1, 0.15, 0.6, 6), lambert(0xffffff),
+      spots.map((t) => ({ ...t, y: 0.3, s: t.s, color: new THREE.Color(0x8a5a34) }))));
+    group.add(instanced(new THREE.IcosahedronGeometry(0.5, 0), lambert(0xffffff),
+      spots.map((t) => ({ ...t, y: 0.95 * t.s, color: jitter(theme.tallGrass, random, 0.12).offsetHSL(0, 0.05, 0.02) }))));
+    group.add(instanced(new THREE.IcosahedronGeometry(0.36, 0), lambert(0xffffff),
+      spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.ground, random, 0.1) }))));
+  }
+
+  // Tall grass: little cones standing in tufts, where wild creatures hide.
+  const blades: Parameters<typeof instanced>[2] = [];
+  for (const { x, y } of tilesOf(map, ';')) {
+    for (let i = 0; i < 6; i++) {
+      blades.push({
+        x: x + (random() - 0.5) * 0.85, z: y + (random() - 0.5) * 0.85, y: 0.22, s: 0.8 + random() * 0.5,
+        ry: random() * 3, color: jitter(random() > 0.5 ? 0x2f8f3c : 0x4fae45, random, 0.1),
+      });
+    }
+  }
+  if (blades.length) group.add(instanced(new THREE.ConeGeometry(0.1, 0.55, 4), lambert(0xffffff), blades, true, true));
+
+  // Flowers on open grass outdoors.
+  if (theme.outdoors) {
+    const colors = [0xf4a0c0, 0xfbf8ee, 0xf2c740, 0x9fc8f8];
+    const flowers = tilesOf(map, '.').filter(() => random() < 0.3).map(({ x, y }) => ({
+      x: x + (random() - 0.5) * 0.8, z: y + (random() - 0.5) * 0.8, y: 0.06, s: 1, color: new THREE.Color(colors[Math.floor(random() * colors.length)]),
+    }));
+    if (flowers.length) group.add(instanced(new THREE.IcosahedronGeometry(0.06, 0), lambert(0xffffff), flowers, false, false));
+  }
+
+  // Houses.
+  findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i)));
+
+  // Signs stand on the tile the data puts them on.
+  for (const s of map.signs) {
+    const mesh = sign(theme);
+    mesh.position.set(s.x, 0, s.y);
+    group.add(mesh);
+  }
+
+  // Indoors: walls (the front wall is low so the camera can see in), props and mats.
+  const walls = tilesOf(map, 'B');
+  if (walls.length) {
+    const tall = walls.filter(({ y }) => y !== lastRow);
+    const low = walls.filter(({ y }) => y === lastRow);
+    const place = (list: typeof walls, h: number) => list.map(({ x, y }) => ({ x, y: h / 2, z: y, sy: h, color: jitter(theme.wall, random, 0.05) }));
+    group.add(instanced(new THREE.BoxGeometry(1, 1, 1), lambert(0xffffff), place(tall, 1.8)));
+    group.add(instanced(new THREE.BoxGeometry(1, 1, 1), lambert(0xffffff), place(low, 0.4)));
+    group.add(instanced(new THREE.BoxGeometry(1.04, 0.08, 1.04), lambert(0xffffff),
+      [...tall.map(({ x, y }) => ({ x, y: 1.84, z: y })), ...low.map(({ x, y }) => ({ x, y: 0.44, z: y }))]
+        .map((p) => ({ ...p, color: new THREE.Color(theme.trim) }))));
+  }
+  for (const { x, y } of tilesOf(map, 'P')) group.add(prop(theme, x, y));
+  const mats = tilesOf(map, 'M').map(({ x, y }) => ({ x, y: 0.02, z: y, sy: 0.07, color: new THREE.Color(theme.mat) }));
+  if (mats.length) group.add(instanced(new THREE.BoxGeometry(0.92, 1, 0.92), lambert(0xffffff), mats, false, true));
+
+  return result;
+}
+
+/** Frees the geometry, materials and textures of everything under `root`. */
+export function disposeGroup(root: THREE.Object3D): void {
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    mesh.geometry?.dispose();
+    const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    for (const material of materials) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      material.dispose();
+    }
+    (object as THREE.InstancedMesh).dispose?.();
+  });
+}

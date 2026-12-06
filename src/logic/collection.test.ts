@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FONT_CHARS } from '../art/font';
 import { startBattle, takeTurn } from './battle';
 import {
   addCreature, catchChance, chooseStarter, deposit, gainXp, makeLead, PARTY_SIZE, resolveLearning, STARTERS, withdraw,
   xpReward, type Learning,
 } from './collection';
 import { createCreature, SPECIES, xpAt, type Player } from './creature';
-import { paginate } from './world';
 
 const newPlayer = (...ids: string[]): Player => ({
   party: ids.map((id) => createCreature(id, 5)),
@@ -33,8 +31,7 @@ describe('species data', () => {
       expect(species.catchRate, id).toBeLessThanOrEqual(255);
       expect(species.xpYield, id).toBeGreaterThan(0);
       if (species.evolves) expect(SPECIES[species.evolves.into], id).toBeDefined();
-      for (const ch of species.entry.toUpperCase()) expect(FONT_CHARS, id).toContain(ch);
-      expect(paginate(species.entry, 24, 4), id).toHaveLength(1);
+      expect(species.entry.length, id).toBeGreaterThan(0);
     }
     expect(Object.values(SPECIES).filter((s) => s.evolves)).toHaveLength(4);
   });
