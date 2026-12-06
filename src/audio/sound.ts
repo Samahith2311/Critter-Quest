@@ -8,6 +8,9 @@ export function audioRunning(): boolean {
   return audio().state === 'running';
 }
 
+// Silence while the tab is hidden; it picks up again when you come back.
+document.addEventListener('visibilitychange', () => void (document.hidden ? context?.suspend() : context?.resume()));
+
 /** Browsers start audio suspended; call this from a key or pointer event. */
 export function unlockAudio(): void {
   if (!audioRunning()) void audio().resume();

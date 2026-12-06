@@ -18,6 +18,7 @@ const zoom = () => pixelZoom(parent.clientWidth, parent.clientHeight, window.dev
 bindInput();
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerup', unlockAudio);
+document.addEventListener('gesturestart', (e) => e.preventDefault()); // no pinch zoom on iOS Safari
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
