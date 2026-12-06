@@ -12,10 +12,15 @@ const modelFiles = () => {
   }
 };
 
+// The site's address, for the link-preview image (social sites need a full URL). Set SITE_URL when building for a
+// real address, for example SITE_URL=https://your-game.vercel.app; without it the image path is relative.
+const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+
 // Built here so the game's name stays in src/title.ts only.
 const manifest = JSON.stringify({
   name: GAME_TITLE,
   short_name: GAME_TITLE,
+  description: 'An original low-poly 3D monster-catching adventure for your browser.',
   start_url: '/',
   display: 'standalone',
   background_color: PALETTE[0],
@@ -35,7 +40,7 @@ export default defineConfig({
   plugins: [
     {
       name: 'game-title',
-      transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE),
+      transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE).replaceAll('%SITE_URL%', SITE_URL),
       configureServer(server) {
         server.middlewares.use('/manifest.webmanifest', (_request, response) => {
           response.setHeader('Content-Type', 'application/manifest+json');
