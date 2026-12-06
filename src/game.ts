@@ -4,6 +4,7 @@ import { Battle3D, type BattleData } from './three/battle3d';
 import { Evolve3D } from './three/evolve3d';
 import { Gfx } from './three/gfx';
 import { Overlay } from './three/overlay';
+import { autoQuality } from './three/quality';
 import { EndingScreen } from './three/screens/ending';
 import { type Host, Screens } from './three/screens/manager';
 import { PauseMenu } from './three/screens/menu';
@@ -67,6 +68,7 @@ export function startGame(): void {
     },
   };
   screens.show(new TitleScreen(host));
+  autoQuality(() => overlay.toast('Low graphics, for speed'));
 
   // Lets play-test scripts read the game state; removed from production builds.
   if (import.meta.env.DEV) Object.assign(window, { player, world, screens, createCreature, openScreen, evolve, goTo });

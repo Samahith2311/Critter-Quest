@@ -29,7 +29,6 @@ export interface WorldHost {
  * The rules (walls, warps, encounters, dialogue, Keepers) are the same as in the 2D game and come from src/logic.
  */
 export class World3D {
-  private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
   private readonly sun = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -55,7 +54,6 @@ export class World3D {
   private raf = 0;
 
   constructor(private readonly gfx: Gfx, private readonly overlay: Overlay, private readonly host: WorldHost) {
-    this.renderer = gfx.renderer;
 
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
@@ -191,7 +189,7 @@ export class World3D {
     this.update(dt * 1000);
     this.overlay.update(dt);
     this.animate(dt);
-    this.renderer.render(this.scene, this.camera);
+    this.gfx.render(this.scene, this.camera);
     if (!this.frozen) input.endFrame(); // the screen on top clears the presses itself
   }
 

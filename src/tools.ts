@@ -89,7 +89,7 @@ export function bindTools(): void {
   const showQuality = () => {
     const high = getQuality() === 'high';
     quality.textContent = high ? 'HQ' : 'LQ';
-    quality.title = high ? 'Graphics quality: shadows on (click for faster)' : 'Graphics quality: shadows off (click for prettier)';
+    quality.title = high ? 'Graphics quality: shadows on (click for faster)' : 'Graphics quality: shadows and smoothing off (click for prettier)';
   };
   const showSpeed = () => {
     const fast = getSpeed() === 'fast';

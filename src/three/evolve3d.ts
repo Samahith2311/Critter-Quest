@@ -147,7 +147,7 @@ export class Evolve3D {
     this.ui?.update(dt);
     this.camera.position.set(Math.sin(this.time * 0.4) * 0.6, 2.0, 7.4);
     this.camera.lookAt(0, 0.9, 0);
-    this.gfx.renderer.render(this.scene, this.camera);
+    this.gfx.render(this.scene, this.camera);
     input.endFrame();
   }
 }

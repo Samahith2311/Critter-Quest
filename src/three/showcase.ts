@@ -190,7 +190,7 @@ export class Showcase {
     const dt = Math.min((now - this.last) / 1000, 0.05);
     this.last = now;
     this.update(dt);
-    this.gfx.renderer.render(this.scene, this.camera);
+    this.gfx.render(this.scene, this.camera);
   }
 
   private update(dt: number): void {

@@ -171,7 +171,7 @@ export class Battle3D {
     const dt = Math.min((now - this.last) / 1000, 0.05) * animScale();
     this.last = now;
     this.update(dt);
-    this.gfx.renderer.render(this.scene, this.camera);
+    this.gfx.render(this.scene, this.camera);
     input.endFrame(); // presses count for one frame, as in the world
   }
 
