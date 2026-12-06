@@ -9,7 +9,7 @@ import {
 import { buildMap, disposeGroup, type MapView } from './mapview';
 import type { Overlay } from './overlay';
 import { outfitOf, Person } from './people';
-import { getQuality, pixelRatio } from './quality';
+import type { Gfx } from './gfx';
 import { themeFor, type AreaTheme } from './themes';
 
 const STEP_MS = 180;
@@ -52,14 +52,9 @@ export class World3D {
   private last = 0;
   private clock = 0;
   private raf = 0;
-  private readonly resizer: ResizeObserver;
 
-  constructor(private readonly container: HTMLElement, private readonly overlay: Overlay, private readonly host: WorldHost) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.container.append(this.renderer.domElement);
-    this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+  constructor(private readonly gfx: Gfx, private readonly overlay: Overlay, private readonly host: WorldHost) {
+    this.renderer = gfx.renderer;
 
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
@@ -73,16 +68,12 @@ export class World3D {
 
     this.applyQuality();
     window.addEventListener('quality', () => this.applyQuality());
-    this.resizer = new ResizeObserver(() => this.resize());
-    this.resizer.observe(container);
+    gfx.onResize(() => this.resize());
     this.overlay.onTap = () => this.confirm();
   }
 
   private applyQuality(): void {
-    const high = getQuality() === 'high';
-    this.renderer.setPixelRatio(pixelRatio());
-    this.renderer.shadowMap.enabled = high;
-    this.sun.castShadow = high;
+    this.sun.castShadow = this.gfx.high;
     this.scene.traverse((o) => {
       const material = (o as THREE.Mesh).material;
       for (const m of Array.isArray(material) ? material : material ? [material] : []) m.needsUpdate = true;
@@ -91,9 +82,8 @@ export class World3D {
   }
 
   private resize(): void {
-    const { clientWidth: w, clientHeight: h } = this.container;
+    const { width: w, height: h } = this.gfx;
     if (!w || !h) return;
-    this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // A tall, narrow window keeps the same width of world in view by widening the field of view.
     this.camera.fov = this.camera.aspect < 1 ? 38 + (1 - this.camera.aspect) * 28 : 38;
@@ -351,11 +341,8 @@ export class World3D {
 
   dispose(): void {
     this.stop();
-    this.resizer.disconnect();
     if (this.view) disposeGroup(this.view.group);
     disposeGroup(this.hero.root);
     this.background?.dispose();
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
   }
 }
