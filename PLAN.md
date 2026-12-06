@@ -4,11 +4,11 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 
 ## Layout
 
-- `src/logic/`: pure TypeScript with no Phaser imports (battle, catch, XP, party, save). Unit-tested.
-- `src/scenes/`: Phaser scenes.
+- `src/logic/`: pure TypeScript with no browser or 3D imports (battle, catch, XP, party, save). Unit-tested.
+- `src/three/`: the 3D world, battle, evolution and showcase stage; `src/three/screens/`: the HTML screens (title, starter, menus, shop, settings, ending).
 - `src/title.ts`: the game title, written nowhere else in the game (it will be renamed before launch).
 - `src/data/*.json`: creatures, moves, types, items, maps.
-- `src/art/`, `src/audio/`: pixel art drawn by code (`src/art/pixels.ts` engine, full-colour `palette.ts`) and turned into textures at runtime; sound made with Web Audio oscillators. Creature pictures can be replaced by PNG files in `public/art/creatures/` (see `public/art/README.md`); the only other binary files are the home-screen icons.
+- `src/palette.ts`, `src/audio/`: shared colours (type colours, UI colours) and sound made with Web Audio oscillators. Models are built in code and can be replaced by `.glb` files in `public/models/`; the only binary files are the home-screen icons and the three starter pictures on the landing page (`public/starters/`).
 
 ## Design
 
@@ -47,5 +47,5 @@ Goal: a colourful low-poly 3D browser game with HTML/CSS screens. Rules, data, s
 - **Tech:** Three.js (WebGL), loaded only when Play is pressed. One 3D unit is one map tile; tile (x, y) is at world (x, 0, y). `src/three/` holds the layout (pure, tested), map builder, people, world controller, overlay and quality setting.
 - **Stage 1 (done):** Three.js foundation and the 3D overworld: town, route, Rest House, shop and hall as 3D maps (extruded from `maps.json`), movement, 45 degree follow camera, doors, signs, NPC dialogue in an HTML overlay, grass encounters, Keepers, the nurse and the clerk. Battles, menus, the shop and the title still use the old Phaser screens, which show on top of the 3D canvas and hand back to it (`src/bridge.ts`).
 - **Stage 2 (done):** nine low-poly creature models with idle, attack, hit, faint, evolve, emerge and send-out animations and `.glb` loading from `public/models/` (dev-only gallery at `/?gallery`); then the 3D battle (`src/three/battle3d.ts`): meadow and Trial Hall arenas, two platforms, camera shots, type-coloured effects driven by the `fx` hints, damage numbers, HP and XP bars, Snare throw, Keeper figure, forget-a-move choice, and an evolution scene. All battle menus are HTML (`src/three/battleui.ts`). The Phaser battle and evolution scenes are removed.
-- **Stage 3:** starter choice, team, storage, Field Guide, bag, shop, Rest House, save/continue and ending as HTML screens; then remove Phaser and the 2D tile, sprite and PNG-sprite art.
+- **Stage 3 (done):** title (New Game / Continue over a 3D meadow with the starters), starter choice (the three models rotating), pause menu, Team (3D model, level, HP, XP, moves and uses), Storage, Field Guide (3D model when caught, silhouette otherwise), Bag, Save, Settings (volume, sound, graphics, animation speed), Shop and the ending (credits over the party and the hero) are HTML screens (`src/three/screens/`) over a `Showcase` 3D stage (`src/three/showcase.ts`) or the frozen 3D world. Phaser, `src/bridge.ts` and all 2D art code are removed.
 - **Stage 4:** polish, performance, mobile, README, production build.

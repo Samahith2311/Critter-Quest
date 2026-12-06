@@ -10,7 +10,6 @@ All creatures, names, art, music, maps and text must be our own. Use nothing fro
 
 - Latest stable Three.js (WebGL renderer), TypeScript, Vite, Vitest.
 - Check the installed Three.js version's docs and migration notes. Do not assume older APIs (for example `Clock` and `PCFSoftShadowMap` are deprecated).
-- Phaser is only a stop-gap while the screens are rebuilt (see `PLAN.md`); do not add new Phaser code.
 
 ## Look and controls
 
