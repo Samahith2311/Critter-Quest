@@ -123,17 +123,18 @@ describe('XP', () => {
   });
 
   it('teaches moves and evolves on the way up', () => {
-    const { creature, said } = teach(undefined, xpAt(12) - xpAt(5));
+    const { creature, said, pending } = teach(undefined, xpAt(12) - xpAt(5));
     expect(creature).toMatchObject({ species: 'bonfang', level: 12 });
-    expect(creature.moves).toEqual(['coalNip', 'draftPeck', 'sootPuff', 'kilnRush']);
-    expect(creature.uses.kilnRush).toBe(15);
+    expect(creature.moves).toEqual(['coalNip', 'draftPeck', 'cinderFlick', 'sootPuff']);
+    expect(creature.uses.sootPuff).toBe(25);
+    expect(pending).toEqual([{ creature, move: 'kilnRush' }]);
     expect(said).toContain('Kindlet learned Soot Puff!');
     expect(said.at(-1)).toBe('Kindlet grows into Bonfang!');
   });
 
   it('queues a fifth move instead of learning it', () => {
     const { creature, said, pending } = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
-    expect(creature.moves).toEqual(['coalNip', 'draftPeck', 'sootPuff', 'kilnRush']);
+    expect(creature.moves).toEqual(['draftPeck', 'cinderFlick', 'sootPuff', 'kilnRush']);
     expect(pending).toEqual([{ creature, move: 'pyreCrash' }]);
     expect(said).toContain('Bonfang wants to learn Pyre Crash.');
   });
@@ -142,14 +143,14 @@ describe('XP', () => {
     const { creature, pending } = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
     const said: string[] = [];
     resolveLearning(pending[0], 1, (text) => said.push(text));
-    expect(creature.moves).toEqual(['coalNip', 'sootPuff', 'kilnRush', 'pyreCrash']);
-    expect(creature.uses.draftPeck).toBeUndefined();
+    expect(creature.moves).toEqual(['draftPeck', 'sootPuff', 'kilnRush', 'pyreCrash']);
+    expect(creature.uses.cinderFlick).toBeUndefined();
     expect(creature.uses.pyreCrash).toBeGreaterThan(0);
-    expect(said).toEqual(['Bonfang forgets Draft Peck and learns Pyre Crash!']);
+    expect(said).toEqual(['Bonfang forgets Cinder Flick and learns Pyre Crash!']);
 
     const skipped = teach(createCreature('bonfang', 19), xpAt(20) - xpAt(19));
     resolveLearning(skipped.pending[0], null, (text) => said.push(text));
-    expect(skipped.creature.moves).toEqual(['coalNip', 'draftPeck', 'sootPuff', 'kilnRush']);
+    expect(skipped.creature.moves).toEqual(['draftPeck', 'cinderFlick', 'sootPuff', 'kilnRush']);
     expect(said.at(-1)).toBe('Bonfang did not learn Pyre Crash.');
   });
 

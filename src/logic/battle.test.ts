@@ -72,6 +72,19 @@ describe('data', () => {
     }
   });
 
+  it('teaches every creature the light move of its type at level 5, so a new starter has it', () => {
+    for (const [id, species] of Object.entries(SPECIES)) {
+      const [light] = NEW_MOVES[species.type];
+      expect(species.learnset.find(([, move]) => move === idOf(light))?.[0], id).toBe(5);
+      expect(createCreature(id, 5).moves, id).toContain(idOf(light));
+    }
+  });
+
+  it('leaves no move unlearnable', () => {
+    const taught = new Set(Object.values(SPECIES).flatMap((s) => s.learnset.map(([, move]) => move)));
+    expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual([]);
+  });
+
   it('puts the new powers through the damage formula', () => {
     // Level 30, Attack 50 into Defense 40, same type, strong against, top roll.
     const hit = (power: number) => damage(30, 1, power, 50, 40, 1.5, 2, 255);
@@ -104,7 +117,7 @@ describe('creatures', () => {
 
   it('knows at most the four newest moves', () => {
     expect(createCreature('kindlet', 1).moves).toEqual(['coalNip']);
-    expect(createCreature('kindlet', 20).moves).toEqual(['draftPeck', 'sootPuff', 'kilnRush', 'pyreCrash']);
+    expect(createCreature('kindlet', 20).moves).toEqual(['cinderFlick', 'sootPuff', 'kilnRush', 'pyreCrash']);
   });
 
   it('picks wild creatures by weight within the level range', () => {
@@ -145,9 +158,9 @@ describe('damage', () => {
 
 describe('turns', () => {
   it('lets the faster creature move first', () => {
-    const fast = takeTurn(startBattle(newPlayer('pipwing'), createCreature('mossop', 8)), { kind: 'move', move: 'draftPeck' }, high);
-    expect(fast[0].text).toBe('Pipwing used Draft Peck!');
-    const slow = takeTurn(startBattle(newPlayer('mossop'), createCreature('pipwing', 12)), { kind: 'move', move: 'burrToss' }, high);
+    const fast = takeTurn(startBattle(newPlayer('pipwing'), createCreature('mossop', 8)), { kind: 'move', move: 'dustWhirl' }, high);
+    expect(fast[0].text).toBe('Pipwing used Dust Whirl!');
+    const slow = takeTurn(startBattle(newPlayer('mossop'), createCreature('pipwing', 12)), { kind: 'move', move: 'podPop' }, high);
     expect(slow[0].text).toMatch(/^Wild Pipwing used/);
   });
 
@@ -155,7 +168,7 @@ describe('turns', () => {
     const foe = createCreature('mossop', 8);
     foe.hp = 1;
     const battle = startBattle(newPlayer('kindlet'), foe);
-    const log = takeTurn(battle, { kind: 'move', move: 'coalNip' }, high);
+    const log = takeTurn(battle, { kind: 'move', move: 'cinderFlick' }, high);
     expect(battle.outcome).toBe('won');
     expect(log.some((e) => e.text.startsWith('Wild Mossop used'))).toBe(false);
   });
@@ -164,9 +177,9 @@ describe('turns', () => {
     const player = newPlayer('mossop', 'brinny');
     player.party[0].hp = 1;
     const battle = startBattle(player, createCreature('pipwing', 12));
-    takeTurn(battle, { kind: 'move', move: 'burrToss' }, high);
+    takeTurn(battle, { kind: 'move', move: 'podPop' }, high);
     expect(battle.mustSwitch).toBe(true);
-    expect(takeTurn(battle, { kind: 'move', move: 'burrToss' }, high)).toEqual([]);
+    expect(takeTurn(battle, { kind: 'move', move: 'podPop' }, high)).toEqual([]);
     takeTurn(battle, { kind: 'switch', index: 1 }, high);
     expect(battle).toMatchObject({ active: 1, mustSwitch: false });
     expect(player.party[1].hp).toBe(player.party[1].maxHp);
@@ -176,7 +189,7 @@ describe('turns', () => {
     const player = newPlayer('mossop');
     player.party[0].hp = 1;
     const battle = startBattle(player, createCreature('pipwing', 12));
-    takeTurn(battle, { kind: 'move', move: 'burrToss' }, high);
+    takeTurn(battle, { kind: 'move', move: 'podPop' }, high);
     expect(battle.outcome).toBe('lost');
   });
 
@@ -234,8 +247,8 @@ describe('accuracy and uses', () => {
     const player = newPlayer('kindlet');
     const mine = player.party[0];
     const battle = startBattle(player, createCreature('mossop', 8));
-    mine.uses.coalNip = 0;
-    expect(takeTurn(battle, { kind: 'move', move: 'coalNip' }, high)).toEqual([]);
+    mine.uses.cinderFlick = 0;
+    expect(takeTurn(battle, { kind: 'move', move: 'cinderFlick' }, high)).toEqual([]);
     expect(takeTurn(battle, { kind: 'move', move: FALLBACK_MOVE }, high)).toEqual([]);
     for (const id of mine.moves) mine.uses[id] = 0;
     expect(usableMoves(mine)).toEqual([FALLBACK_MOVE]);
@@ -251,7 +264,7 @@ describe('accuracy and uses', () => {
   it('restores HP and uses when healed', () => {
     const mine = createCreature('kindlet', 12);
     mine.hp = 0;
-    mine.uses.coalNip = 0;
+    mine.uses.cinderFlick = 0;
     healParty([mine]);
     expect(mine).toEqual(createCreature('kindlet', 12));
   });
@@ -259,9 +272,9 @@ describe('accuracy and uses', () => {
 
 describe('enemy AI', () => {
   it('usually takes the strongest move against its target', () => {
-    const foe = createCreature('brinny', 12); // Salt Spit, Burr Toss, Foam Slap, Undertow
+    const foe = createCreature('brinny', 12); // Burr Toss, Spray Jab, Foam Slap, Undertow
     expect(chooseFoeMove(foe, createCreature('kindlet', 12), high)).toBe('undertow');
-    expect(chooseFoeMove(foe, createCreature('brinny', 12), () => 0)).toBe('saltSpit');
+    expect(chooseFoeMove(foe, createCreature('brinny', 12), () => 0)).toBe('burrToss');
   });
 });
 
@@ -299,10 +312,10 @@ describe('Wake Salts and the Braid Snare', () => {
     const { player, battle } = duo();
     const [lead, fainted] = player.party;
     fainted.hp = 0;
-    fainted.uses.burrToss = 3;
+    fainted.uses.podPop = 3;
     const log = takeTurn(battle, salts, high);
     expect(fainted.hp).toBe(Math.floor(fainted.maxHp / 2));
-    expect(fainted.uses.burrToss).toBe(3); // move uses stay as they were
+    expect(fainted.uses.podPop).toBe(3); // move uses stay as they were
     expect(player.bag.wakeSalts).toBe(1);
     expect(log[0].text).toBe(`Mossop wakes up with ${Math.floor(fainted.maxHp / 2)} HP.`);
     expect(lead.hp).toBeLessThan(lead.maxHp);
@@ -385,7 +398,7 @@ describe('Keeper battles', () => {
     const { player, battle } = start();
     const first = battle.foe;
     first.hp = 1;
-    const log = takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    const log = takeTurn(battle, { kind: 'move', move: 'sprayJab' }, high);
     expect(battle.foe).not.toBe(first);
     expect(battle.outcome).toBeNull();
     expect(player.party[0].hp).toBe(player.party[0].maxHp);
@@ -397,10 +410,10 @@ describe('Keeper battles', () => {
   it('pays the prize and records the win only after the last creature', () => {
     const { player, battle } = start('gale');
     battle.foe.hp = 1;
-    takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    takeTurn(battle, { kind: 'move', move: 'sprayJab' }, high);
     expect(player).toMatchObject({ money: 0, beaten: [], badges: [] });
     battle.foe.hp = 1;
-    const log = takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    const log = takeTurn(battle, { kind: 'move', move: 'sprayJab' }, high);
     expect(battle.outcome).toBe('won');
     expect(player).toMatchObject({ money: 40, beaten: ['k'], badges: ['gale'] });
     expect(log.at(-1)?.text).toBe('You earned the Gale Badge!');
@@ -410,7 +423,7 @@ describe('Keeper battles', () => {
     const { player, battle } = start();
     battle.keeper!.rest.length = 0;
     battle.foe.hp = 1;
-    takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
+    takeTurn(battle, { kind: 'move', move: 'sprayJab' }, high);
     expect(player).toMatchObject({ money: 40, beaten: ['k'], badges: [] });
   });
 

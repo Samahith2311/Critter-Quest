@@ -14,7 +14,7 @@ const memory = (): SaveStore & { data: Record<string, string> } => {
 const sample = (): Player => {
   const lead = createCreature('kindlet', 12);
   lead.hp = 7;
-  lead.uses.coalNip = 3;
+  lead.uses.cinderFlick = 3;
   return {
     party: [lead, createCreature('pipwing', 4)],
     storage: [createCreature('mossop', 6)],
@@ -50,7 +50,7 @@ describe('save and load', () => {
     const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [] };
     expect(loadGame(store, target)).toEqual(where);
     expect(target).toEqual(before);
-    expect(target.party[0]).toMatchObject({ hp: 7, uses: { coalNip: 3 } });
+    expect(target.party[0]).toMatchObject({ hp: 7, uses: { cinderFlick: 3 } });
   });
 
   it('loads into the player every scene shares', () => {
@@ -87,14 +87,14 @@ describe('save and load', () => {
       (s) => (s.player.party[0].species = 7),
       (s) => (s.player.party = {}),
       (s) => (s.player.party[0].level = 101),
-      (s) => (s.player.party[0].moves = 'coalNip'),
+      (s) => (s.player.party[0].moves = 'cinderFlick'),
       (s) => (s.player.party[0].moves = [7]),
-      (s) => (s.player.party[0].moves = ['coalNip', 'coalNip']),
+      (s) => (s.player.party[0].moves = ['cinderFlick', 'cinderFlick']),
       (s) => (s.player.party[0].hp = -1),
       (s) => (s.player.party[0].hp = 6.5),
-      (s) => (s.player.party[0].uses.coalNip = -1),
-      (s) => (s.player.party[0].uses.coalNip = 'all'),
-      (s) => delete s.player.party[0].uses.coalNip,
+      (s) => (s.player.party[0].uses.cinderFlick = -1),
+      (s) => (s.player.party[0].uses.cinderFlick = 'all'),
+      (s) => delete s.player.party[0].uses.cinderFlick,
       (s) => (s.player.party = []),
       (s) => s.player.party.forEach((c: any) => (c.hp = 0)),
       (s) => (s.player.party = Array(7).fill(s.player.party[0])),
