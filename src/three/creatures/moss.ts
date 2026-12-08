@@ -101,3 +101,92 @@ export function mosshorn(k: Kit): THREE.Group {
   return g;
 }
 
+const STRAW = 0xd9c27a;
+const CATTAIL = 0x8a5a32;
+
+/** A cattail: a stem from `from` to `to`, then the brown head and its thin point carried on along the same line. */
+function cattail(k: Kit, parent: THREE.Object3D, from: V3, to: V3, length: number): void {
+  const dir = new THREE.Vector3(to[0] - from[0], to[1] - from[1], to[2] - from[2]).normalize();
+  const along = (d: number): V3 => [to[0] + dir.x * d, to[1] + dir.y * d, to[2] + dir.z * d];
+  k.bar(parent, MOSS_DARK, from, to, 0.025, 0.02);
+  k.bar(parent, CATTAIL, to, along(length), 0.055, 0.055);
+  k.ball(parent, CATTAIL, along(length), 0.055, { seg: 6 });
+  k.bar(parent, STRAW, along(length), along(length * 1.5), 0.014, 0.008);
+}
+
+/** Sedgit: a little walker made of a tied bundle of reeds, on two stilt legs, with cattails for a topknot. */
+export function sedgit(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    k.bar(g, STRAW, [s * 0.16, 0.62, 0], [s * 0.28, 0.35, -0.05], 0.055, 0.045);
+    k.bar(g, STRAW, [s * 0.28, 0.35, -0.05], [s * 0.25, 0.04, 0.04], 0.045, 0.035);
+    k.ball(g, CATTAIL, [s * 0.28, 0.35, -0.05], 0.065, { seg: 6 });
+    k.ball(g, MOSS_DARK, [s * 0.25, 0.04, 0.1], [0.11, 0.04, 0.15]);
+  }
+  const body = { parent: g, radii: [0.34, 0.38, 0.3] as V3, center: [0, 0.86, 0.02] as V3 };
+  k.ball(g, BELLY, body.center, body.radii);
+  // reeds from one side, round the back, to the other
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.42 + i * 0.193);
+    const x = Math.sin(a) * 0.32;
+    const z = Math.cos(a) * 0.28;
+    k.bar(g, i % 2 ? LEAF : GREEN, [x * 0.8, 0.5, z * 0.8], [x * 1.12, 1.22 + (i % 3) * 0.07, z * 1.12], 0.09, 0.065);
+  }
+  k.torus(g, STRAW, [0, 0.62, 0.01], 0.29, 0.05, Math.PI * 2, { rot: [Math.PI / 2, 0, 0] });
+  k.eyes(body, 0.13, 0.07, 0.085);
+  k.cheeks(body, 0.23, -0.05, 0.055);
+  k.smile(body, 0, -0.08, 0.13);
+  for (const s of [-1, 1]) {
+    const arm = k.group(g, s < 0 ? 'leafL' : 'leafR', [s * 0.36, 0.82, 0.06]);
+    k.ball(arm, LEAF, [s * 0.17, -0.07, 0], [0.22, 0.06, 0.035], { rot: [0, 0, -s * 0.45] });
+  }
+  for (const [name, x, tilt, h] of [['crestL', -0.1, -0.2, 0.1], ['crestC', 0, 0, 0.18], ['crestR', 0.1, 0.2, 0.1]] as const) {
+    const stalk = k.group(g, name, [x, 1.18, -0.04]);
+    cattail(k, stalk, [0, 0, 0], [tilt * h * 2, h, 0], 0.15);
+  }
+  g.scale.setScalar(0.89);
+  return g;
+}
+
+/** Rushstilt: sedgit grown into a tall wader on four knotted stilts, with a long sheaf body and a plume of reeds. */
+export function rushstilt(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    for (const [hip, knee, foot] of [[0.22, 0.42, 0.36], [-0.3, -0.52, -0.5]]) {
+      k.bar(g, STRAW, [s * 0.2, 1.02, hip], [s * 0.57, 0.72, knee], 0.07, 0.055);
+      k.bar(g, STRAW, [s * 0.57, 0.72, knee], [s * 0.5, 0.05, foot], 0.055, 0.035);
+      k.ball(g, CATTAIL, [s * 0.57, 0.72, knee], 0.08, { seg: 6 });
+      k.ball(g, MOSS_DARK, [s * 0.5, 0.045, foot + 0.04], [0.12, 0.045, 0.14]);
+    }
+  }
+  k.ball(g, MOSS_DARK, [0, 1.1, -0.1], [0.27, 0.24, 0.5]);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * 0.23;
+    const y = Math.sin(a) * 0.2;
+    k.bar(g, i % 2 ? LEAF : GREEN, [x, 1.1 + y, 0.34], [x * 1.15, 1.1 + y * 1.15, -0.62], 0.085, 0.065);
+  }
+  for (const z of [0.16, -0.38]) k.torus(g, STRAW, [0, 1.1, z], 0.29, 0.05);
+
+  k.limb(g, GREEN, [[0, 1.14, 0.32], [0, 1.36, 0.46]], 0.15, 0.12);
+  const head = k.group(g, 'head', [0, 1.5, 0.5]);
+  const skull: V3 = [0.3, 0.27, 0.27];
+  const surf = { parent: head, radii: skull };
+  k.ball(head, BELLY, [0, 0, 0], skull);
+  k.eyes(surf, 0.13, 0.04, 0.08);
+  k.cheeks(surf, 0.21, -0.07, 0.045);
+  k.smile(surf, 0, -0.09, 0.11);
+  for (const [name, x, tilt] of [['crestL', -0.09, -0.12], ['crestC', 0, 0], ['crestR', 0.09, 0.12]] as const) {
+    const stalk = k.group(head, name, [x, 0.2, -0.06]);
+    cattail(k, stalk, [0, 0, 0], [tilt, 0.08, -0.04], 0.13);
+  }
+
+  const tail = k.group(g, 'tail', [0, 1.16, -0.56]);
+  for (const i of [-2, -1, 0, 1, 2]) {
+    const tip: V3 = [i * 0.2, 0.46 - Math.abs(i) * 0.1, -0.28];
+    if (i % 2) k.bar(tail, LEAF, [0, 0, 0], tip, 0.05, 0.012);
+    else cattail(k, tail, [0, 0, 0], tip, 0.12);
+  }
+  return g;
+}
+

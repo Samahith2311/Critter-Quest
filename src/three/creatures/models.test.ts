@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { TYPE_COLOR } from '../../palette';
 import { SPECIES } from '../../logic/creature';
+import { CreatureModel } from '../creature';
 import { buildProcedural } from './models';
 import brineSource from './brine.ts?raw';
 import emberSource from './ember.ts?raw';
@@ -11,7 +12,8 @@ import modelsSource from './models.ts?raw';
 import partsSource from './parts.ts?raw';
 
 const IDS = Object.keys(SPECIES);
-const EVOLUTIONS = [['kindlet', 'bonfang'], ['brinny', 'brinemaw'], ['mossop', 'mosshorn'], ['pipwing', 'galecrest']];
+const EVOLUTIONS = Object.entries(SPECIES).flatMap(([id, s]) => (s.evolves ? [[id, s.evolves.into]] : []));
+const FLOATING = ['lanterlo', 'whiffet', 'billowyrm', 'glimbuoy'];
 const IDLE_PARTS = /^(tail|wing|ear|flame|sprout|leaf|crest|fin|antler|tendril|head)/;
 
 const built = new Map(IDS.map((id) => [id, buildProcedural(id)]));
@@ -88,7 +90,7 @@ const near = (color: THREE.Color, hex: number, tolerance = 0.1): boolean => {
 
 describe('procedural creature models', () => {
   it('has a model for every creature in creatures.json', () => {
-    expect(IDS.length).toBe(9);
+    expect(IDS.length).toBe(18);
     for (const id of IDS) expect(built.get(id)).toBeInstanceOf(THREE.Group);
   });
 
@@ -98,7 +100,7 @@ describe('procedural creature models', () => {
     expect(height).toBeGreaterThanOrEqual(1.2);
     expect(height).toBeLessThanOrEqual(2.0);
     const floats = built.get(id)!.userData.float as number | undefined;
-    if (id === 'lanterlo') {
+    if (FLOATING.includes(id)) {
       expect(floats).toBeGreaterThan(0);
       expect(Math.abs(b.min.y)).toBeLessThan(0.5);
     } else {
@@ -153,6 +155,21 @@ describe('procedural creature models', () => {
         expect(d, `${IDS[i]} vs ${IDS[j]}`).toBeGreaterThanOrEqual(0.15);
       }
     }
+  });
+
+  it.each(IDS)('%s frees every geometry and material it made when it leaves a scene', (id) => {
+    const model = new CreatureModel(id, buildProcedural(id));
+    const made = new Set<THREE.BufferGeometry | THREE.Material>();
+    model.model.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      made.add(mesh.geometry);
+      made.add(mesh.material as THREE.Material);
+    });
+    const freed = new Set<unknown>();
+    for (const thing of made) thing.addEventListener('dispose' as never, () => freed.add(thing));
+    model.dispose();
+    expect(freed.size).toBe(made.size);
   });
 
   it('refuses unknown ids, including inherited object keys', () => {

@@ -28,4 +28,16 @@ describe('cries', () => {
     const calls = new Set(Object.values(CRIES).map((c) => JSON.stringify(c)));
     expect(calls.size).toBe(Object.keys(SPECIES).length);
   });
+
+  it("keeps the family's voice in the grown form, calling lower and longer", () => {
+    const pitch = (notes: number[]) => notes.reduce((sum, n) => sum + n, 0) / notes.length;
+    for (const [id, { evolves }] of Object.entries(SPECIES)) {
+      if (!evolves) continue;
+      const small = CRIES[id];
+      const grown = CRIES[evolves.into];
+      expect(grown.wave, id).toBe(small.wave);
+      expect(pitch(grown.notes), id).toBeLessThan(pitch(small.notes));
+      expect(grown.notes.length * grown.step, id).toBeGreaterThan(small.notes.length * small.step);
+    }
+  });
 });

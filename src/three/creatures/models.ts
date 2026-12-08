@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { brinemaw, brinny } from './brine';
-import { bonfang, kindlet, lanterlo } from './ember';
-import { galecrest, pipwing } from './gale';
-import { mosshorn, mossop } from './moss';
+import { brinemaw, brinny, bulwhelk, glimbuoy, tidecap } from './brine';
+import { bonfang, flintling, flintmail, kindlet, lanterlo } from './ember';
+import { billowyrm, galecrest, pipwing, whiffet } from './gale';
+import { mosshorn, mossop, rushstilt, sedgit } from './moss';
 import { Kit } from './parts';
 
 /**
- * The nine hand-built, low-poly creatures: simple Three.js shapes, no textures, no downloads.
+ * The hand-built, low-poly creatures: simple Three.js shapes, no textures, no downloads.
  *
  * Contract for `buildProcedural(id)`: returns a Group with the feet on y = 0, centred on x and z, facing +z (toward the
  * camera in the gallery), about 1.2 to 2.0 units tall. Materials are `lambert()` ones (or others with an `emissive`) so
@@ -16,6 +16,7 @@ import { Kit } from './parts';
  */
 const BUILDERS: Record<string, (kit: Kit) => THREE.Group> = {
   kindlet, bonfang, brinny, brinemaw, mossop, mosshorn, pipwing, galecrest, lanterlo,
+  tidecap, bulwhelk, sedgit, rushstilt, whiffet, billowyrm, flintling, flintmail, glimbuoy,
 };
 
 /** Stands the model on y = 0 (unless it floats) and centres it on x and z. */

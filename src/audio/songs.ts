@@ -14,6 +14,15 @@ export const CRIES: Record<string, { wave: OscillatorType; notes: number[]; step
   pipwing: { wave: 'sine', notes: [91, 96, 89, 96], step: 0.05, warble: 22 }, // a whistle
   galecrest: { wave: 'sine', notes: [79, 88, 84, 76], step: 0.09, warble: 11 }, // a ringing screech
   lanterlo: { wave: 'triangle', notes: [84, 79, 86, 91, 88], step: 0.07, warble: 5 }, // a chime
+  tidecap: { wave: 'square', notes: [67, 62, 69], step: 0.07, warble: 9 }, // a damp plop
+  bulwhelk: { wave: 'square', notes: [50, 55, 47, 43], step: 0.14, warble: 6 }, // a deep shell horn
+  sedgit: { wave: 'triangle', notes: [81, 86, 79, 88], step: 0.045 }, // a reedy rustle
+  rushstilt: { wave: 'triangle', notes: [69, 74, 71, 66, 69], step: 0.09 }, // a hollow pipe call
+  whiffet: { wave: 'sine', notes: [74, 86, 93], step: 0.08, warble: 18 }, // a rising puff
+  billowyrm: { wave: 'sine', notes: [57, 69, 64, 52, 55], step: 0.12, warble: 9 }, // a long howl
+  flintling: { wave: 'sawtooth', notes: [69, 69, 76], step: 0.04 }, // two taps and a squeak
+  flintmail: { wave: 'sawtooth', notes: [52, 59, 50, 45], step: 0.11 }, // a grinding growl
+  glimbuoy: { wave: 'triangle', notes: [93, 88, 96, 91], step: 0.1, warble: 3 }, // a ringing glass note
 };
 
 /**

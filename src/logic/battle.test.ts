@@ -24,8 +24,8 @@ const newPlayer = (...ids: string[]): Player => ({
 });
 
 describe('data', () => {
-  it('has 9 creatures, 4 types and 28 moves', () => {
-    expect(Object.keys(SPECIES)).toHaveLength(9);
+  it('has 18 creatures, 4 types and 28 moves', () => {
+    expect(Object.keys(SPECIES)).toHaveLength(18);
     expect(Object.keys(TYPES)).toHaveLength(4);
     const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
     expect(typed).toHaveLength(28);
@@ -65,8 +65,8 @@ describe('data', () => {
     }
   });
 
-  it('teaches the first nine creatures the heavy and finisher moves of their type at 24 and 30', () => {
-    for (const id of ['kindlet', 'bonfang', 'brinny', 'brinemaw', 'mossop', 'mosshorn', 'pipwing', 'galecrest', 'lanterlo']) {
+  it('teaches every creature the heavy and finisher moves of its type at 24 and 30', () => {
+    for (const id of Object.keys(SPECIES)) {
       const [, heavy, finisher] = NEW_MOVES[SPECIES[id].type];
       expect(SPECIES[id].learnset.slice(-2), id).toEqual([[24, idOf(heavy)], [30, idOf(finisher)]]);
     }

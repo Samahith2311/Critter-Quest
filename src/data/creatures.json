@@ -61,5 +61,68 @@
     "catchRate": 45, "xpYield": 140,
     "entry": "A rare drifting light. Few Keepers have seen it twice.",
     "habitat": "Rarely glimpsed on Fernway Route."
+  },
+  "tidecap": {
+    "name": "Tidecap", "type": "brine", "base": { "hp": 50, "atk": 45, "def": 70, "spd": 30 },
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "catchRate": 160, "xpYield": 65, "evolves": { "level": 18, "into": "bulwhelk" },
+    "entry": "It clamps to a rock at low tide and naps under its own roof.",
+    "habitat": "Said to cling to rocks along Marram Path."
+  },
+  "bulwhelk": {
+    "name": "Bulwhelk", "type": "brine", "base": { "hp": 75, "atk": 68, "def": 100, "spd": 38 },
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "catchRate": 65, "xpYield": 140,
+    "entry": "Its shell turns whole waves aside. Small critters shelter behind it.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "sedgit": {
+    "name": "Sedgit", "type": "moss", "base": { "hp": 45, "atk": 52, "def": 42, "spd": 62 },
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "catchRate": 150, "xpYield": 65, "evolves": { "level": 18, "into": "rushstilt" },
+    "entry": "A bundle of reeds that got up and walked. It rustles when shy.",
+    "habitat": "Said to wade the reed beds of Marram Path."
+  },
+  "rushstilt": {
+    "name": "Rushstilt", "type": "moss", "base": { "hp": 66, "atk": 76, "def": 58, "spd": 84 },
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "catchRate": 65, "xpYield": 140,
+    "entry": "It strides over deep water on four long legs without a splash.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "whiffet": {
+    "name": "Whiffet", "type": "gale", "base": { "hp": 52, "atk": 50, "def": 40, "spd": 56 },
+    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "catchRate": 170, "xpYield": 60, "evolves": { "level": 18, "into": "billowyrm" },
+    "entry": "It fills with air and bobs along. Fishers read the wind by it.",
+    "habitat": "Said to drift on the breeze over Marram Path."
+  },
+  "billowyrm": {
+    "name": "Billowyrm", "type": "gale", "base": { "hp": 84, "atk": 72, "def": 56, "spd": 70 },
+    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "catchRate": 70, "xpYield": 135,
+    "entry": "It swallows a gale and ripples across the sky like a banner.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "flintling": {
+    "name": "Flintling", "type": "ember", "base": { "hp": 48, "atk": 58, "def": 62, "spd": 34 },
+    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "catchRate": 140, "xpYield": 70, "evolves": { "level": 18, "into": "flintmail" },
+    "entry": "It tunnels all day. The stones on its back click out sparks.",
+    "habitat": "Said to dig in the banks of Marram Path."
+  },
+  "flintmail": {
+    "name": "Flintmail", "type": "ember", "base": { "hp": 68, "atk": 84, "def": 92, "spd": 40 },
+    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "catchRate": 60, "xpYield": 145,
+    "entry": "Plates of struck stone cover it. At night its digging glitters.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "glimbuoy": {
+    "name": "Glimbuoy", "type": "brine", "base": { "hp": 66, "atk": 60, "def": 68, "spd": 56 },
+    "learnset": [[1, "saltSpit"], [3, "draftPeck"], [5, "sprayJab"], [7, "foamSlap"], [12, "breezeKick"], [18, "undertow"], [24, "reefGrind"], [30, "floodCrest"]],
+    "catchRate": 45, "xpYield": 140,
+    "entry": "A glass float that woke up. Its light is said to guide boats home.",
+    "habitat": "Rarely glimpsed bobbing off Marram Path."
   }
 }

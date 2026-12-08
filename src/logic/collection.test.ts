@@ -33,7 +33,7 @@ describe('species data', () => {
       if (species.evolves) expect(SPECIES[species.evolves.into], id).toBeDefined();
       expect(species.entry.length, id).toBeGreaterThan(0);
     }
-    expect(Object.values(SPECIES).filter((s) => s.evolves)).toHaveLength(4);
+    expect(Object.values(SPECIES).filter((s) => s.evolves)).toHaveLength(8);
   });
 });
 
