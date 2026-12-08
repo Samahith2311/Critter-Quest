@@ -72,6 +72,15 @@
 .s-tile { min-height: 82px; align-items: flex-start; }
 .s-tile.caught { background: #e9f8e6; }
 .s-tile.caught.sel { background: #ffe9a8; }
+/* The Field Guide: only the grid scrolls, so the entry of the picked creature stays in view. */
+.s-guide { display: flex; flex-direction: column; overflow: hidden; }
+.s-guide > * { flex: none; }
+.s-guide > .s-grid { flex: 0 1 auto; min-height: 64px; grid-auto-rows: max-content; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px 2px; }
+@container (max-height: 520px) {
+  .s-guide .s-heading { margin-bottom: 4px; }
+  .s-guide .s-tile { min-height: 0; padding: 5px 10px; gap: 1px; }
+  .s-guide .s-detail { margin-top: 6px; padding: 6px 10px; gap: 2px; }
+}
 .s-setting { flex-direction: row; align-items: center; gap: 10px; }
 .s-value { min-width: 6.5em; text-align: right; font-weight: 900; }
 .s-slider { width: 130px; accent-color: #e8572a; }

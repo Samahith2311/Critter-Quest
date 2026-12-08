@@ -252,7 +252,7 @@ export class GuideScreen implements Screen {
   private readonly detail = el('div', 's-detail');
 
   constructor(private readonly host: Host, back: () => void) {
-    const { root, body } = panel('Field Guide');
+    const { root, body } = panel('Field Guide', 's-right s-guide');
     this.root = root;
     const ids = Object.keys(SPECIES);
     body.append(el('p', 's-note', `Seen ${player.seen.length} · Caught ${player.caught.length} of ${ids.length}`));
