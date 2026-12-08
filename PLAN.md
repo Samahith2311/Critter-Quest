@@ -102,7 +102,7 @@ Play-test: use a dev-only hook (absent from `dist`) to add the items, then try e
 **A3. Creatures.** 9 species, their models and cries, Field Guide habitat hints, and a gallery that reaches all 18. The four new lines evolve at 18. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
 Play-test: check each model at `/?gallery` and scroll the whole Field Guide. The new creatures cannot be caught yet.
 
-**B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, save round trip on the new maps, and that a lost battle returns the player to the last Rest House used (Mosswick only when no other has been used).
+**B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, save round trip on the new maps, that a lost battle returns the player to the last Rest House used (Mosswick only when no other has been used), and that a saved position on every tile the map changes is repaired.
 Play-test: without the badge the road is closed; with it, walk to Driftquay, battle, catch, shop, rest, lose once, and check frame rate in both quality settings after several map changes.
 
 **C. Second Trial Hall.** Leader (team levels 20-22), two hall Keepers (17-18), the second badge, the Badges screen, and the ending change. Tests: badge awards, the Badges screen, and that the Anchor Badge starts the ending while the Gale Badge does not.
@@ -119,15 +119,15 @@ Play-test: travel both ways, rematch one Keeper, finish all three quests, save a
 **E. Balance, music, smoke test.** Tune levels, XP, prizes and prices using the formulas. Compose songs for Marram Path, Driftquay and the second hall. Extend the smoke test: load a version 1 save, pass the gate, reach Driftquay, buy a new item, open Badges and the Way Chart. Update the README, landing page and meta text, and repeat the originality and frame-rate checks.
 Play-test: a full run from New Game to the ending on a laptop and a phone.
 
-### Names (approved subject to the check below)
+### Names (approved)
 
 #### Online check (2026-12-08)
 
 Every name was searched as bare words. Bare words mostly return dictionary results, so a clean search does not prove that no game uses a name.
 
-Clashes and near-clashes. The replacements were searched the same way and **await approval**; the tables below still show the original names.
+Clashes and near-clashes. The replacements were searched the same way and approved on 2026-12-08; the lists below show the approved names. Tidecap and Whiffet are kept.
 
-| Name | Clash | Proposed replacement |
+| Dropped name | Clash | Replacement |
 | --- | --- | --- |
 | Tempest Ring | a Dungeons & Dragons magic item has this name | Roaring Gyre |
 | Spring Tide | close to the Pokémon move "Springtide Storm" (known, not from the search) | Flood Crest |
@@ -151,14 +151,14 @@ No franchise clash found for the rest. Minor overlaps that are kept: Tidecap (a 
 | Type | Light | Heavy | Finisher |
 | --- | --- | --- | --- |
 | Ember | Cinder Flick | Slag Hurl | Forge Burst |
-| Brine | Spray Jab | Reef Grind | Spring Tide |
+| Brine | Spray Jab | Reef Grind | Flood Crest |
 | Moss | Pod Pop | Briar Coil | Canopy Fall |
-| Gale | Dust Whirl | Updraft Ram | Tempest Ring |
+| Gale | Dust Whirl | Updraft Ram | Roaring Gyre |
 
 - **Items:** Braid Snare (better catching), Wake Salts (revive).
 - **Places:** Marram Path (Route 2), Driftquay (Town 2), Driftquay Trial Hall, Driftquay Rest House, Driftquay Shop.
 - **Badge:** Anchor Badge.
 - **Leader:** Leader Oriel.
-- **Keepers:** Pim, Isla and Rook (Marram Path); Skerry and Nell (second hall).
-- **Other people:** Woodcutter Hobb (the road gate), Hollis (floats), Old Quill (creature kinds), Mab (sealed note).
+- **Keepers:** Ebba, Isla and Corm (Marram Path); Skerry and Nell (second hall).
+- **Other people:** Woodcutter Osk (the road gate), Hollis (floats), Old Pennock (creature kinds), Mab (sealed note).
 - **Screens:** Badges, Way Chart, Tasks.
