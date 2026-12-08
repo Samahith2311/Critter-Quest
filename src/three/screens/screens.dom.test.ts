@@ -8,6 +8,9 @@ import type { Host } from './manager';
 import { BadgesScreen, GuideScreen, PauseMenu, SaveScreen, StorageScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { ShopScreen } from './shop';
+import { TasksScreen } from './tasks';
+import { WayChartScreen } from './waychart';
+import { travelSpot } from '../../logic/world';
 
 /** A host with no 3D behind it: the screens only ask it to show a stage or the frozen world. */
 const fakeHost = () => {
@@ -71,6 +74,67 @@ describe('badges screen', () => {
     expect(menu.root.textContent).not.toContain('Gale');
     rows(menu.root).find((b) => b.textContent === 'Badges')!.click();
     expect(host.screens.show).toHaveBeenCalledWith(expect.any(BadgesScreen));
+  });
+});
+
+describe('pause menu', () => {
+  it('has its ten entries', () => {
+    player.party = [createCreature('kindlet', 5)];
+    expect(rows(mount(new PauseMenu(fakeHost(), where)).root).map((b) => b.textContent))
+      .toEqual(['Team', 'Bag', 'Storage', 'Field Guide', 'Badges', 'Tasks', 'Way Chart', 'Save', 'Settings', 'Resume']);
+  });
+});
+
+describe('Way Chart', () => {
+  const towns = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('button.s-town')];
+  const onRoute = { map: 'route', x: 7, y: 10, facing: 'up' } as const;
+
+  it('offers only the towns visited, and travels to outside that Rest House door', () => {
+    const first = mount(new WayChartScreen(fakeHost(), onRoute, vi.fn()));
+    expect(towns(first.root).map((b) => b.dataset.town)).toEqual(['town']);
+
+    player.visited = ['town', 'driftquay'];
+    const host = fakeHost();
+    const chart = mount(new WayChartScreen(host, onRoute, vi.fn()));
+    expect(towns(chart.root).map((b) => b.dataset.town)).toEqual(['driftquay', 'town']); // north at the top
+    expect(chart.root.textContent).toContain('★ Fernway');
+    expect(chart.root.textContent).not.toMatch(/town map/i);
+    towns(chart.root)[0].click();
+    expect(host.enterWorld).toHaveBeenCalledWith(travelSpot('driftquay'));
+  });
+
+  it('cannot travel from inside a building', () => {
+    player.visited = ['town', 'driftquay'];
+    const host = fakeHost();
+    const chart = mount(new WayChartScreen(host, { map: 'rest', x: 4, y: 5, facing: 'up' }, vi.fn()));
+    expect(note(chart.root)).toBe('Step outside to travel.');
+    expect(towns(chart.root).every((b) => b.disabled)).toBe(true);
+    towns(chart.root)[0].click();
+    expect(host.enterWorld).not.toHaveBeenCalled();
+  });
+});
+
+describe('Tasks screen', () => {
+  const cards = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.s-task')];
+
+  it('says so when nothing has been taken up', () => {
+    const tasks = mount(new TasksScreen(fakeHost(), vi.fn()));
+    expect(tasks.root.querySelector('.s-heading')!.textContent).toBe('Tasks');
+    expect(tasks.root.textContent).toContain('No tasks yet. People in Driftquay may need a hand.');
+    expect(cards(tasks.root)).toHaveLength(0);
+  });
+
+  it('shows each accepted quest with its giver, next step, progress and reward, and marks finished ones Done', () => {
+    player.quests = { note: 'done', floats: 'active' };
+    player.floats = ['float-pool', 'float-bend'];
+    const [floats, delivered] = cards(mount(new TasksScreen(fakeHost(), vi.fn())).root);
+    expect(floats.textContent).toContain('Three Cork Floats');
+    expect(floats.textContent).toContain('Hollis · 2 of 3 floats');
+    expect(floats.textContent).toContain('Walk over the floats on Marram Path.');
+    expect(floats.textContent).toContain('Reward: 3 × Braid Snare, 150 coins');
+    expect(delivered.textContent).toContain('Mab · Note delivered');
+    expect(delivered.textContent).toContain('Done');
+    expect(delivered.classList.contains('s-unwon')).toBe(true);
   });
 });
 

@@ -30,6 +30,47 @@
 .s-hint { margin-top: 8px !important; font-size: 12px; font-weight: 600; opacity: 0.6; text-align: center; }
 .s-text { line-height: 1.45; font-weight: 600; }
 
+/* Way Chart: the road drawn north to south, with the sea to the west and the towns as buttons on it. */
+.s-chart {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border: 3px solid #1f2437;
+  border-radius: 16px; background: linear-gradient(90deg, #7cc4e8 0 18%, #e8dcae 18% 100%);
+}
+.s-chart .s-town { width: min(220px, 70%); text-align: center; align-items: center; }
+.s-chart .s-town:disabled { opacity: 0.55; cursor: default; }
+.s-unknown { padding: 6px; border: 3px dashed #1f2437; border-radius: 14px; font-weight: 900; opacity: 0.45; }
+.s-road { display: grid; justify-items: center; gap: 2px; font-weight: 800; font-size: 0.9em; }
+.s-road::before, .s-road::after { content: ''; width: 6px; height: 10px; border-radius: 3px; background: #a8844e; }
+
+/* Tasks screen: one card per quest, greyed once done. */
+.s-task { padding: 8px 12px; border: 3px solid #1f2437; border-radius: 14px; background: #fff; }
+.s-task.sel { box-shadow: 0 0 0 3px #f2c740; }
+
+/* The ten-entry menu: two columns where the game area is narrow or short (menu.ts counts the same way). */
+@container (max-width: 760px) {
+  .s-menu-list { grid-template-columns: 1fr 1fr; }
+}
+@container (max-height: 880px) {
+  .s-menu-list { grid-template-columns: 1fr 1fr; }
+}
+/* A phone held upright: these panels sit at the bottom and need more of the height than the usual 58%. */
+@container (max-width: 760px) and (min-height: 481px) {
+  .s-panel.s-menu, .s-panel.s-chart-panel { max-height: 74%; }
+  .s-panel.s-tasks-panel { max-height: 80%; }
+}
+@container (max-height: 480px) {
+  .s-panel.s-menu, .s-panel.s-chart-panel, .s-panel.s-tasks-panel { max-height: 94%; }
+  .s-menu .s-menu-list { gap: 5px; }
+  .s-menu .s-menu-list .s-btn { padding-block: 3px; min-height: 0; }
+  .s-menu .s-heading, .s-chart-panel .s-heading { margin-bottom: 6px; }
+  .s-menu .s-hint { display: none; }
+  /* a short wide screen turns the chart on its side: Mosswick on the left, Driftquay on the right */
+  .s-chart { flex-direction: row-reverse; justify-content: center; background: linear-gradient(180deg, #7cc4e8 0 20%, #e8dcae 20% 100%); }
+  .s-chart .s-town { width: auto; flex: 0 1 auto; }
+  .s-road { grid-auto-flow: column; align-items: center; font-size: 0.8em; }
+  .s-road::before, .s-road::after { width: 10px; height: 6px; }
+  .s-chart-panel .s-note { margin-top: 4px !important; }
+}
+
 /* Badges screen: an emblem on a round plate beside its name; grey until it is won. */
 .s-badge { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 3px solid #1f2437; border-radius: 16px; background: #fff; }
 .s-words { display: grid; gap: 2px; font-weight: 900; }

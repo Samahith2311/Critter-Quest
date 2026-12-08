@@ -76,6 +76,16 @@ export const TOWNS = [
 ];
 export const townOf = (map: unknown): string | undefined => TOWNS.find((town) => town.maps.includes(map as string))?.id;
 
+/** Fast travel works from under the open sky, not from inside a building (the maps with walls). */
+export const isOutdoors = (map: string): boolean => !MAPS[map].rows.some((row) => row.includes('B'));
+
+/** Where fast travel sets the player down: just outside that town's Rest House door. */
+export function travelSpot(town: string): Location {
+  const { restHouse } = TOWNS.find((t) => t.id === town)!;
+  const { to, tx, ty } = MAPS[restHouse].warps[0]; // where its mat leads
+  return { map: to, x: tx, y: ty, facing: 'down' };
+}
+
 /** Setting foot in a town puts it on the Way Chart. */
 export function visit(player: Player, map: string): void {
   const town = townOf(map);

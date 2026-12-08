@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCreature, ITEMS, player, resetPlayer, SPECIES, type Player } from './creature';
 import {
   BADGES, canWalk, loseBattle, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, tileAt, warpAt,
-  visit, type GameMap,
+  isOutdoors, TOWNS, travelSpot, visit, type GameMap,
 } from './world';
 
 const maps = Object.entries(MAPS);
@@ -127,6 +127,23 @@ describe('map data', () => {
 
   it.each(maps)('%s has something to say on every sign and person', (_, map) => {
     for (const { text } of [...map.signs, ...map.npcs]) expect(text.length, text).toBeGreaterThan(0);
+  });
+});
+
+describe('fast travel', () => {
+  it('works from the open sky only', () => {
+    expect(Object.keys(MAPS).filter(isOutdoors).sort()).toEqual(['driftquay', 'marram', 'route', 'town']);
+  });
+
+  it.each(TOWNS)('sets the player down on a free tile outside the $name Rest House door', ({ id, restHouse }) => {
+    const spot = travelSpot(id);
+    expect(spot.map).toBe(id);
+    for (const badges of [[], Object.keys(BADGES)]) {
+      const map = mapFor(id, badges);
+      expect(canWalk(map, spot.x, spot.y), `badges ${badges}`).toBe(true);
+      expect(warpAt(map, spot.x, spot.y)).toBeUndefined();
+    }
+    expect(warpAt(MAPS[id], spot.x, spot.y - 1)!.to, 'the door is right behind').toBe(restHouse);
   });
 });
 

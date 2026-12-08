@@ -7,7 +7,9 @@ import { BADGES, MAPS, type Location } from '../../logic/world';
 import { themeFor } from '../themes';
 import type { Host } from './manager';
 import { SettingsScreen } from './settings';
-import { button, el, hpBar, meter, Nav, type Screen, typeChip } from './ui';
+import { TasksScreen } from './tasks';
+import { button, el, hpBar, meter, Nav, panel, type Screen, typeChip } from './ui';
+import { WayChartScreen } from './waychart';
 
 /** The game area is narrow (a phone, or the space between the touch pads): panels go below the 3D model. */
 const narrow = (): boolean => (document.getElementById('screens')?.clientWidth ?? window.innerWidth) < 760;
@@ -33,14 +35,11 @@ function creatureRow(c: Creature, lead = false, compact = false): HTMLButtonElem
   return row;
 }
 
-/** A screen with a heading panel (`body`) pinned to the right, or a roomier one with `s-roomy`. */
-function panel(title: string, className = 's-right'): { root: HTMLElement; body: HTMLElement } {
-  const root = el('div', 's-screen');
-  const body = el('div', `s-panel ${className}`);
-  body.append(el('h2', 's-heading', title));
-  root.append(el('div', 's-scrim'), body);
-  return { root, body };
-}
+/** The menu has ten entries: on a narrow or short game area they stand in two columns (as in screens.css). */
+const compactMenu = (): boolean => {
+  const area = document.getElementById('screens');
+  return (area?.clientWidth ?? window.innerWidth) <= 760 || (area?.clientHeight ?? window.innerHeight) <= 880;
+};
 
 /** The pause menu over the frozen 3D world. */
 export class PauseMenu implements Screen {
@@ -49,7 +48,7 @@ export class PauseMenu implements Screen {
 
   constructor(private readonly host: Host, private readonly from: Location, cursor = 0) {
     host.screens.useWorld();
-    const { root, body } = panel('Menu');
+    const { root, body } = panel('Menu', 's-right s-menu');
     this.root = root;
     const entries: [string, () => Screen][] = [
       ['Team', () => new TeamScreen(host, this.back)],
@@ -57,10 +56,12 @@ export class PauseMenu implements Screen {
       ['Storage', () => new StorageScreen(host, this.back)],
       ['Field Guide', () => new GuideScreen(host, this.back)],
       ['Badges', () => new BadgesScreen(host, this.back)],
+      ['Tasks', () => new TasksScreen(host, this.back)],
+      ['Way Chart', () => new WayChartScreen(host, from, this.back)],
       ['Save', () => new SaveScreen(host, from, this.back)],
       ['Settings', () => new SettingsScreen(this.back)],
     ];
-    const list = el('div', 's-list');
+    const list = el('div', 's-list s-menu-list');
     const buttons = [...entries.map(([label]) => label), 'Resume'].map((label) => {
       const b = button(label, 's-btn s-big');
       list.append(b);
@@ -69,6 +70,9 @@ export class PauseMenu implements Screen {
     const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length}`);
     body.append(list, info, el('p', 's-hint', 'X or Esc to close'));
     this.nav = new Nav({
+      get columns() {
+        return compactMenu() ? 2 : 1; // read on every press, so turning a phone keeps the arrows right
+      },
       onPick: (i) => {
         playBlip();
         if (i === entries.length) host.resumeWorld();

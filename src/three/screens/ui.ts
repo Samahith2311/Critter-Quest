@@ -25,6 +25,15 @@ export function button(label: string, className = 's-btn'): HTMLButtonElement {
   return b;
 }
 
+/** A screen with a heading panel (`body`) pinned to the right, or a roomier one with `s-roomy`. */
+export function panel(title: string, className = 's-right'): { root: HTMLElement; body: HTMLElement } {
+  const root = el('div', 's-screen');
+  const body = el('div', `s-panel ${className}`);
+  body.append(el('h2', 's-heading', title));
+  root.append(el('div', 's-scrim'), body);
+  return { root, body };
+}
+
 /** A small coloured pill with a type's name. */
 export function typeChip(type: TypeId): HTMLElement {
   const chip = el('span', 's-chip', type);
