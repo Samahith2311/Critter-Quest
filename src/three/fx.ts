@@ -80,6 +80,22 @@ export const LOOKS: Record<string, Look> = {
   breezeKick: { shot: 'ring', size: 0.45, shade: 'base', ms: 280, arc: 0.4, trail: 'wind', impact: 'burst' },
   squallDive: { shot: 'dart', size: 1.2, shade: 'base', ms: 320, arc: 0, above: true, aim: true, trail: 'wind', impact: 'cyclone' },
   cycloneBeak: { shot: 'ring', size: 0.9, shade: 'light', ms: 360, arc: 0.3, trail: 'wind', impact: 'cyclone' },
+  // Light, heavy and finisher moves. Ember: flicked cinders, a lobbed lump of slag, and a ring of fire along the ground.
+  cinderFlick: { shot: 'cube', size: 1.4, shade: 'light', ms: 190, arc: 0.5, count: 2, trail: 'smoke', impact: 'burst' },
+  slagHurl: { shot: 'burr', size: 1.9, shade: 'dark', ms: 520, arc: 1.6, trail: 'smoke', impact: 'pillar' },
+  forgeBurst: { shot: 'ring', size: 1.1, shade: 'light', ms: 520, arc: 0, low: true, trail: 'sparks', impact: 'pillar' },
+  // Brine: a thin jet, spikes skimming the ground, and three waves that rise and fall.
+  sprayJab: { shot: 'bolt', size: 0.9, shade: 'light', ms: 180, arc: 0, aim: true, trail: 'bubbles', impact: 'splash' },
+  reefGrind: { shot: 'spike', size: 1.4, shade: 'dark', ms: 380, arc: 0, count: 4, low: true, trail: 'none', impact: 'burst' },
+  floodCrest: { shot: 'ring', size: 1.5, shade: 'light', ms: 560, arc: 1.2, count: 3, trail: 'bubbles', impact: 'splash' },
+  // Moss: popping pods, a coil that ends in roots, and a crown of the forest dropping in.
+  podPop: { shot: 'drop', size: 1.8, shade: 'dark', ms: 260, arc: 0.9, count: 3, trail: 'none', impact: 'puff' },
+  briarCoil: { shot: 'ring', size: 0.7, shade: 'dark', ms: 400, arc: 0.2, trail: 'leaves', impact: 'roots' },
+  canopyFall: { shot: 'burr', size: 2, shade: 'base', ms: 540, arc: 0, above: true, count: 3, trail: 'leaves', impact: 'petals' },
+  // Gale: puffs of grit, a dart that dips and climbs into its target, and a train of great rings.
+  dustWhirl: { shot: 'puff', size: 2.5, shade: 'base', ms: 240, arc: 0.3, count: 3, trail: 'wind', impact: 'puff' },
+  updraftRam: { shot: 'dart', size: 1.7, shade: 'light', ms: 300, arc: -0.8, aim: true, trail: 'wind', impact: 'pillar' },
+  roaringGyre: { shot: 'ring', size: 1.6, shade: 'dark', ms: 540, arc: 0, count: 3, trail: 'wind', impact: 'cyclone' },
   plain: { shot: 'cube', size: 2, shade: 'base', ms: 260, arc: 0.6, trail: 'none', impact: 'burst' },
 };
 

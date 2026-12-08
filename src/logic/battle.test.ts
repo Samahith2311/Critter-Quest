@@ -22,11 +22,11 @@ const newPlayer = (...ids: string[]): Player => ({
 });
 
 describe('data', () => {
-  it('has 9 creatures, 4 types and 16 moves', () => {
+  it('has 9 creatures, 4 types and 28 moves', () => {
     expect(Object.keys(SPECIES)).toHaveLength(9);
     expect(Object.keys(TYPES)).toHaveLength(4);
     const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
-    expect(typed).toHaveLength(16);
+    expect(typed).toHaveLength(28);
     for (const [id, move] of typed) {
       expect(TYPES[move.type!], id).toBeDefined();
       expect(move.uses, id).toBeGreaterThan(0);
@@ -35,6 +35,45 @@ describe('data', () => {
       expect(accuracy).toBeGreaterThan(0);
       expect(accuracy).toBeLessThanOrEqual(100);
     }
+  });
+
+  const NEW_MOVES: Record<string, [string, string, string]> = {
+    ember: ['Cinder Flick', 'Slag Hurl', 'Forge Burst'],
+    brine: ['Spray Jab', 'Reef Grind', 'Flood Crest'],
+    moss: ['Pod Pop', 'Briar Coil', 'Canopy Fall'],
+    gale: ['Dust Whirl', 'Updraft Ram', 'Roaring Gyre'],
+  };
+  const TIERS = [{ power: 40, accuracy: 100, uses: 28 }, { power: 75, accuracy: 85, uses: 10 }, { power: 100, accuracy: 70, uses: 5 }];
+  const idOf = (name: string) => Object.keys(MOVES).find((id) => MOVES[id].name === name)!;
+
+  it('gives each type a light, a heavy and a finisher move among its new ones', () => {
+    for (const [type, names] of Object.entries(NEW_MOVES)) {
+      names.forEach((name, tier) => expect(MOVES[idOf(name)], name).toEqual({ name, type, ...TIERS[tier] }));
+    }
+  });
+
+  it('makes a stronger move of a type no more accurate and no longer lasting', () => {
+    for (const type of Object.keys(TYPES)) {
+      const moves = Object.values(MOVES).filter((m) => m.type === type).sort((a, b) => a.power - b.power);
+      expect(moves, type).toHaveLength(7);
+      for (let i = 1; i < moves.length; i++) {
+        expect(moves[i].accuracy, moves[i].name).toBeLessThanOrEqual(moves[i - 1].accuracy);
+        expect(moves[i].uses!, moves[i].name).toBeLessThanOrEqual(moves[i - 1].uses!);
+      }
+    }
+  });
+
+  it('teaches the first nine creatures the heavy and finisher moves of their type at 24 and 30', () => {
+    for (const id of ['kindlet', 'bonfang', 'brinny', 'brinemaw', 'mossop', 'mosshorn', 'pipwing', 'galecrest', 'lanterlo']) {
+      const [, heavy, finisher] = NEW_MOVES[SPECIES[id].type];
+      expect(SPECIES[id].learnset.slice(-2), id).toEqual([[24, idOf(heavy)], [30, idOf(finisher)]]);
+    }
+  });
+
+  it('puts the new powers through the damage formula', () => {
+    // Level 30, Attack 50 into Defense 40, same type, strong against, top roll.
+    const hit = (power: number) => damage(30, 1, power, 50, 40, 1.5, 2, 255);
+    expect([hit(40), hit(75), hit(100)]).toEqual([48, 84, 111]);
   });
 
   it('only refers to things that exist, with names that fit the menus', () => {
