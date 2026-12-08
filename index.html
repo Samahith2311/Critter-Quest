@@ -138,6 +138,15 @@
       #dialog p { margin: 0; min-height: 2.9em; }
       #dialog i { position: absolute; right: 22px; bottom: 10px; font-style: normal; color: #e8572a; opacity: 0; }
       #dialog.done i { opacity: 1; animation: nudge 0.8s ease-in-out infinite; }
+      /* A question: two buttons big enough for a thumb, in place of the "read on" arrow. */
+      #dialog.asking i { display: none; }
+      #dialog .choice { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+      #dialog .choice[hidden] { display: none; }
+      #dialog .choice button {
+        min-width: 104px; min-height: 44px; padding: 4px 18px; border: 3px solid #1f2437; border-radius: 14px;
+        background: #fff; color: #1f2437; font: inherit; font-weight: 900; cursor: pointer; touch-action: manipulation;
+      }
+      #dialog .choice button.sel { background: #f2c740; box-shadow: 0 4px 0 rgba(31, 36, 55, 0.35); }
       #toast {
         position: absolute;
         top: 7%;
