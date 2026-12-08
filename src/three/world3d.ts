@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { playBlip, playBump, playDoor, playEncounter, playHeal, playMusic, type SongName } from '../audio/sound';
 import { input, type Direction } from '../input';
-import { keeperTeam } from '../logic/battle';
+import { keeperTeam, rematchOpen, rematchTeam } from '../logic/battle';
 import { pickWild, player } from '../logic/creature';
+import { acceptQuest, floatsOnGround, pickFloat, questTalk } from '../logic/quests';
 import {
-  canWalk, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, warpAt,
-  type Arrival, type GameMap, type Location, type Npc, type Warp,
+  canWalk, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, visit, warpAt,
+  type Arrival, type GameMap, type Keeper, type Location, type Npc, type Warp,
 } from '../logic/world';
 import { Ambient, shaderTime } from './ambient';
 import { Effects } from './fx';
-import { buildMap, disposeGroup, type MapView } from './mapview';
+import { buildFloat, buildMap, disposeGroup, type MapView } from './mapview';
 import type { Overlay } from './overlay';
 import { outfitOf, Person } from './people';
 import type { Gfx } from './gfx';
@@ -50,6 +51,7 @@ export class World3D {
   private view?: MapView;
   private background?: THREE.CanvasTexture;
   private people: Person[] = [];
+  private floats = new Map<string, THREE.Group>(); // cork floats lying on this map, by "x,y"
   private location: Location = { ...START };
   private map: GameMap = MAPS[START.map];
   private theme: AreaTheme = themeFor(START.map);
@@ -112,6 +114,7 @@ export class World3D {
     this.walking = false;
     this.progress = 0;
     this.bumpWait = 0;
+    visit(player, this.location.map);
     this.loadMap();
     playMusic(SONG[this.location.map] ?? 'town');
     this.snapCamera();
@@ -168,6 +171,7 @@ export class World3D {
       disposeGroup(person.root);
     }
     this.background?.dispose();
+    for (const tile of [...this.floats.keys()]) this.removeFloat(tile);
 
     this.map = mapFor(this.location.map, player.badges); // road guards stand where the player's badges put them
     this.theme = themeFor(this.location.map);
@@ -180,6 +184,13 @@ export class World3D {
       this.scene.add(person.root);
       return person;
     });
+
+    for (const { x, y } of this.location.map === 'marram' ? floatsOnGround(player) : []) {
+      const float = buildFloat();
+      float.position.set(x, 0, y);
+      this.scene.add(float);
+      this.floats.set(`${x},${y}`, float);
+    }
 
     // Sky: a vertical gradient behind everything, with matching fog.
     const canvas = document.createElement('canvas');
@@ -224,6 +235,14 @@ export class World3D {
 
   private update(elapsed: number): void {
     if (this.busy || this.frozen) return;
+    if (this.overlay.asking) {
+      for (const way of ['up', 'down', 'left', 'right'] as const) if (input.takePressed(way)) this.overlay.move(way);
+      if (input.takePressed('cancel')) {
+        playBlip();
+        this.overlay.cancel();
+      } else if (input.takePressed('confirm')) this.confirm();
+      return;
+    }
     if (this.overlay.open) {
       if (input.takePressed('confirm') || input.takePressed('cancel')) this.confirm();
       return;
@@ -253,6 +272,10 @@ export class World3D {
     }
     this.placeHero();
     this.swingDoors(dt);
+    for (const float of this.floats.values()) {
+      float.position.y = 0.04 + Math.sin(this.clock * 2.4 + float.position.x) * 0.04;
+      float.rotation.y += dt * 0.8;
+    }
     this.fx.update(dt);
     this.ambient.update(dt, this.clock, this.focus);
 
@@ -339,7 +362,9 @@ export class World3D {
     this.progress = 0;
 
     const warp = warpAt(this.map, this.location.x, this.location.y);
+    const tile = `${this.location.x},${this.location.y}`;
     if (warp) this.useWarp(warp);
+    else if (this.floats.has(tile)) this.takeFloat(tile);
     else if (startsEncounter(this.map, this.location.x, this.location.y)) this.encounter();
     else {
       this.tryStep(); // keep walking without a pause while a direction is held
@@ -367,9 +392,45 @@ export class World3D {
     const found = npc ?? signAt(this.map, x, y);
     if (!found) return;
     playBlip();
+    const quest = npc && questTalk(player, npc);
+    if (quest) {
+      const { text, offer } = quest;
+      if (offer) this.overlay.ask(text, (yes) => this.overlay.say(yes ? acceptQuest(player, offer) : 'PERHAPS ANOTHER TIME.'));
+      else this.overlay.say(text);
+      return;
+    }
     const keeper = npc?.keeper;
+    if (keeper && rematchOpen(player, keeper)) {
+      this.offerRematch(keeper);
+      return;
+    }
     this.overlay.say(keeper && player.beaten.includes(keeper.id) ? keeper.after : found.text);
     if (npc) this.afterDialog = this.afterTalking(npc);
+  }
+
+  private offerRematch(keeper: Keeper): void {
+    this.overlay.ask(`${keeper.after} CARE FOR A REMATCH?`, (yes) => {
+      if (yes) this.startBattle({ ...rematchTeam(keeper), from: { ...this.location } });
+      else this.overlay.say('ANOTHER TIME, THEN.');
+    });
+  }
+
+  /** The hero has walked onto a cork float. */
+  private takeFloat(tile: string): void {
+    const message = pickFloat(player, this.location.x, this.location.y);
+    if (!message) return;
+    this.removeFloat(tile);
+    playHeal();
+    this.fx.sparkles(this.hero.root.position.clone().setY(0.9), 0xf2c740, 14);
+    this.overlay.say(message);
+  }
+
+  private removeFloat(tile: string): void {
+    const float = this.floats.get(tile);
+    if (!float) return;
+    this.scene.remove(float);
+    disposeGroup(float);
+    this.floats.delete(tile);
   }
 
   private afterTalking({ keeper, role, stock }: Npc): (() => void) | undefined {

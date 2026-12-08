@@ -268,6 +268,22 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   return result;
 }
 
+/** A lost cork float: a fat cork with a rope round its middle and a red tip, big enough to spot from the path. */
+export function buildFloat(): THREE.Group {
+  const group = new THREE.Group();
+  const add = (geometry: THREE.BufferGeometry, color: number, y: number) => {
+    const mesh = new THREE.Mesh(geometry, lambert(color));
+    mesh.position.y = y;
+    mesh.castShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  add(new THREE.CylinderGeometry(0.2, 0.23, 0.3, 8), 0xc98f52, 0.22);
+  add(new THREE.TorusGeometry(0.23, 0.035, 5, 10), 0xf4eed6, 0.22).rotation.x = Math.PI / 2;
+  add(new THREE.ConeGeometry(0.12, 0.2, 8), 0xe5483a, 0.47);
+  return group;
+}
+
 /** Frees the geometry, materials and textures of everything under `root`. */
 export function disposeGroup(root: THREE.Object3D): void {
   root.traverse((object) => {

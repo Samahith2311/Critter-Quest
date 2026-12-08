@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { mapFor, MAPS, type GameMap } from '../logic/world';
-import { buildMap } from './mapview';
+import { buildFloat, buildMap, disposeGroup } from './mapview';
 import { outfitOf } from './people';
 import { THEMES, themeFor } from './themes';
 
@@ -50,6 +50,21 @@ describe('map drawing', () => {
       const osk = npcs.findIndex((n) => n.gate);
       expect(outfitOf(npcs[osk], osk)).toBe('woodcutter');
     }
+  });
+
+  it('frees every geometry and material of a cork float', () => {
+    const float = buildFloat();
+    const held = new Set<THREE.BufferGeometry | THREE.Material>();
+    float.traverse((o) => {
+      const { geometry, material } = o as THREE.Mesh;
+      if (geometry) held.add(geometry);
+      for (const m of [material].flat()) if (m) held.add(m);
+    });
+    const left = new Set(held);
+    for (const thing of held) thing.addEventListener('dispose' as never, () => left.delete(thing));
+    disposeGroup(float);
+    expect(held.size).toBeGreaterThanOrEqual(4);
+    expect(left.size).toBe(0);
   });
 
   it.each(Object.keys(MAPS))('frees every geometry and material of %s when it is left', (id) => {

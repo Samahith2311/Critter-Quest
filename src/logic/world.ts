@@ -76,6 +76,12 @@ export const TOWNS = [
 ];
 export const townOf = (map: unknown): string | undefined => TOWNS.find((town) => town.maps.includes(map as string))?.id;
 
+/** Setting foot in a town puts it on the Way Chart. */
+export function visit(player: Player, map: string): void {
+  const town = townOf(map);
+  if (town && !player.visited.includes(town)) player.visited.push(town);
+}
+
 /** A map with a nurse in it. */
 export const isRestHouse = (id: unknown): id is string =>
   typeof id === 'string' && Object.hasOwn(MAPS, id) && MAPS[id].npcs.some((npc) => npc.role === 'nurse');

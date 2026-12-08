@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCreature, ITEMS, player, resetPlayer, SPECIES, type Player } from './creature';
 import {
   BADGES, canWalk, loseBattle, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, tileAt, warpAt,
-  type GameMap,
+  visit, type GameMap,
 } from './world';
 
 const maps = Object.entries(MAPS);
@@ -127,6 +127,17 @@ describe('map data', () => {
 
   it.each(maps)('%s has something to say on every sign and person', (_, map) => {
     for (const { text } of [...map.signs, ...map.npcs]) expect(text.length, text).toBeGreaterThan(0);
+  });
+});
+
+describe('first visits', () => {
+  it('puts a town on the Way Chart the first time the player is in it, and once only', () => {
+    resetPlayer();
+    const who = structuredClone(player);
+    for (const map of ['route', 'marram']) visit(who, map);
+    expect(who.visited).toEqual(['town']);
+    for (const map of ['driftquay', 'driftquayRest', 'driftquay', 'rest']) visit(who, map);
+    expect(who.visited).toEqual(['town', 'driftquay']);
   });
 });
 
