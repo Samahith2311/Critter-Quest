@@ -86,10 +86,14 @@ describe('the roster', () => {
 describe('Field Guide habitats', () => {
   it('says where to look, matching where each creature really is', () => {
     const onFernway = new Set(MAPS.route.wild!.map((w) => w.species));
+    const onMarram = new Set(MAPS.marram?.wild!.map((w) => w.species));
     for (const [id, { habitat }] of all) {
       if (onFernway.has(id)) expect(habitat, id).toContain('Fernway Route');
       else if (grownInto.has(id)) expect(habitat, id).toBe('Grows from a smaller critter.');
-      else expect(habitat, id).toContain('Marram Path'); // Route 2 opens in Phase B
+      else {
+        expect(habitat, id).toContain('Marram Path');
+        expect(onMarram.has(id), `${id} is on Marram Path`).toBe(true);
+      }
     }
   });
 });

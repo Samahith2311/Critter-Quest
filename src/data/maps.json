@@ -36,8 +36,8 @@
   },
   "route": {
     "rows": [
-      "TTTTTTTTTTTTTTTT",
-      "T....S.........T",
+      "TTTTTTT,TTTTTTTT",
+      "T....ST,T......T",
       "T.;;;;....;;;..T",
       "T.;;;;....;;;..T",
       "T.....TTTTTTTTTT",
@@ -67,12 +67,14 @@
     ],
     "warps": [
       { "x": 7, "y": 19, "to": "town", "tx": 7, "ty": 1, "facing": "down" },
-      { "x": 8, "y": 19, "to": "town", "tx": 8, "ty": 1, "facing": "down" }
+      { "x": 8, "y": 19, "to": "town", "tx": 8, "ty": 1, "facing": "down" },
+      { "x": 7, "y": 0, "to": "marram", "tx": 7, "ty": 20, "facing": "up" }
     ],
     "signs": [
-      { "x": 5, "y": 1, "text": "FERNWAY ENDS HERE. THE NORTH ROAD IS BLOCKED BY FALLEN TREES." }
+      { "x": 5, "y": 1, "text": "NORTH: MARRAM PATH. WOODCUTTER AT WORK." }
     ],
     "npcs": [
+      { "x": 7, "y": 1, "facing": "down", "text": "HOLD UP! THE ROAD NORTH IS ROUGH GOING, AND NO ONE GETS PAST ME WITHOUT THE GALE BADGE. LEADER FENN AWARDS IT AT THE MOSSWICK TRIAL HALL.", "gate": { "badge": "gale", "x": 8, "y": 2, "facing": "left", "text": "THE GALE BADGE! THE ROAD IS YOURS. FOLLOW MARRAM PATH NORTH TO DRIFTQUAY." } },
       { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 4]], "prize": 40, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
       { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-tarn", "name": "Keeper Tarn", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
     ]
@@ -145,6 +147,134 @@
     "signs": [],
     "npcs": [
       { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "tonic", "bigTonic"], "text": "WELCOME! WHAT CAN I GET YOU?" }
+    ]
+  },
+  "marram": {
+    "rows": [
+      "TTTTTTT,,KKKKKKK",
+      "WW....S,,.....KK",
+      "WW.;;;.,,.;;;..K",
+      "WWK;;;.,,.;;;..K",
+      "WWW....,,......K",
+      "WWK..,,,,.KKKKKK",
+      "WW...,,........K",
+      "WW;;;,,..;;;;..K",
+      "WW;;;,,..;;;;..K",
+      "WWK;;,,........K",
+      "WWKKK,,,,,,,KKKK",
+      "WW........,,...K",
+      "WW.;;;;...,,.;;K",
+      "WW.;;WW;..,,.;;K",
+      "WW.;;WW;..,,.;;K",
+      "WW.;;;;...,,...K",
+      "KKKKK..,,,,,...K",
+      "T......,,......T",
+      "T.;;;..,.......T",
+      "T.;;;..,..;;;..T",
+      "T......,..;;;..T",
+      "TTTTTTT,TTTTTTTT"
+    ],
+    "encounterRate": 0.12,
+    "wild": [
+      { "species": "tidecap", "weight": 27, "min": 12, "max": 15 },
+      { "species": "sedgit", "weight": 28, "min": 12, "max": 15 },
+      { "species": "whiffet", "weight": 24, "min": 12, "max": 15 },
+      { "species": "flintling", "weight": 18, "min": 12, "max": 15 },
+      { "species": "glimbuoy", "weight": 3, "min": 15, "max": 16 }
+    ],
+    "warps": [
+      { "x": 7, "y": 21, "to": "route", "tx": 7, "ty": 1, "facing": "down" },
+      { "x": 7, "y": 0, "to": "driftquay", "tx": 7, "ty": 14, "facing": "up" },
+      { "x": 8, "y": 0, "to": "driftquay", "tx": 8, "ty": 14, "facing": "up" }
+    ],
+    "signs": [
+      { "x": 6, "y": 1, "text": "NORTH: DRIFTQUAY. MIND THE TIDE ROCKS." }
+    ],
+    "npcs": [
+      { "x": 9, "y": 17, "facing": "left", "text": "THE WIND OUT HERE KEEPS MY CRITTERS SHARP. SHOW ME YOURS!", "keeper": { "id": "marram-ebba", "name": "Keeper Ebba", "team": [["tidecap", 13], ["whiffet", 13]], "prize": 150, "after": "WELL FOUGHT. TIDECAPS CLING TO THE ROCKS ALONG THIS PATH." } },
+      { "x": 9, "y": 12, "facing": "right", "text": "I WAS WATCHING THE REEDS. HELP ME TRAIN INSTEAD!", "keeper": { "id": "marram-isla", "name": "Keeper Isla", "team": [["sedgit", 14], ["tidecap", 14]], "prize": 180, "after": "SEDGITS HIDE IN THOSE REEDS. STAND STILL AND YOU WILL HEAR THEM RUSTLE." } },
+      { "x": 9, "y": 4, "facing": "left", "text": "DRIFTQUAY IS JUST AHEAD. BEAT ME FIRST!", "keeper": { "id": "marram-corm", "name": "Keeper Corm", "team": [["flintling", 15], ["whiffet", 15], ["tidecap", 16]], "prize": 220, "after": "THE TOWN HAS A REST HOUSE. YOU HAVE EARNED A SIT DOWN." } }
+    ]
+  },
+  "driftquay": {
+    "rows": [
+      "WWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWW",
+      "WW............WW",
+      "W...RRRRRR.....W",
+      "W...RRRRRR.....W",
+      "W...HHDHHH.....W",
+      "W.....,........W",
+      "W,,,,,,,,,,,,,,W",
+      "W.RRRR.,,.RRRRRW",
+      "W.RRRR.,,.RRRRRW",
+      "W.HDHH.,,.HHDHHW",
+      "W..,...,,...,..W",
+      "W..,,,,,,,,,,..W",
+      "K......,,.....SK",
+      "K......,,......K",
+      "KKKKKKK,,KKKKKKK"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 7, "y": 15, "to": "marram", "tx": 7, "ty": 1, "facing": "down" },
+      { "x": 8, "y": 15, "to": "marram", "tx": 8, "ty": 1, "facing": "down" },
+      { "x": 3, "y": 10, "to": "driftquayRest", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 12, "y": 10, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" }
+    ],
+    "signs": [
+      { "x": 6, "y": 5, "text": "DRIFTQUAY TRIAL HALL. SHUT FOR NOW." },
+      { "x": 14, "y": 13, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
+    ],
+    "npcs": [
+      { "x": 4, "y": 6, "facing": "down", "text": "I'M SKERRY. THE TRIAL HALL IS SHUT FOR NOW. WHEN IT OPENS, I WILL BE INSIDE, READY TO BATTLE." },
+      { "x": 9, "y": 6, "facing": "down", "text": "I'M NELL. WE HALL KEEPERS FAVOR BRINE CRITTERS. A MOSS CRITTER FROM THE REEDS WOULD HELP YOU." },
+      { "x": 2, "y": 13, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
+      { "x": 11, "y": 14, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
+    ]
+  },
+  "driftquayRest": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "driftquay", "tx": 3, "ty": 11, "facing": "down" },
+      { "x": 5, "y": 8, "to": "driftquay", "tx": 3, "ty": 11, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "nurse", "text": "WELCOME TO THE DRIFTQUAY REST HOUSE! LET ME HEAL YOUR TEAM." }
+    ]
+  },
+  "driftquayShop": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "driftquay", "tx": 12, "ty": 11, "facing": "down" },
+      { "x": 5, "y": 8, "to": "driftquay", "tx": 12, "ty": 11, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "tonic", "bigTonic", "braidSnare", "wakeSalts"], "text": "SEA AIR AND GOOD KNOTS! WHAT CAN I GET YOU?" }
     ]
   }
 }

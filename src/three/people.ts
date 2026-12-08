@@ -12,11 +12,13 @@ export const OUTFITS = {
   leader: { hair: 0xcfd6e6, skin: 0xe0a882, top: 0x2f4ea8, bottom: 0x232a4c, accent: 0xf2c740 },
   nurse: { hair: 0xa8502a, skin: 0xf2c29b, top: 0xf4a0b8, bottom: 0xf4f0ee, accent: 0xe5483a },
   clerk: { hair: 0x3c3a3a, skin: 0xe8b690, top: 0xf4eed6, bottom: 0x5a6e3a, accent: 0x3fa85a },
+  woodcutter: { hair: 0x6a4426, skin: 0xd9a07c, top: 0xa8402e, bottom: 0x4a5236, accent: 0xe8a33a },
 } satisfies Record<string, Outfit>;
 export type OutfitName = keyof typeof OUTFITS;
 
-/** Who an NPC looks like: a nurse, a clerk, a Keeper or the Trial Hall leader, or one of two villager outfits. */
+/** Who an NPC looks like: a woodcutter on the road, a nurse, a clerk, a Keeper or leader, or one of two villagers. */
 export function outfitOf(npc: Npc, index: number): OutfitName {
+  if (npc.gate) return 'woodcutter';
   if (npc.role === 'nurse') return 'nurse';
   if (npc.role === 'clerk') return 'clerk';
   if (npc.keeper) return npc.keeper.badge ? 'leader' : 'keeper';
@@ -98,6 +100,14 @@ export class Person {
       head.add(part(new THREE.BoxGeometry(0.03, 0.1, 0.02), o.accent, 0, 0.23, 0.13));
     } else if (name === 'clerk') {
       this.body.add(part(new THREE.BoxGeometry(0.34, 0.3, 0.04), o.accent, 0, 0.45, 0.15)); // apron
+    } else if (name === 'woodcutter') {
+      head.add(part(new THREE.SphereGeometry(0.235, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.4), o.accent, 0, 0.03, -0.01)); // knit cap
+      head.add(part(new THREE.BoxGeometry(0.24, 0.1, 0.08), o.hair, 0, -0.14, 0.15)); // beard
+      const haft = part(new THREE.BoxGeometry(0.06, 0.66, 0.06), 0x8a5a34, 0, 0.6, -0.17); // axe across the back
+      haft.rotation.z = 0.5;
+      const blade = part(new THREE.BoxGeometry(0.2, 0.14, 0.05), 0xb9c2cc, -0.2, 0.9, -0.17);
+      blade.rotation.z = 0.5;
+      this.body.add(haft, blade);
     }
   }
 

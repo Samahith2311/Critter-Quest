@@ -1,6 +1,6 @@
 import { PARTY_SIZE } from './collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
-import { BADGES, canWalk, MAPS, START, STEP, type Location, type Warp } from './world';
+import { BADGES, canWalk, mapFor, MAPS, START, STEP, warpAt, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
 const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
@@ -122,21 +122,26 @@ function playerFrom(raw: unknown, version: number): Player {
   };
 }
 
-/** The saved tile, or the nearest free way into that map when a map change has since blocked it. */
-function standingSpot(map: string, x: number, y: number): { map: string; x: number; y: number } {
-  if (canWalk(MAPS[map], x, y)) return { map, x, y };
+/**
+ * The saved tile, or the nearest free way into that map when a map change has since blocked it. A warp counts as
+ * blocked: no game saves on one, because stepping onto it leaves the map.
+ */
+function standingSpot(map: string, x: number, y: number, badges: string[]): { map: string; x: number; y: number } {
+  const here = mapFor(map, badges); // the badges decide where a road guard stands
+  const free = (x: number, y: number) => canWalk(here, x, y) && !warpAt(here, x, y);
+  if (free(x, y)) return { map, x, y };
   const far = (way: Warp) => Math.abs(way.tx - x) + Math.abs(way.ty - y);
   const [way] = Object.values(MAPS)
     .flatMap((from) => from.warps)
-    .filter((warp) => warp.to === map && canWalk(MAPS[map], warp.tx, warp.ty))
+    .filter((warp) => warp.to === map && free(warp.tx, warp.ty))
     .sort((a, b) => far(a) - far(b));
   return way ? { map, x: way.tx, y: way.ty } : START;
 }
 
-function locationFrom(raw: unknown): Location {
+function locationFrom(raw: unknown, badges: string[]): Location {
   check(isObject(raw) && known(MAPS, raw.map) && isInt(raw.x, 0, 999) && isInt(raw.y, 0, 999), 'location');
   check(known(STEP, raw.facing), 'facing');
-  return { ...standingSpot(raw.map, raw.x, raw.y), facing: raw.facing as Location['facing'] };
+  return { ...standingSpot(raw.map, raw.x, raw.y, badges), facing: raw.facing as Location['facing'] };
 }
 
 /** The saved game, or null when there is none or it does not pass every check. */
@@ -144,7 +149,8 @@ export function readSave(store: SaveStore | null): { player: Player; where: Loca
   try {
     const raw: unknown = JSON.parse(store?.getItem(SAVE_KEY) ?? 'null');
     check(isObject(raw) && isInt(raw.version, 1, VERSION), 'version'); // a newer game's save is not ours to read
-    return { player: playerFrom(raw.player, raw.version), where: locationFrom(raw.where) };
+    const player = playerFrom(raw.player, raw.version);
+    return { player, where: locationFrom(raw.where, player.badges) };
   } catch {
     return null;
   }

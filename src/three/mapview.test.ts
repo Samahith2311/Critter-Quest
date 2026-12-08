@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { MAPS, type GameMap } from '../logic/world';
+import { mapFor, MAPS, type GameMap } from '../logic/world';
 import { buildMap } from './mapview';
+import { outfitOf } from './people';
 import { THEMES, themeFor } from './themes';
 
 /** A small coast: a row of rocks, a shut door with something to read, and a signpost. */
@@ -39,6 +40,14 @@ describe('map drawing', () => {
     expect(THEMES.driftquay.title).toBe('Driftquay');
     expect(THEMES.driftquayRest).toBe(THEMES.rest);
     expect(THEMES.driftquayShop).toBe(THEMES.shop);
+  });
+
+  it('dresses Woodcutter Osk as a woodcutter, on either side of the road', () => {
+    for (const badges of [[], ['gale']]) {
+      const npcs = mapFor('route', badges).npcs;
+      const osk = npcs.findIndex((n) => n.gate);
+      expect(outfitOf(npcs[osk], osk)).toBe('woodcutter');
+    }
   });
 
   it.each(Object.keys(MAPS))('frees every geometry and material of %s when it is left', (id) => {

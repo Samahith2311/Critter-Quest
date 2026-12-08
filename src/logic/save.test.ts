@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
 import { buy } from './shop';
 import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
-import { MAPS, START, type Location } from './world';
+import { canWalk, mapFor, MAPS, START, warpAt, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
 
@@ -296,6 +296,65 @@ describe('save and load', () => {
     expect(keys.size).toBe(0); // the probe cleans up after itself
     expect(canSave(denied)).toBe(false);
     expect(canSave(null)).toBe(false);
+  });
+});
+
+describe('positions on the Phase B maps', () => {
+  it.each(['marram', 'driftquay', 'driftquayRest', 'driftquayShop'])('keeps a place on %s', (map) => {
+    const way = Object.values(MAPS).flatMap((from) => from.warps).find((warp) => warp.to === map)!;
+    const there: Location = { map, x: way.tx, y: way.ty, facing: 'up' };
+    const store = memory();
+    saveGame(store, { ...sample(), beaten: ['marram-ebba'] }, there);
+    const loaded = readSave(store)!;
+    expect(loaded.where).toEqual(there);
+    expect(loaded.player.beaten).toEqual(['marram-ebba']);
+  });
+});
+
+/** Fernway Route as it was before the road north opened. */
+const FERNWAY_BEFORE = [
+  'TTTTTTTTTTTTTTTT', 'T....S.........T', 'T.;;;;....;;;..T', 'T.;;;;....;;;..T', 'T.....TTTTTTTTTT',
+  'T.,,,,,,.......T', 'T.,....,.;;;;;.T', 'T.,....,.;;;;;.T', 'TTTTT..,.;;;;;.T', 'T......,.......T',
+  'T.;;;;.,.......T', 'T.;;;;.,,,,,...T', 'T.;;;;.....,...T', 'T..........,.TTT', 'TTTTTTT;;..,...T',
+  'T......;;..,...T', 'T..WWW.;;..,...T', 'T..WWW.,,,,,...T', 'T......,,......T', 'TTTTTTT,,TTTTTTT',
+];
+
+describe('saves from before the road north opened', () => {
+  const load = (tile: string, badges: string[]) => {
+    const [x, y] = tile.split(',').map(Number);
+    return reload((s) => {
+      s.where = { map: 'route', x, y, facing: 'left' };
+      s.player.badges = badges;
+    })!.where;
+  };
+
+  it('knows every tile that changed: the ground itself, and where Woodcutter Osk now stands', () => {
+    const ground = MAPS.route.rows.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === FERNWAY_BEFORE[y][x] ? [] : [`${x},${y}`])));
+    expect(MAPS.route.rows).toHaveLength(FERNWAY_BEFORE.length);
+    expect(ground.sort()).toEqual(['6,1', '7,0', '7,1', '8,1']);
+    const osk = MAPS.route.npcs.find((n) => n.gate)!;
+    expect([`${osk.x},${osk.y}`, `${osk.gate!.x},${osk.gate!.y}`]).toEqual(['7,1', '8,2']);
+  });
+
+  it.each([
+    // saved tile, where it loads without the badge, where it loads with it
+    ['7,0', '7,18', '7,1'],
+    ['6,1', '7,18', '7,1'],
+    ['7,1', '7,18', '7,1'],
+    ['8,1', '8,18', '7,1'],
+    ['8,2', '8,2', '7,1'],
+  ])('repairs a save on %s', (tile, closed, opened) => {
+    for (const [badges, expected] of [[[], closed], [['gale'], opened]] as const) {
+      const where = load(tile, [...badges]);
+      expect(`${where.x},${where.y}`, `badges ${badges}`).toBe(expected);
+      const map = mapFor('route', [...badges]);
+      expect(canWalk(map, where.x, where.y) && !warpAt(map, where.x, where.y)).toBe(true);
+    }
+  });
+
+  it('repairs a version 1 save, reading its badge first', () => {
+    const where = readSave(holding({ ...v1Badge, where: { map: 'route', x: 8, y: 2, facing: 'down' } }))!.where;
+    expect(where).toEqual({ map: 'route', x: 7, y: 1, facing: 'down' });
   });
 });
 

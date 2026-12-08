@@ -4,7 +4,7 @@ import { input, type Direction } from '../input';
 import { keeperTeam } from '../logic/battle';
 import { healParty, pickWild, player } from '../logic/creature';
 import {
-  canWalk, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Npc, type Warp,
+  canWalk, mapFor, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Npc, type Warp,
 } from '../logic/world';
 import { Ambient, shaderTime } from './ambient';
 import { Effects } from './fx';
@@ -20,8 +20,11 @@ const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: '
 const CAMERA_HEIGHT = 10; // equal height and distance: a 45 degree look down
 const CAMERA_BACK = 10;
 const DOOR_OPEN = 1.9; // radians: doors swing inward
-/** The Rest House and the shop keep the town's song. */
-const SONG: Record<string, SongName> = { town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall' };
+/** Rest Houses and shops keep the town's song. Marram Path and Driftquay borrow the route and town songs for now. */
+const SONG: Record<string, SongName> = {
+  town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
+  marram: 'route', driftquay: 'town', driftquayRest: 'town', driftquayShop: 'town',
+};
 
 /** What the world asks of the rest of the game. */
 export interface WorldHost {
@@ -31,7 +34,7 @@ export interface WorldHost {
 
 /**
  * The 3D overworld: builds the current map, moves the hero tile by tile, and lets the camera follow.
- * The rules (walls, warps, encounters, dialogue, Keepers) are the same as in the 2D game and come from src/logic.
+ * The rules (walls, warps, encounters, dialogue, Keepers) come from src/logic.
  */
 export class World3D {
   private readonly scene = new THREE.Scene();
@@ -98,7 +101,7 @@ export class World3D {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Shows the world at a place. `message` is read out first, like the 2D game's arrival text. */
+  /** Shows the world at a place. `message` is read out first. */
   enter(where: Partial<Location> & { message?: string }, firstTime = true): void {
     const { message, ...at } = where;
     this.location = { ...(at.map ? (at as Location) : START) };
@@ -155,7 +158,7 @@ export class World3D {
     }
     this.background?.dispose();
 
-    this.map = MAPS[this.location.map];
+    this.map = mapFor(this.location.map, player.badges); // road guards stand where the player's badges put them
     this.theme = themeFor(this.location.map);
     this.view = buildMap(this.location.map, this.map, this.theme);
     this.scene.add(this.view.group);
@@ -287,7 +290,7 @@ export class World3D {
     this.hero.face(facing);
   }
 
-  // ---------- the same rules as the 2D world ----------
+  // ---------- the world's rules ----------
 
   private openMenu(): void {
     this.busy = true;

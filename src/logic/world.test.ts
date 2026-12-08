@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS, SPECIES } from './creature';
-import { BADGES, canWalk, MAPS, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
+import {
+  BADGES, canWalk, mapFor, MAPS, npcAt, signAt, START, startsEncounter, STEP, tileAt, warpAt, type GameMap,
+} from './world';
 
 const maps = Object.entries(MAPS);
+/** Every map as a player holding every badge finds it, with no road still guarded. */
+const open = maps.map(([id]) => [id, mapFor(id, Object.keys(BADGES))] as const);
 const directions = Object.keys(STEP);
 
 /** Every tile a player can walk to from (x, y), as "x,y". */
@@ -28,8 +32,15 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has a town, a route, a hall, a Rest House and a shop', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['hall', 'rest', 'route', 'shop', 'town']);
+  it('has two towns and two routes, with their Rest Houses, shops and one Trial Hall', () => {
+    expect(Object.keys(MAPS).sort())
+      .toEqual(['driftquay', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town']);
+  });
+
+  it('has a way back for every way through', () => {
+    for (const [id, map] of maps) {
+      for (const warp of map.warps) expect(MAPS[warp.to].warps.some((w) => w.to === id), `${id} to ${warp.to}`).toBe(true);
+    }
   });
 
   it('has Keepers with real teams, unique ids and one badge', () => {
@@ -51,8 +62,9 @@ describe('map data', () => {
 
   it('has a nurse, a clerk and a door to each', () => {
     const roles = maps.flatMap(([id, map]) => map.npcs.filter((n) => n.role).map((n) => `${id}:${n.role}`));
-    expect(roles.sort()).toEqual(['rest:nurse', 'shop:clerk']);
+    expect(roles.sort()).toEqual(['driftquayRest:nurse', 'driftquayShop:clerk', 'rest:nurse', 'shop:clerk']);
     for (const id of ['rest', 'shop']) expect(MAPS.town.warps.some((w) => w.to === id)).toBe(true);
+    for (const id of ['driftquayRest', 'driftquayShop']) expect(MAPS.driftquay.warps.some((w) => w.to === id)).toBe(true);
   });
 
   it('gives every clerk a stock of real items, and the Mosswick shop its first three', () => {
@@ -63,6 +75,8 @@ describe('map data', () => {
       for (const id of stock!) expect(ITEMS[id], id).toBeDefined();
     }
     expect(MAPS.shop.npcs.find((n) => n.role === 'clerk')!.stock).toEqual(['snare', 'tonic', 'bigTonic']);
+    expect(MAPS.driftquayShop.npcs.find((n) => n.role === 'clerk')!.stock)
+      .toEqual(['snare', 'tonic', 'bigTonic', 'braidSnare', 'wakeSalts']);
   });
 
   it.each(maps)('%s is a rectangle of known tiles that fills the screen', (_, map) => {
@@ -70,21 +84,21 @@ describe('map data', () => {
     expect(map.rows[0].length).toBeGreaterThanOrEqual(10);
     for (const row of map.rows) {
       expect(row).toHaveLength(map.rows[0].length);
-      expect(row).toMatch(/^[.,;TWRHDSFBPM]+$/);
+      expect(row).toMatch(/^[.,;TWRHDSFBPMK]+$/);
     }
   });
 
-  it.each(maps)('%s has warps that land on a free tile', (_, map) => {
+  it.each(open)('%s has warps that land on a free tile', (_, map) => {
     for (const warp of map.warps) {
       expect(canWalk(map, warp.x, warp.y), `warp ${warp.x},${warp.y}`).toBe(true);
-      const target = MAPS[warp.to];
+      const target = mapFor(warp.to, Object.keys(BADGES));
       expect(canWalk(target, warp.tx, warp.ty), `target of ${warp.x},${warp.y}`).toBe(true);
       expect(warpAt(target, warp.tx, warp.ty)).toBeUndefined();
       expect(directions).toContain(warp.facing);
     }
   });
 
-  it.each(maps)('%s lets every arrival reach each warp, sign and person', (id, map) => {
+  it.each(open)('%s lets every arrival reach each warp, sign and person', (id, map) => {
     for (const from of arrivals(id)) {
       const seen = reachable(map, from.x, from.y);
       for (const warp of map.warps) expect(seen.has(`${warp.x},${warp.y}`), `warp ${warp.x},${warp.y}`).toBe(true);
@@ -96,7 +110,9 @@ describe('map data', () => {
   });
 
   it.each(maps)('%s puts people on open ground and gives every door a use', (_, map) => {
-    for (const npc of map.npcs) expect('.,;F').toContain(tileAt(map, npc.x, npc.y));
+    for (const npc of map.npcs) {
+      for (const spot of [npc, ...(npc.gate ? [npc.gate] : [])]) expect('.,;F').toContain(tileAt(map, spot.x, spot.y));
+    }
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
         if (tile === 'S') expect(map.signs.some((s) => s.x === x && s.y === y), `sign ${x},${y}`).toBe(true);
@@ -107,6 +123,62 @@ describe('map data', () => {
 
   it.each(maps)('%s has something to say on every sign and person', (_, map) => {
     for (const { text } of [...map.signs, ...map.npcs]) expect(text.length, text).toBeGreaterThan(0);
+  });
+});
+
+describe('the road north of Fernway', () => {
+  const south = { x: 7, y: 18 };
+  const through = (badges: string[]) => reachable(mapFor('route', badges), south.x, south.y).has('7,0');
+
+  it('is closed without the Gale Badge and open with it', () => {
+    expect(warpAt(MAPS.route, 7, 0)!.to).toBe('marram');
+    expect(through([])).toBe(false);
+    expect(through(['gale'])).toBe(true);
+  });
+
+  it('has Woodcutter Osk say why before, and wave the player on after', () => {
+    expect(npcAt(mapFor('route', []), 7, 1)!.text).toContain('WITHOUT THE GALE BADGE');
+    expect(npcAt(mapFor('route', ['gale']), 7, 1)).toBeUndefined();
+    expect(npcAt(mapFor('route', ['gale']), 8, 2)!.text).toContain('MARRAM PATH NORTH TO DRIFTQUAY');
+    expect(npcAt(MAPS.route, 7, 1), 'the stored map is untouched').toBeDefined();
+  });
+});
+
+/** The lowest level in the second Trial Hall, which arrives in Phase C (see PLAN.md). */
+const SECOND_HALL_LEVEL = 17;
+
+describe('Marram Path', () => {
+  const { wild, npcs, encounterRate } = MAPS.marram ?? { wild: [], npcs: [], encounterRate: 0 };
+  const fernwayTop = Math.max(...MAPS.route.wild!.map((w) => w.max));
+
+  it('has the five creatures of its Field Guide hints, with Glimbuoy rare', () => {
+    expect(Object.fromEntries(wild!.map((w) => [w.species, w.weight])))
+      .toEqual({ tidecap: 27, sedgit: 28, whiffet: 24, flintling: 18, glimbuoy: 3 });
+    expect(encounterRate).toBeGreaterThan(0);
+  });
+
+  it('has Keepers Ebba, Isla and Corm', () => {
+    expect(npcs.flatMap((n) => (n.keeper ? [n.keeper.name] : []))).toEqual(['Keeper Ebba', 'Keeper Isla', 'Keeper Corm']);
+  });
+
+  it('is tougher than Fernway and easier than the second Trial Hall', () => {
+    const levels = [...wild!.flatMap((w) => [w.min, w.max]), ...npcs.flatMap((n) => n.keeper?.team.map(([, at]) => at) ?? [])];
+    expect(Math.min(...levels)).toBeGreaterThan(fernwayTop);
+    expect(Math.max(...levels)).toBeLessThan(SECOND_HALL_LEVEL);
+  });
+});
+
+describe('Driftquay', () => {
+  it('keeps its Trial Hall shut, with Skerry and Nell talking beside the door', () => {
+    const town = MAPS.driftquay;
+    expect(tileAt(town, 6, 5)).toBe('D');
+    expect(warpAt(town, 6, 5)).toBeUndefined();
+    expect(signAt(town, 6, 5)!.text).toContain('SHUT');
+    for (const name of ['SKERRY', 'NELL']) {
+      const npc = town.npcs.find((n) => n.text.includes(`I'M ${name}`))!;
+      expect(npc.keeper ?? npc.role, name).toBeUndefined();
+      expect(Math.abs(npc.x - 6) + Math.abs(npc.y - 5), name).toBeLessThanOrEqual(4);
+    }
   });
 });
 

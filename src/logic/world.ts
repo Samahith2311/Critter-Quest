@@ -8,8 +8,10 @@ export interface Sign { x: number; y: number; text: string }
 export interface Keeper { id: string; name: string; team: [string, number][]; prize: number; badge?: string; after: string }
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
 export const BADGES: Record<string, string> = { gale: 'Gale' };
-/** A Keeper battles, a nurse heals the team and a clerk opens the shop. */
-export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[] } // stock: the item ids a clerk sells
+/** Someone guarding a road: once the player holds `badge` they stand here instead, and say this. */
+export interface Gate { badge: string; x: number; y: number; facing: Direction; text: string }
+/** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */
+export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[]; gate?: Gate }
 export interface GameMap {
   rows: string[]; // one character per tile; see three/layout.ts and three/mapview.ts
   encounterRate: number;
@@ -44,6 +46,17 @@ const at = <T extends { x: number; y: number }>(list: T[], x: number, y: number)
 export const warpAt = (map: GameMap, x: number, y: number) => at(map.warps, x, y);
 export const signAt = (map: GameMap, x: number, y: number) => at(map.signs, x, y);
 export const npcAt = (map: GameMap, x: number, y: number) => at(map.npcs, x, y);
+
+/** The map as this player finds it: anyone guarding a road has stepped aside if the player holds their badge. */
+export function mapFor(id: string, badges: string[]): GameMap {
+  const map = MAPS[id];
+  const npcs = map.npcs.map((npc) => {
+    if (!npc.gate || !badges.includes(npc.gate.badge)) return npc;
+    const { x, y, facing, text } = npc.gate;
+    return { ...npc, x, y, facing, text };
+  });
+  return { ...map, npcs };
+}
 
 export function canWalk(map: GameMap, x: number, y: number): boolean {
   return WALKABLE.includes(tileAt(map, x, y)) && !npcAt(map, x, y) && !signAt(map, x, y);
