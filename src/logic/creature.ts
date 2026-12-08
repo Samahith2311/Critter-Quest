@@ -13,6 +13,7 @@ export interface Species {
   xpYield: number;
   evolves?: { level: number; into: string };
   entry: string; // Field Guide text
+  habitat: string; // Field Guide hint for a creature not met yet
 }
 /** The fallback move has no type (always neutral) and never runs out. */
 export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }

@@ -245,7 +245,7 @@ export class StorageScreen implements Screen {
   }
 }
 
-/** All nine creatures: caught ones in 3D with their entry, the rest as silhouettes. */
+/** Every creature: caught ones in 3D with their entry, the rest as silhouettes. */
 export class GuideScreen implements Screen {
   readonly root: HTMLElement;
   private readonly nav: Nav;
@@ -283,12 +283,12 @@ export class GuideScreen implements Screen {
     const caught = player.caught.includes(id);
     const seen = caught || player.seen.includes(id);
     preview(this.host, id, !caught);
-    const { name, type, entry } = SPECIES[id];
+    const { name, type, entry, habitat } = SPECIES[id];
     this.detail.replaceChildren();
     const head = el('div', 's-line');
     head.append(el('span', 's-label', seen ? name : 'Not met yet'));
     if (seen) head.append(typeChip(type));
-    this.detail.append(head, el('p', 's-text', caught ? entry : seen ? 'Catch one to learn more.' : 'Find it on Fernway Route.'));
+    this.detail.append(head, el('p', 's-text', caught ? entry : seen ? 'Catch one to learn more.' : habitat));
   }
 
   update(): void {

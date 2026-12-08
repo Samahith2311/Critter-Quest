@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCreature, player, resetPlayer } from '../../logic/creature';
+import { createCreature, player, resetPlayer, SPECIES } from '../../logic/creature';
 import { SAVE_KEY } from '../../logic/save';
 import { sound } from '../../tools';
 import { getQuality } from '../quality';
 import type { Host } from './manager';
-import { SaveScreen, StorageScreen } from './menu';
+import { GuideScreen, SaveScreen, StorageScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { ShopScreen } from './shop';
 
@@ -81,6 +81,27 @@ describe('shop screen', () => {
     rows(shop.root)[0].click();
     expect(note(shop.root)).toBe('You already carry enough.');
     expect(player.bag.snare).toBe(99);
+  });
+});
+
+describe('Field Guide screen', () => {
+  const tiles = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('.s-tile')];
+  const detail = (root: HTMLElement) => root.querySelector('.s-detail')!.textContent;
+
+  it('lists every creature once and counts them', () => {
+    const guide = mount(new GuideScreen(fakeHost(), vi.fn()));
+    expect(tiles(guide.root)).toHaveLength(Object.keys(SPECIES).length);
+    expect(note(guide.root)).toBe(`Seen 0 · Caught 0 of ${Object.keys(SPECIES).length}`);
+  });
+
+  it('hints where an unmet creature lives, and reads out the entry once it is caught', () => {
+    const [first, second] = Object.keys(SPECIES);
+    player.seen = [second];
+    player.caught = [second];
+    const guide = mount(new GuideScreen(fakeHost(), vi.fn()));
+    expect(detail(guide.root)).toBe(`Not met yet${SPECIES[first].habitat}`);
+    tiles(guide.root)[1].dispatchEvent(new Event('pointerenter'));
+    expect(detail(guide.root)).toContain(SPECIES[second].entry);
   });
 });
 
