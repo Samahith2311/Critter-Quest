@@ -51,7 +51,7 @@ Goal: a colourful low-poly 3D browser game with HTML/CSS screens. Rules, data, s
 - **Stage 4a (done):** look and feel. Overworld life (`src/three/ambient.ts`: rippling water, swaying grass and tree crowns, drifting cloud shade, floating motes; footstep dust, idle people who look around and wave, doors that swing open). A short glow (bloom) on the Snare, catch, level-up and evolution moments in high quality only (`Gfx.glow`). Each of the 16 moves has its own shot, trail and landing (`LOOKS` in `src/three/fx.ts`; the battle `fx` hint now carries the move id), and Keepers throw out their critters. Audio: a synthesised cry per creature and looping songs for the title, town, route, Trial Hall, battle and victory with crossfades (`src/audio/songs.ts` holds the data, `sound.ts` plays it). Performance: low quality has no antialiasing or shadows and draws at three quarters resolution; if the game stays under 30 fps for 5 seconds in high quality it switches to low once and says so.
 - **Stage 4b (done):** phones: the HTML screens and the battle screen size themselves by the game area (container queries), so they fit at 390x800 portrait and 800x390 landscape between the touch pads; a stacked battle layout on small areas; a turn-sideways hint in portrait; no text selection or long-press menu over the game. Robustness: a message when WebGL 2 is missing, a note while a lost WebGL context comes back, a warning when saving is blocked and a clear message when storage is full; key presses are queued (one per frame, in order); no audio exists before the first click, tap or key. Saves are unchanged (version 1), with a hand-written first-release save in the tests. Tests: DOM tests with happy-dom for the shop, storage, save and settings screens, and a Playwright smoke test (`npm run test:e2e`) that plays the production build. Production: dev hooks are dev-only and absent from `dist`, link-preview meta tags with a picture of our starters (`SITE_URL` makes its address absolute), licences in `public/LICENSES.md`.
 
-## Expansion 1 (proposed 2026-12-08, awaiting approval)
+## Expansion 1 (approved 2026-12-08)
 
 Targets: 2 towns, 2 routes, 2 Trial Halls, 18 creatures (3 starters), 4 types, 28 moves, 2 new items. Every rule in `CLAUDE.md` still applies: original content only, pixel ratio capped at 2, the quality option, dispose on map change, 60 fps, and no downloaded models, textures, sounds or fonts.
 
@@ -65,12 +65,13 @@ Each phase ends with `npm test`, `npm run build`, `npm run test:e2e`, play-test 
 - **A lost battle always returns the player to Mosswick.** This needs to be the last Rest House used.
 - **Some old saves would be thrown away by later changes.** The loader rejects the whole save if HP or move uses exceed today's maximum, or if the saved tile is no longer walkable. Balance or map changes could trigger either.
 
-### Choices for the user (recommendation first)
+### Decisions (approved 2026-12-08)
 
-1. **Phase A scope:** include the minimum models, cries, move effects and revive code, split into A1-A3. The alternative, placeholder models and looser tests, means doing the art work twice.
-2. **Gating:** the road north of Fernway stays closed until the Gale Badge. It lands in Phase B, when the road opens, not in Phase C, so no build has an ungated Route 2. A level cap is the alternative; it complicates XP and affects saves already above the cap.
-3. **Ending:** the ending and credits move from the Gale Badge to the second badge. Beating Leader Fenn gets a short celebration. The alternative keeps the ending where it is and adds a second, shorter one.
+1. **Phase A scope:** it includes the minimum models, cries, move effects and revive code, split into A1-A3.
+2. **Gating:** the road north of Fernway stays closed until the Gale Badge. The gate is built in Phase B, when the road opens, so no build has an ungated Route 2. There is no level cap.
+3. **Ending:** the ending and credits move from the Gale Badge to the Anchor Badge. Beating Leader Fenn gets a short celebration. A test pins this change so it stays deliberate.
 4. **Second Trial Hall type:** Brine. Moss counters it, and Route 2 has a Moss creature so every starter has an answer.
+5. **Names:** approved subject to an online check of every new name. A clash or near-clash gets a proposed replacement, approved before the name goes into code.
 
 ### Saves
 
@@ -101,10 +102,10 @@ Play-test: use a dev-only hook (absent from `dist`) to add the items, then try e
 **A3. Creatures.** 9 species, their models and cries, Field Guide habitat hints, and a gallery that reaches all 18. The four new lines evolve at 18. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
 Play-test: check each model at `/?gallery` and scroll the whole Field Guide. The new creatures cannot be caught yet.
 
-**B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, respawn, save round trip on the new maps.
+**B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, save round trip on the new maps, and that a lost battle returns the player to the last Rest House used (Mosswick only when no other has been used).
 Play-test: without the badge the road is closed; with it, walk to Driftquay, battle, catch, shop, rest, lose once, and check frame rate in both quality settings after several map changes.
 
-**C. Second Trial Hall.** Leader (team levels 20-22), two hall Keepers (17-18), the second badge, the Badges screen, and the ending change. Tests: badge awards, ending condition, Badges screen.
+**C. Second Trial Hall.** Leader (team levels 20-22), two hall Keepers (17-18), the second badge, the Badges screen, and the ending change. Tests: badge awards, the Badges screen, and that the Anchor Badge starts the ending while the Gale Badge does not.
 Play-test: win the hall, see the badge and the ending, reload and check both badges remain.
 
 **D. Way Chart, rematches, side quests.** The Way Chart travels from outdoors to the Rest House of any visited town. After the second badge, beaten Keepers offer a rematch with higher levels. Three side quests, listed on a Tasks screen:
@@ -118,9 +119,26 @@ Play-test: travel both ways, rematch one Keeper, finish all three quests, save a
 **E. Balance, music, smoke test.** Tune levels, XP, prizes and prices using the formulas. Compose songs for Marram Path, Driftquay and the second hall. Extend the smoke test: load a version 1 save, pass the gate, reach Driftquay, buy a new item, open Badges and the Way Chart. Update the README, landing page and meta text, and repeat the originality and frame-rate checks.
 Play-test: a full run from New Game to the ending on a laptop and a phone.
 
-### Proposed names (not approved)
+### Names (approved subject to the check below)
 
-Checked from memory only, not searched online.
+#### Online check (2026-12-08)
+
+Every name was searched as bare words. Bare words mostly return dictionary results, so a clean search does not prove that no game uses a name.
+
+Clashes and near-clashes. The replacements were searched the same way and **await approval**; the tables below still show the original names.
+
+| Name | Clash | Proposed replacement |
+| --- | --- | --- |
+| Tempest Ring | a Dungeons & Dragons magic item has this name | Roaring Gyre |
+| Spring Tide | close to the Pokémon move "Springtide Storm" (known, not from the search) | Flood Crest |
+| Old Quill | close to Marvel's "Old Man Quill" (known, not from the search) | Old Pennock |
+| Woodcutter Hobb | characters called Hobb in RuneScape and A Song of Ice and Fire | Woodcutter Osk |
+| Keeper Rook | characters called Rook in several franchises | Keeper Corm |
+| Keeper Pim | Pim is the lead of the cartoon Smiling Friends | Keeper Ebba |
+
+No franchise clash found for the rest. Minor overlaps that are kept: Tidecap (a finance firm's domain), Whiffet (an old word for a small dog or an insignificant person), Flintmail (a mail software package), Pod Pop (a podcast app), and ordinary words or given names such as Isla, Nell, Hollis, Mab, Oriel and Skerry.
+
+#### Lists
 
 | Creature | Type | Evolves into | Look |
 | --- | --- | --- | --- |
