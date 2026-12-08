@@ -56,7 +56,7 @@ export interface Player {
   seen: string[]; // species ids, for the Field Guide
   caught: string[];
   money: number; // coins
-  badge: boolean; // the Trial Hall badge
+  badges: string[]; // ids of the Trial Hall badges won; see BADGES in world.ts
   beaten: string[]; // ids of the Keepers already beaten
 }
 
@@ -92,7 +92,7 @@ const freshPlayer = (): Player => ({
   seen: [],
   caught: [],
   money: 100,
-  badge: false,
+  badges: [],
   beaten: [],
 });
 

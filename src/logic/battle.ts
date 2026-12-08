@@ -2,7 +2,7 @@ import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward, type 
 import {
   createCreature, ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player, type TypeId,
 } from './creature';
-import type { Keeper } from './world';
+import { BADGES, type Keeper } from './world';
 
 const CRIT_CHANCE = 1 / 16;
 const SAME_TYPE_BONUS = 1.5;
@@ -40,7 +40,7 @@ export interface BattleEvent {
 }
 
 /** A Keeper's creatures still waiting behind the one in the ring. */
-export interface KeeperSide { id: string; name: string; rest: Creature[]; prize: number; badge?: boolean }
+export interface KeeperSide { id: string; name: string; rest: Creature[]; prize: number; badge?: string }
 
 export interface Battle {
   player: Player;
@@ -160,8 +160,8 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
         player.beaten.push(keeper.id);
         say(`${keeper.name} pays you ${keeper.prize} coins.`);
         if (keeper.badge) {
-          player.badge = true;
-          say('You earned the Gale Badge!');
+          if (!player.badges.includes(keeper.badge)) player.badges.push(keeper.badge);
+          say(`You earned the ${BADGES[keeper.badge]} Badge!`);
         }
       }
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from './creature';
-import { canWalk, MAPS, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
+import { BADGES, canWalk, MAPS, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
 
 const maps = Object.entries(MAPS);
 const directions = Object.keys(STEP);
@@ -35,7 +35,8 @@ describe('map data', () => {
   it('has Keepers with real teams, unique ids and one badge', () => {
     const keepers = maps.flatMap(([, map]) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
     expect(new Set(keepers.map((k) => k.id)).size).toBe(keepers.length);
-    expect(keepers.filter((k) => k.badge)).toHaveLength(1);
+    expect(keepers.flatMap((k) => (k.badge ? [k.badge] : []))).toEqual(['gale']);
+    expect(Object.keys(BADGES)).toEqual(['gale']);
     for (const { name, team, prize, after } of keepers) {
       expect(team.length, name).toBeGreaterThan(0);
       expect(team.length, name).toBeLessThanOrEqual(6);

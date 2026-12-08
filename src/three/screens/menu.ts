@@ -2,7 +2,7 @@ import { playBlip, playBump, playConfirm } from '../../audio/sound';
 import { deposit, makeLead, PARTY_SIZE, withdraw } from '../../logic/collection';
 import { type Creature, ITEMS, MOVES, player, SPECIES, xpAt } from '../../logic/creature';
 import { browserStore, saveGame } from '../../logic/save';
-import type { Location } from '../../logic/world';
+import { BADGES, type Location } from '../../logic/world';
 import { themeFor } from '../themes';
 import type { Host } from './manager';
 import { SettingsScreen } from './settings';
@@ -64,7 +64,7 @@ export class PauseMenu implements Screen {
       list.append(b);
       return b;
     });
-    const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length} · Badge ${player.badge ? 'Gale' : 'none'}`);
+    const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length} · Badge ${player.badges.map((id) => BADGES[id]).join(', ') || 'none'}`);
     body.append(list, info, el('p', 's-hint', 'X or Esc to close'));
     this.nav = new Nav({
       onPick: (i) => {

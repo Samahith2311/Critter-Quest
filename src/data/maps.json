@@ -98,7 +98,7 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": true, "after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
+      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": "gale", "after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
       { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" },
       { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-bram", "name": "Keeper Bram", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
     ]

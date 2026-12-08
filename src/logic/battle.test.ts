@@ -17,7 +17,7 @@ const newPlayer = (...ids: string[]): Player => ({
   seen: [],
   caught: [],
   money: 0,
-  badge: false,
+  badges: [],
   beaten: [],
 });
 
@@ -241,10 +241,10 @@ describe('menu cursor', () => {
 });
 
 describe('Keeper battles', () => {
-  const keeper = (badge?: boolean) => keeperTeam({
+  const keeper = (badge?: string) => keeperTeam({
     id: 'k', name: 'Keeper Test', team: [['pipwing', 4], ['pipwing', 4]], prize: 40, badge, after: '',
   });
-  const start = (badge?: boolean) => {
+  const start = (badge?: string) => {
     const player = newPlayer('brinny');
     const { foe, keeper: side } = keeper(badge);
     return { player, battle: startBattle(player, foe, side) };
@@ -264,14 +264,14 @@ describe('Keeper battles', () => {
   });
 
   it('pays the prize and records the win only after the last creature', () => {
-    const { player, battle } = start(true);
+    const { player, battle } = start('gale');
     battle.foe.hp = 1;
     takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
-    expect(player).toMatchObject({ money: 0, beaten: [], badge: false });
+    expect(player).toMatchObject({ money: 0, beaten: [], badges: [] });
     battle.foe.hp = 1;
     const log = takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
     expect(battle.outcome).toBe('won');
-    expect(player).toMatchObject({ money: 40, beaten: ['k'], badge: true });
+    expect(player).toMatchObject({ money: 40, beaten: ['k'], badges: ['gale'] });
     expect(log.at(-1)?.text).toBe('You earned the Gale Badge!');
   });
 
@@ -280,7 +280,7 @@ describe('Keeper battles', () => {
     battle.keeper!.rest.length = 0;
     battle.foe.hp = 1;
     takeTurn(battle, { kind: 'move', move: 'saltSpit' }, high);
-    expect(player).toMatchObject({ money: 40, beaten: ['k'], badge: false });
+    expect(player).toMatchObject({ money: 40, beaten: ['k'], badges: [] });
   });
 
   it('does not allow running or catching, and costs no turn', () => {

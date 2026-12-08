@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
 import { buy } from './shop';
-import { createCreature, player as livePlayer, resetPlayer, type Player } from './creature';
+import { createCreature, MOVES, player as livePlayer, resetPlayer, type Player } from './creature';
 import { START, type Location } from './world';
+import v1Badge from './fixtures/save-v1-badge.json';
+import v1NewGame from './fixtures/save-v1-new-game.json';
 
 const memory = (): SaveStore & { data: Record<string, string> } => {
   const data: Record<string, string> = {};
@@ -20,11 +22,14 @@ const sample = (): Player => {
     seen: ['kindlet', 'pipwing', 'mossop'],
     caught: ['kindlet', 'pipwing'],
     money: 321,
-    badge: true,
+    badges: ['gale'],
     beaten: ['route-wren', 'hall-fenn'],
   };
 };
 const where: Location = { map: 'route', x: 7, y: 10, facing: 'left' };
+
+/** A store that already holds this save. */
+const holding = (saved: unknown): SaveStore => ({ getItem: () => JSON.stringify(saved), setItem: () => undefined });
 
 /** Saves, lets `damage` break the stored JSON, and returns what a load makes of it. */
 const reload = (damage: (saved: any) => void) => {
@@ -42,7 +47,7 @@ describe('save and load', () => {
     const before = sample();
     expect(saveGame(store, before, where)).toBe('saved');
 
-    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badge: false, beaten: [] };
+    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [] };
     expect(loadGame(store, target)).toEqual(where);
     expect(target).toEqual(before);
     expect(target.party[0]).toMatchObject({ hp: 7, uses: { coalNip: 3 } });
@@ -56,7 +61,7 @@ describe('save and load', () => {
     loadGame(store, livePlayer);
     expect(livePlayer.money).toBe(321);
     resetPlayer();
-    expect(livePlayer).toMatchObject({ money: 100, badge: false, beaten: [], bag: { snare: 5 } });
+    expect(livePlayer).toMatchObject({ money: 100, badges: [], beaten: [], bag: { snare: 5 } });
   });
 
   it('finds nothing when there is no save, broken JSON or another version', () => {
@@ -71,8 +76,8 @@ describe('save and load', () => {
   it('has a version number, and will not read a save from a newer game or without one', () => {
     const store = memory();
     saveGame(store, sample(), where);
-    expect(JSON.parse(store.data[SAVE_KEY]).version).toBe(1);
-    for (const version of [2, 0, 1.5, '1', null]) expect(reload((s) => (s.version = version)), `${version}`).toBeNull();
+    expect(JSON.parse(store.data[SAVE_KEY]).version).toBe(2);
+    for (const version of [3, 0, 1.5, '2', null]) expect(reload((s) => (s.version = version)), `${version}`).toBeNull();
     expect(reload((s) => delete s.version)).toBeNull();
   });
 
@@ -94,7 +99,8 @@ describe('save and load', () => {
       (s) => (s.player.bag.snare = 'many'),
       (s) => (s.player.bag = []),
       (s) => (s.player.money = 'rich'),
-      (s) => (s.player.badge = 1),
+      (s) => (s.player.badges = 'gale'),
+      (s) => (s.player.badges = [1]),
       (s) => (s.player.beaten = [3]),
       (s) => (s.player.seen = [null]),
       (s) => (s.player.caught = 'kindlet'),
@@ -152,7 +158,7 @@ describe('save and load', () => {
     const store = memory();
     store.data[SAVE_KEY] = JSON.stringify({
       version: 1,
-      player: { ...sample(), beaten: ['route-ash', 'route-wren', 'hall-mica'] },
+      player: { ...sample(), badges: undefined, badge: true, beaten: ['route-ash', 'route-wren', 'hall-mica'] },
       where,
     });
     const target = sample();
@@ -177,7 +183,47 @@ describe('save and load', () => {
     const loaded = readSave({ getItem: () => firstRelease, setItem: () => undefined });
     expect(loaded?.where).toEqual({ map: 'route', x: 7, y: 10, facing: 'left' });
     expect(loaded?.player.party[0]).toMatchObject({ species: 'kindlet', level: 12, hp: 7, uses: { coalNip: 3 } });
-    expect(loaded?.player).toMatchObject({ money: 321, beaten: ['route-wren'], bag: { snare: 4, bigTonic: 2 } });
+    expect(loaded?.player).toMatchObject({ money: 321, badges: [], beaten: ['route-wren'], bag: { snare: 4, bigTonic: 2 } });
+  });
+
+  // The two fixtures were written by the version 1 game itself: one from its menu, one by its saveGame after
+  // beating every Keeper. Never regenerate them.
+  it.each([
+    ['a new game', v1NewGame, [] as string[]],
+    ['every Keeper beaten', v1Badge, ['gale']],
+  ])('migrates a version 1 save (%s) without losing anything', (_, fixture, badges) => {
+    const loaded = readSave(holding(fixture))!;
+    const { badge: _old, party, storage, ...rest } = fixture.player;
+    expect(loaded.where).toEqual(fixture.where);
+    expect(loaded.player).toMatchObject({ ...rest, badges });
+    expect(loaded.player).not.toHaveProperty('badge');
+    for (const [now, then] of [[loaded.player.party, party], [loaded.player.storage, storage]] as const) {
+      expect(now.map(({ species, level, xp, moves }) => ({ species, level, xp, moves })))
+        .toEqual(then.map(({ species, level, xp, moves }) => ({ species, level, xp, moves })));
+      now.forEach((creature, i) => {
+        expect(creature.hp).toBe(Math.min(then[i].hp, creature.maxHp));
+        for (const move of creature.moves) {
+          const saved = (then[i].uses as Record<string, number>)[move];
+          expect(creature.uses[move], move).toBe(Math.min(saved, MOVES[move].uses!));
+        }
+      });
+    }
+
+    const store = memory();
+    saveGame(store, loaded.player, loaded.where);
+    expect(JSON.parse(store.data[SAVE_KEY]).version).toBe(2);
+    expect(readSave(store)).toEqual(loaded);
+  });
+
+  it('refuses a version 1 save whose badge is not true or false', () => {
+    for (const badge of [1, 'gale', undefined]) {
+      expect(readSave(holding({ ...v1Badge, player: { ...v1Badge.player, badge } })), `${badge}`).toBeNull();
+    }
+  });
+
+  it('drops a badge that no longer exists, and counts each once', () => {
+    const loaded = reload((s) => (s.player.badges = ['gale', 'oldBadge', 'gale', 'constructor']))!;
+    expect(loaded.player.badges).toEqual(['gale']);
   });
 
   it('reports a full or blocked store instead of throwing', () => {

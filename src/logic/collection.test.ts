@@ -13,7 +13,7 @@ const newPlayer = (...ids: string[]): Player => ({
   seen: [],
   caught: [],
   money: 0,
-  badge: false,
+  badges: [],
   beaten: [],
 });
 

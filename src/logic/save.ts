@@ -1,9 +1,9 @@
 import { PARTY_SIZE } from './collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
-import { canWalk, MAPS, STEP, type Location } from './world';
+import { BADGES, canWalk, MAPS, STEP, type Location } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
-const VERSION = 1; // bump when the saved shape changes, and read older versions in readSave
+const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
 const MAX_LEVEL = 100;
 const MAX_ITEMS = 99;
 
@@ -95,7 +95,14 @@ const idsStillKnown = (value: unknown, exists: (id: string) => boolean): string[
   return [...new Set(ids as string[])].filter(exists);
 };
 
-function playerFrom(raw: unknown): Player {
+/** Version 1 had one Trial Hall, so its badge was a yes or no. */
+function badgesFrom(player: Raw, version: number): string[] {
+  if (version > 1) return idsStillKnown(player.badges, (id) => known(BADGES, id));
+  check(typeof player.badge === 'boolean', 'badge');
+  return player.badge ? ['gale'] : [];
+}
+
+function playerFrom(raw: unknown, version: number): Player {
   check(isObject(raw), 'player');
   const party = list(raw.party, PARTY_SIZE).map(creatureFrom).filter(present);
   check(party.some((c) => c.hp > 0), 'a team that can fight');
@@ -105,10 +112,10 @@ function playerFrom(raw: unknown): Player {
     return [id, count];
   }));
   const species = (value: unknown) => idsStillKnown(value, (id) => known(SPECIES, id));
-  check(isInt(raw.money, 0, 999_999) && typeof raw.badge === 'boolean', 'money or badge');
+  check(isInt(raw.money, 0, 999_999), 'money');
   return {
     party, storage: list(raw.storage, 999).map(creatureFrom).filter(present), bag, seen: species(raw.seen),
-    caught: species(raw.caught), money: raw.money, badge: raw.badge,
+    caught: species(raw.caught), money: raw.money, badges: badgesFrom(raw, version),
     beaten: idsStillKnown(raw.beaten, (id) => keeperIds.has(id)),
   };
 }
@@ -124,7 +131,7 @@ export function readSave(store: SaveStore | null): { player: Player; where: Loca
   try {
     const raw: unknown = JSON.parse(store?.getItem(SAVE_KEY) ?? 'null');
     check(isObject(raw) && isInt(raw.version, 1, VERSION), 'version'); // a newer game's save is not ours to read
-    return { player: playerFrom(raw.player), where: locationFrom(raw.where) };
+    return { player: playerFrom(raw.player, raw.version), where: locationFrom(raw.where) };
   } catch {
     return null;
   }
