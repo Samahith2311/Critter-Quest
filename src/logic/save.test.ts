@@ -411,6 +411,24 @@ describe('saves from before Driftquay changed', () => {
   });
 });
 
+describe('a save with only the Gale Badge', () => {
+  it('loads with everything it had and the Anchor Badge still to win, and is written again as version 2', () => {
+    const { player, where } = readSave(holding(v2Gale))!;
+    expect(player).toMatchObject(v2Gale.player);
+    expect(player.badges).toEqual(['gale']);
+    expect(player.beaten.filter((id) => id.startsWith('quay-'))).toEqual([]);
+
+    const store = memory();
+    saveGame(store, player, where);
+    expect(JSON.parse(store.data[SAVE_KEY])).toMatchObject({ version: 2, player: { badges: ['gale'] } });
+  });
+
+  it('keeps both badges, as a list, once the second is won', () => {
+    const won = { ...v2Gale, player: { ...v2Gale.player, badges: ['gale', 'anchor'], beaten: ['hall-fenn', 'quay-oriel'] } };
+    expect(readSave(holding(won))!.player).toMatchObject({ badges: ['gale', 'anchor'], beaten: ['hall-fenn', 'quay-oriel'] });
+  });
+});
+
 describe('shop', () => {
   it('sells for coins, and stops when you are poor or have 99', () => {
     const player = sample();

@@ -7,7 +7,7 @@ export interface Sign { x: number; y: number; text: string }
 /** An opposing tamer. `text` is said before the battle and `after` once they are beaten. */
 export interface Keeper { id: string; name: string; team: [string, number][]; prize: number; badge?: string; after: string }
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
-export const BADGES: Record<string, string> = { gale: 'Gale' };
+export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' };
 /** Someone guarding a road: once the player holds `badge` they stand here instead, and say this. */
 export interface Gate { badge: string; x: number; y: number; facing: Direction; text: string }
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */

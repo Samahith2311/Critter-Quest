@@ -40,6 +40,8 @@ describe('map drawing', () => {
     expect(THEMES.driftquay.title).toBe('Driftquay');
     expect(THEMES.driftquayRest).toBe(THEMES.rest);
     expect(THEMES.driftquayShop).toBe(THEMES.shop);
+    expect(THEMES.driftquayHall).toMatchObject({ title: 'Driftquay Trial Hall', outdoors: false });
+    expect(THEMES.driftquayHall.wall).not.toBe(THEMES.hall.wall);
   });
 
   it('dresses Woodcutter Osk as a woodcutter, on either side of the road', () => {

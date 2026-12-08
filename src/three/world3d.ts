@@ -24,7 +24,7 @@ const DOOR_OPEN = 1.9; // radians: doors swing inward
 /** Rest Houses and shops keep the town's song. Marram Path and Driftquay borrow the route and town songs for now. */
 const SONG: Record<string, SongName> = {
   town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
-  marram: 'route', driftquay: 'town', driftquayRest: 'town', driftquayShop: 'town',
+  marram: 'route', driftquay: 'town', driftquayRest: 'town', driftquayShop: 'town', driftquayHall: 'hall',
 };
 
 /** What the world asks of the rest of the game. */

@@ -67,6 +67,11 @@ export const THEMES: Record<string, AreaTheme> = {
   },
   driftquayRest: REST_HOUSE,
   driftquayShop: SHOP,
+  driftquayHall: {
+    title: 'Driftquay Trial Hall', outdoors: false, skyTop: 0x123a52, skyBottom: 0x2a6a84, sun: 0xd8f4ff,
+    ground: 0xa9c4c8, groundAlt: 0x94b3b9, path: 0xa9c4c8, tallGrass: 0xa9c4c8, water: 0x2f9fc8,
+    wall: 0x2f6f8a, roof: 0x3d6fcf, trim: 0xbfe0e4, mat: 0x2f7fa8, prop: 'pillar',
+  },
 };
 
 export const themeFor = (mapId: string): AreaTheme => THEMES[mapId] ?? THEMES.town;

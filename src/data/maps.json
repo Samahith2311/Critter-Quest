@@ -204,7 +204,7 @@
       "W...RRRRRR.....W",
       "W...RRRRRR.....W",
       "W...HHDHHH.....W",
-      "W.....,........W",
+      "W.....,.S......W",
       "W,,,,,,,,,,,,,,W",
       "W......,,......W",
       "W.RRRR.,,.RRRRRW",
@@ -221,15 +221,14 @@
       { "x": 7, "y": 16, "to": "marram", "tx": 7, "ty": 1, "facing": "down" },
       { "x": 8, "y": 16, "to": "marram", "tx": 8, "ty": 1, "facing": "down" },
       { "x": 3, "y": 11, "to": "driftquayRest", "tx": 4, "ty": 7, "facing": "up" },
-      { "x": 12, "y": 11, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" }
+      { "x": 12, "y": 11, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 6, "y": 5, "to": "driftquayHall", "tx": 5, "ty": 10, "facing": "up" }
     ],
     "signs": [
-      { "x": 6, "y": 5, "text": "DRIFTQUAY TRIAL HALL. SHUT FOR NOW." },
+      { "x": 8, "y": 6, "text": "DRIFTQUAY TRIAL HALL. THE DOOR IS OPEN. LEADER ORIEL AWAITS." },
       { "x": 14, "y": 14, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
     ],
     "npcs": [
-      { "x": 7, "y": 6, "facing": "down", "text": "I'M SKERRY. THE TRIAL HALL IS SHUT FOR NOW. WHEN IT OPENS, I WILL BE INSIDE, READY TO BATTLE." },
-      { "x": 9, "y": 6, "facing": "down", "text": "I'M NELL. WE HALL KEEPERS FAVOR BRINE CRITTERS. A MOSS CRITTER FROM THE REEDS WOULD HELP YOU." },
       { "x": 2, "y": 14, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
       { "x": 11, "y": 15, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
     ]
@@ -276,6 +275,33 @@
     "signs": [],
     "npcs": [
       { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "tonic", "bigTonic", "braidSnare", "wakeSalts"], "text": "SEA AIR AND GOOD KNOTS! WHAT CAN I GET YOU?" }
+    ]
+  },
+  "driftquayHall": {
+    "rows": [
+      "BBBBBBBBBBBB",
+      "BFFFFFFFFFFB",
+      "BFPFFFFFFPFB",
+      "BWWWWFFWWWWB",
+      "BFFFFFFFFFFB",
+      "BFFFFFFFFFFB",
+      "BWWWWFFWWWWB",
+      "BFFFFFFFFFFB",
+      "BFPFFFFFFPFB",
+      "BFFFFFFFFFFB",
+      "BFFFFFFFFFFB",
+      "BBBBBMMBBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 5, "y": 11, "to": "driftquay", "tx": 6, "ty": 6, "facing": "down" },
+      { "x": 6, "y": 11, "to": "driftquay", "tx": 6, "ty": 6, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 5, "y": 1, "facing": "down", "text": "I AM ORIEL, AND THIS IS MY HALL. THE TIDE WAITS FOR NOBODY. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "quay-oriel", "name": "Leader Oriel", "team": [["brinemaw", 20], ["glimbuoy", 21], ["bulwhelk", 22]], "prize": 600, "badge": "anchor", "after": "THE ANCHOR BADGE IS YOURS. DRIFTQUAY WILL REMEMBER THIS TIDE." } },
+      { "x": 8, "y": 7, "facing": "left", "text": "I'M SKERRY. THE DOORS ARE OPEN AND I AM FIRST IN LINE. LET US BATTLE!", "keeper": { "id": "quay-skerry", "name": "Keeper Skerry", "team": [["brinemaw", 17], ["tidecap", 17]], "prize": 240, "after": "WELL SWUM! NELL IS FURTHER IN, AND LEADER ORIEL BEYOND." } },
+      { "x": 3, "y": 4, "facing": "right", "text": "I'M NELL. THIS HALL RUNS ON BRINE. DID YOU BRING A MOSS CRITTER FROM THE REEDS?", "keeper": { "id": "quay-nell", "name": "Keeper Nell", "team": [["tidecap", 17], ["bulwhelk", 18]], "prize": 270, "after": "YOU READ THE WATER WELL. THE LEADER IS HARDER STILL." } }
     ]
   }
 }

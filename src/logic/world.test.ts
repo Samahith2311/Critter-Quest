@@ -33,9 +33,12 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has two towns and two routes, with their Rest Houses, shops and one Trial Hall', () => {
-    expect(Object.keys(MAPS).sort())
-      .toEqual(['driftquay', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town']);
+  it('has two towns and two routes, with their Rest Houses, shops and Trial Halls', () => {
+    expect(Object.keys(MAPS).sort()).toEqual(
+      ['driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town'],
+    );
+    expect(MAPS.town.warps.some((w) => w.to === 'hall')).toBe(true);
+    expect(MAPS.driftquay.warps.some((w) => w.to === 'driftquayHall')).toBe(true);
   });
 
   it('has a way back for every way through', () => {
@@ -44,11 +47,11 @@ describe('map data', () => {
     }
   });
 
-  it('has Keepers with real teams, unique ids and one badge', () => {
+  it('has Keepers with real teams, unique ids and one leader for each badge', () => {
     const keepers = maps.flatMap(([, map]) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
     expect(new Set(keepers.map((k) => k.id)).size).toBe(keepers.length);
-    expect(keepers.flatMap((k) => (k.badge ? [k.badge] : []))).toEqual(['gale']);
-    expect(Object.keys(BADGES)).toEqual(['gale']);
+    expect(keepers.flatMap((k) => (k.badge ? [k.badge] : [])).sort()).toEqual(['anchor', 'gale']);
+    expect(Object.entries(BADGES)).toEqual([['gale', 'Gale'], ['anchor', 'Anchor']]);
     for (const { name, team, prize, after } of keepers) {
       expect(team.length, name).toBeGreaterThan(0);
       expect(team.length, name).toBeLessThanOrEqual(6);
@@ -145,7 +148,7 @@ describe('the road north of Fernway', () => {
   });
 });
 
-/** The lowest level in the second Trial Hall, which arrives in Phase C (see PLAN.md). */
+/** The lowest level in the second Trial Hall. */
 const SECOND_HALL_LEVEL = 17;
 
 describe('Marram Path', () => {
@@ -178,18 +181,38 @@ describe('Driftquay', () => {
     expect(rows[street + 2]).toContain('R'); // the houses start one row further down
   });
 
-  it('keeps its Trial Hall shut, with Skerry and Nell talking beside the door', () => {
+  it('has its Trial Hall open, with nobody left waiting outside it', () => {
     const town = MAPS.driftquay;
     expect(tileAt(town, 6, 5)).toBe('D');
-    expect(warpAt(town, 6, 5)).toBeUndefined();
-    expect(signAt(town, 6, 5)!.text).toContain('SHUT');
-    for (const name of ['SKERRY', 'NELL']) {
-      const npc = town.npcs.find((n) => n.text.includes(`I'M ${name}`))!;
-      expect(npc.keeper ?? npc.role, name).toBeUndefined();
-      expect(Math.abs(npc.x - 6) + Math.abs(npc.y - 5), name).toBeLessThanOrEqual(4);
-      // The camera looks down from the south: a roof one or two rows below would hide them.
-      for (const below of [1, 2]) expect(tileAt(town, npc.x, npc.y + below), `${name} is in sight`).not.toBe('R');
+    expect(warpAt(town, 6, 5)!.to).toBe('driftquayHall');
+    expect(signAt(town, 6, 5)).toBeUndefined();
+    const words = [...town.signs, ...town.npcs].map((t) => t.text).join(' ');
+    expect(words).not.toMatch(/SHUT|SKERRY|NELL/);
+    expect(town.signs.some((s) => s.text.includes('DRIFTQUAY TRIAL HALL'))).toBe(true);
+  });
+});
+
+describe('the Driftquay Trial Hall', () => {
+  const keepers = (MAPS.driftquayHall?.npcs ?? []).flatMap((npc) => (npc.keeper ? [npc.keeper] : []));
+  const named = (name: string) => keepers.find((k) => k.name === name)!;
+
+  it('is led by Oriel, who gives the Anchor Badge and fields a team of levels 20 to 22', () => {
+    const oriel = named('Leader Oriel');
+    expect(oriel.badge).toBe('anchor');
+    const levels = oriel.team.map(([, level]) => level);
+    expect([Math.min(...levels), Math.max(...levels)]).toEqual([20, 22]);
+  });
+
+  it('has Skerry and Nell as battle Keepers at levels 17 and 18, who give no badge', () => {
+    for (const name of ['Keeper Skerry', 'Keeper Nell']) {
+      expect(named(name).badge, name).toBeUndefined();
+      for (const [, level] of named(name).team) expect([17, 18], name).toContain(level);
     }
+  });
+
+  it('fields only Brine critters', () => {
+    expect(keepers).toHaveLength(3);
+    for (const { name, team } of keepers) for (const [species] of team) expect(SPECIES[species].type, name).toBe('brine');
   });
 });
 
