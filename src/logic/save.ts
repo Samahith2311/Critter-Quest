@@ -70,7 +70,7 @@ function creatureFrom(raw: unknown): Creature | null {
   const { species, level, xp, hp } = raw as Raw & { species: string };
   check(isInt(level, 1, MAX_LEVEL) && isInt(xp, 0, Number.MAX_SAFE_INTEGER), 'level');
   const stats = statsFor(species, level);
-  check(isInt(hp, 0, stats.maxHp), 'hp');
+  check(isInt(hp, 0, Number.MAX_SAFE_INTEGER), 'hp');
   const listed = list(raw.moves, 4);
   check(listed.every((id) => typeof id === 'string'), 'moves');
   const moves = listed.filter((id): id is string => known(MOVES, id) && id !== FALLBACK_MOVE);
@@ -78,10 +78,12 @@ function creatureFrom(raw: unknown): Creature | null {
   if (!moves.length) return null; // nothing left to fight with
   check(isObject(raw.uses), 'uses');
   const uses = Object.fromEntries(moves.map((id) => {
-    check(isInt(raw.uses && (raw.uses as Raw)[id], 0, MOVES[id].uses!), 'uses');
-    return [id, (raw.uses as Raw)[id] as number];
+    const left = (raw.uses as Raw)[id];
+    check(isInt(left, 0, Number.MAX_SAFE_INTEGER), 'uses');
+    return [id, Math.min(left, MOVES[id].uses!)];
   }));
-  return { species, level, xp, hp, ...stats, moves, uses };
+  // A balance change may have lowered a maximum since the save was written, so HP and uses are brought down to it.
+  return { species, level, xp, ...stats, hp: Math.min(hp, stats.maxHp), moves, uses };
 }
 
 const keeperIds = new Set(Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper.id] : []))));

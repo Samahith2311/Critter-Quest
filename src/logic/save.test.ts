@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
 import { buy } from './shop';
-import { createCreature, MOVES, player as livePlayer, resetPlayer, type Player } from './creature';
+import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
 import { START, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
@@ -87,11 +87,14 @@ describe('save and load', () => {
       (s) => (s.player.party[0].species = 7),
       (s) => (s.player.party = {}),
       (s) => (s.player.party[0].level = 101),
-      (s) => (s.player.party[0].hp = 9999),
       (s) => (s.player.party[0].moves = 'coalNip'),
       (s) => (s.player.party[0].moves = [7]),
       (s) => (s.player.party[0].moves = ['coalNip', 'coalNip']),
-      (s) => (s.player.party[0].uses.coalNip = 99),
+      (s) => (s.player.party[0].hp = -1),
+      (s) => (s.player.party[0].hp = 6.5),
+      (s) => (s.player.party[0].uses.coalNip = -1),
+      (s) => (s.player.party[0].uses.coalNip = 'all'),
+      (s) => delete s.player.party[0].uses.coalNip,
       (s) => (s.player.party = []),
       (s) => s.player.party.forEach((c: any) => (c.hp = 0)),
       (s) => (s.player.party = Array(7).fill(s.player.party[0])),
@@ -218,6 +221,22 @@ describe('save and load', () => {
   it('refuses a version 1 save whose badge is not true or false', () => {
     for (const badge of [1, 'gale', undefined]) {
       expect(readSave(holding({ ...v1Badge, player: { ...v1Badge.player, badge } })), `${badge}`).toBeNull();
+    }
+  });
+
+  it('lowers HP and move uses to a maximum that a balance change has reduced', () => {
+    const { hp } = SPECIES.bonfang.base;
+    const { uses } = MOVES.sootPuff;
+    try {
+      SPECIES.bonfang.base.hp = 30;
+      MOVES.sootPuff.uses = 10;
+      const lead = readSave(holding(v1Badge))!.player.party[0];
+      expect(v1Badge.player.party[0].hp).toBeGreaterThan(statsFor('bonfang', 30).maxHp);
+      expect(lead.hp).toBe(statsFor('bonfang', 30).maxHp);
+      expect(lead.uses).toEqual({ draftPeck: 30, sootPuff: 10, kilnRush: 14, pyreCrash: 0 });
+    } finally {
+      SPECIES.bonfang.base.hp = hp;
+      MOVES.sootPuff.uses = uses;
     }
   });
 
