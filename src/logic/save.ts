@@ -1,6 +1,6 @@
 import { PARTY_SIZE } from './collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
-import { BADGES, canWalk, MAPS, STEP, type Location } from './world';
+import { BADGES, canWalk, MAPS, START, STEP, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
 const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
@@ -122,10 +122,21 @@ function playerFrom(raw: unknown, version: number): Player {
   };
 }
 
+/** The saved tile, or the nearest free way into that map when a map change has since blocked it. */
+function standingSpot(map: string, x: number, y: number): { map: string; x: number; y: number } {
+  if (canWalk(MAPS[map], x, y)) return { map, x, y };
+  const far = (way: Warp) => Math.abs(way.tx - x) + Math.abs(way.ty - y);
+  const [way] = Object.values(MAPS)
+    .flatMap((from) => from.warps)
+    .filter((warp) => warp.to === map && canWalk(MAPS[map], warp.tx, warp.ty))
+    .sort((a, b) => far(a) - far(b));
+  return way ? { map, x: way.tx, y: way.ty } : START;
+}
+
 function locationFrom(raw: unknown): Location {
   check(isObject(raw) && known(MAPS, raw.map) && isInt(raw.x, 0, 999) && isInt(raw.y, 0, 999), 'location');
-  check(known(STEP, raw.facing) && canWalk(MAPS[raw.map], raw.x, raw.y), 'spot');
-  return { map: raw.map, x: raw.x, y: raw.y, facing: raw.facing as Location['facing'] };
+  check(known(STEP, raw.facing), 'facing');
+  return { ...standingSpot(raw.map, raw.x, raw.y), facing: raw.facing as Location['facing'] };
 }
 
 /** The saved game, or null when there is none or it does not pass every check. */

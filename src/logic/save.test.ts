@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
 import { buy } from './shop';
 import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
-import { START, type Location } from './world';
+import { MAPS, START, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
 
@@ -109,7 +109,8 @@ describe('save and load', () => {
       (s) => (s.player.caught = 'kindlet'),
       (s) => (s.player.party = s.player.party.map((c: any) => ({ ...c, species: 'nobody' }))), // no creature left
       (s) => (s.where.map = 'moon'),
-      (s) => (s.where.x = 0), // a tree
+      (s) => (s.where.x = -1),
+      (s) => (s.where.y = 'north'),
       (s) => (s.where.facing = 'sideways'),
       (s) => delete s.player,
     ];
@@ -238,6 +239,40 @@ describe('save and load', () => {
       SPECIES.bonfang.base.hp = hp;
       MOVES.sootPuff.uses = uses;
     }
+  });
+
+  /** Runs `check` while a map change has put trees on these tiles. */
+  const withTrees = (map: string, tiles: [number, number][], check: () => void) => {
+    const before = [...MAPS[map].rows];
+    try {
+      for (const [x, y] of tiles) MAPS[map].rows[y] = `${MAPS[map].rows[y].slice(0, x)}T${MAPS[map].rows[y].slice(x + 1)}`;
+      check();
+    } finally {
+      MAPS[map].rows.splice(0, before.length, ...before);
+    }
+  };
+
+  it('moves a player whose saved tile a map change has blocked to the way into that map', () => {
+    // The badge save stands at the top of the Trial Hall; the hall's only way in is by its door at the bottom.
+    withTrees('hall', [[4, 2]], () => {
+      const loaded = readSave(holding(v1Badge))!;
+      expect(loaded.where).toEqual({ map: 'hall', x: 4, y: 9, facing: 'up' });
+      expect(loaded.player.money).toBe(v1Badge.player.money);
+    });
+    expect(readSave(holding(v1Badge))!.where).toEqual(v1Badge.where);
+  });
+
+  it('picks the nearest way in, whether a tree, a person, a sign or the map edge is in the way', () => {
+    for (const [x, y, wayX, wayY] of [[0, 11, 3, 6], [5, 8, 3, 6], [13, 6, 12, 6], [500, 500, 12, 11]]) {
+      expect(reload((s) => (s.where = { map: 'town', x, y, facing: 'left' }))!.where, `${x},${y}`)
+        .toEqual({ map: 'town', x: wayX, y: wayY, facing: 'left' });
+    }
+  });
+
+  it('starts from the first spot in the game when every way into the map is blocked too', () => {
+    withTrees('hall', [[4, 2], [4, 9]], () => {
+      expect(readSave(holding(v1Badge))!.where).toEqual({ ...START, facing: 'up' });
+    });
   });
 
   it('drops a badge that no longer exists, and counts each once', () => {
