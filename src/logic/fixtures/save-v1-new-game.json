@@ -1,0 +1,1 @@
+{"version":1,"player":{"party":[{"species":"kindlet","level":5,"xp":125,"hp":19,"maxHp":19,"atk":10,"def":9,"spd":11,"moves":["coalNip","draftPeck"],"uses":{"coalNip":30,"draftPeck":30}}],"storage":[],"bag":{"snare":5,"tonic":3,"bigTonic":1},"seen":["kindlet"],"caught":["kindlet"],"money":100,"badge":false,"beaten":[]},"where":{"map":"route","x":7,"y":18,"facing":"up"}}
