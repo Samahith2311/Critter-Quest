@@ -144,7 +144,7 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 4, "y": 2, "facing": "down", "role": "clerk", "text": "WELCOME! WHAT CAN I GET YOU?" }
+      { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "tonic", "bigTonic"], "text": "WELCOME! WHAT CAN I GET YOU?" }
     ]
   }
 }

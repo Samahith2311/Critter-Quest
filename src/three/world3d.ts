@@ -358,7 +358,7 @@ export class World3D {
     if (npc) this.afterDialog = this.afterTalking(npc);
   }
 
-  private afterTalking({ keeper, role }: Npc): (() => void) | undefined {
+  private afterTalking({ keeper, role, stock }: Npc): (() => void) | undefined {
     if (keeper && !player.beaten.includes(keeper.id)) {
       return () => this.startBattle({ ...keeperTeam(keeper), from: { ...this.location } });
     }
@@ -369,7 +369,7 @@ export class World3D {
         this.overlay.say('Your team is fully restored!');
       };
     }
-    if (role === 'clerk') return () => this.host.openScreen('shop', { ...this.location });
+    if (role === 'clerk') return () => this.host.openScreen('shop', { stock: stock! });
   }
 
   private useWarp(warp: Warp): void {

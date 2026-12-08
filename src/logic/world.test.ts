@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIES } from './creature';
+import { ITEMS, SPECIES } from './creature';
 import { BADGES, canWalk, MAPS, START, startsEncounter, STEP, tileAt, warpAt, type GameMap } from './world';
 
 const maps = Object.entries(MAPS);
@@ -53,6 +53,16 @@ describe('map data', () => {
     const roles = maps.flatMap(([id, map]) => map.npcs.filter((n) => n.role).map((n) => `${id}:${n.role}`));
     expect(roles.sort()).toEqual(['rest:nurse', 'shop:clerk']);
     for (const id of ['rest', 'shop']) expect(MAPS.town.warps.some((w) => w.to === id)).toBe(true);
+  });
+
+  it('gives every clerk a stock of real items, and the Mosswick shop its first three', () => {
+    const clerks = maps.flatMap(([, map]) => map.npcs.filter((n) => n.role === 'clerk'));
+    for (const { stock } of clerks) {
+      expect(stock!.length).toBeGreaterThan(0);
+      expect(new Set(stock).size).toBe(stock!.length);
+      for (const id of stock!) expect(ITEMS[id], id).toBeDefined();
+    }
+    expect(MAPS.shop.npcs.find((n) => n.role === 'clerk')!.stock).toEqual(['snare', 'tonic', 'bigTonic']);
   });
 
   it.each(maps)('%s is a rectangle of known tiles that fills the screen', (_, map) => {

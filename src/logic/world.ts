@@ -9,7 +9,7 @@ export interface Keeper { id: string; name: string; team: [string, number][]; pr
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
 export const BADGES: Record<string, string> = { gale: 'Gale' };
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. */
-export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk' }
+export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[] } // stock: the item ids a clerk sells
 export interface GameMap {
   rows: string[]; // one character per tile; see three/layout.ts and three/mapview.ts
   encounterRate: number;

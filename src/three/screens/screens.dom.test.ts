@@ -36,9 +36,21 @@ afterEach(() => {
 });
 
 describe('shop screen', () => {
+  const mosswick = ['snare', 'tonic', 'bigTonic'];
+
+  it('sells only what this shop stocks, in its order', () => {
+    player.money = 100;
+    const shop = mount(new ShopScreen(fakeHost(), ['bigTonic', 'snare']));
+    expect(rows(shop.root).map((row) => row.querySelector('.s-label')!.textContent)).toEqual(['Big Tonic', 'Snare']);
+    rows(shop.root)[0].click();
+    expect(player.bag.bigTonic).toBe(2);
+    expect(player.money).toBe(50);
+    expect(rows(shop.root)[0].textContent).toContain('You have 2');
+  });
+
   it('sells an item for coins and shows the new count', () => {
     player.money = 35;
-    const shop = mount(new ShopScreen(fakeHost()));
+    const shop = mount(new ShopScreen(fakeHost(), mosswick));
     rows(shop.root)[1].click(); // Tonic, 20 coins
     expect(note(shop.root)).toBe('You bought a Tonic!');
     expect(shop.root.querySelector('.s-coins')!.textContent).toBe('Coins 15');
@@ -48,7 +60,7 @@ describe('shop screen', () => {
 
   it('refuses when you are short of coins or already carry 99', () => {
     player.money = 10;
-    const shop = mount(new ShopScreen(fakeHost()));
+    const shop = mount(new ShopScreen(fakeHost(), mosswick));
     rows(shop.root)[2].click(); // Big Tonic, 50 coins
     expect(note(shop.root)).toBe('Not enough coins.');
     expect(player.money).toBe(10);

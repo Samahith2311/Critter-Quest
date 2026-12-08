@@ -62,7 +62,7 @@ export function startGame(): void {
         screens.show(new PauseMenu(host, data as Location));
         break;
       case 'shop':
-        screens.show(new ShopScreen(host));
+        screens.show(new ShopScreen(host, (data as { stock: string[] }).stock));
         break;
       case 'ending':
         world.stop();

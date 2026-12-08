@@ -4,10 +4,9 @@ import { buy } from '../../logic/shop';
 import type { Host } from './manager';
 import { button, el, Nav, type Screen } from './ui';
 
-const IDS = Object.keys(ITEMS);
 const WHY = { poor: 'Not enough coins.', full: 'You already carry enough.' };
 
-/** The shop counter: buy one item at a time. The frozen 3D shop stays behind it. */
+/** The shop counter: buy one item at a time from this shop's `stock`. The frozen 3D shop stays behind it. */
 export class ShopScreen implements Screen {
   readonly root = el('div', 's-screen');
   private readonly nav: Nav;
@@ -15,13 +14,13 @@ export class ShopScreen implements Screen {
   private readonly note = el('p', 's-note', 'What will you take?');
   private readonly haves: HTMLElement[] = [];
 
-  constructor(host: Host) {
+  constructor(host: Host, private readonly stock: string[]) {
     host.screens.useWorld();
     const box = el('div', 's-panel s-right');
     const head = el('div', 's-line');
     head.append(el('h2', 's-heading', 'Shop'), this.coins);
     const list = el('div', 's-list');
-    const rows = IDS.map((id) => {
+    const rows = stock.map((id) => {
       const item = ITEMS[id];
       const row = button('', 's-btn s-row');
       const line = el('span', 's-line');
@@ -36,7 +35,7 @@ export class ShopScreen implements Screen {
     this.root.append(el('div', 's-scrim'), box);
     this.nav = new Nav({
       onPick: (i) => {
-        const id = IDS[i];
+        const id = stock[i];
         const problem = buy(player, id);
         this.note.textContent = problem ? WHY[problem] : `You bought a ${ITEMS[id].name}!`;
         if (problem) playBump();
@@ -54,7 +53,7 @@ export class ShopScreen implements Screen {
 
   private refresh(): void {
     this.coins.textContent = `Coins ${player.money}`;
-    IDS.forEach((id, i) => (this.haves[i].textContent = `You have ${player.bag[id] ?? 0}`));
+    this.stock.forEach((id, i) => (this.haves[i].textContent = `You have ${player.bag[id] ?? 0}`));
   }
 
   update(): void {
