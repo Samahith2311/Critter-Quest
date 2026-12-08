@@ -14,7 +14,11 @@ export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' }
 /** Someone guarding a road: once the player holds `badge` they stand here instead, and say this. */
 export interface Gate { badge: string; x: number; y: number; facing: Direction; text: string }
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */
-export interface Npc extends Sign { facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[]; gate?: Gate }
+export interface Npc extends Sign {
+  facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[]; gate?: Gate;
+  quest?: string; // offers this side quest; see quests.ts
+  recipient?: string; // takes delivery for this side quest
+}
 export interface GameMap {
   rows: string[]; // one character per tile; see three/layout.ts and three/mapview.ts
   encounterRate: number;

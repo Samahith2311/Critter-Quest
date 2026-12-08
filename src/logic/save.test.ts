@@ -417,6 +417,22 @@ describe('saves from before Driftquay changed', () => {
   });
 });
 
+describe('saves standing where a new person now stands', () => {
+  const ways = Object.values(MAPS).flatMap((from) => from.warps)
+    .filter((warp) => warp.to === 'driftquay').map((warp) => `${warp.tx},${warp.ty}`);
+
+  it.each(['floats', 'ledger', 'note'])('moves a save on the %s giver\'s tile to a way into town', (quest) => {
+    const { x, y } = MAPS.driftquay.npcs.find((n) => n.quest === quest)!;
+    const where = reload((s) => (s.where = { map: 'driftquay', x, y, facing: 'left' }))!.where;
+    expect(ways).toContain(`${where.x},${where.y}`);
+    expect(canWalk(MAPS.driftquay, where.x, where.y)).toBe(true);
+  });
+
+  it('moves the two-badge save, written on Mab\'s tile, to the shop door step', () => {
+    expect(readSave(holding(v2Two))!.where).toEqual({ map: 'driftquay', x: 12, y: 12, facing: 'up' });
+  });
+});
+
 describe('a save with only the Gale Badge', () => {
   it('loads with everything it had and the Anchor Badge still to win, and is written again as version 2', () => {
     const { player, where } = readSave(holding(v2Gale))!;

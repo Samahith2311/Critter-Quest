@@ -130,6 +130,26 @@ describe('map data', () => {
   });
 });
 
+describe('side quest places', () => {
+  it('puts each cork float on open ground, out of the tall grass, where it can be walked to', () => {
+    const floats = MAPS.marram.floats!;
+    expect(new Set(floats.map((f) => f.id)).size).toBe(3);
+    const seen = reachable(MAPS.marram, 7, 20);
+    for (const { id, x, y } of floats) {
+      expect('.,', id).toContain(tileAt(MAPS.marram, x, y));
+      expect(seen.has(`${x},${y}`), id).toBe(true);
+    }
+  });
+
+  it('puts the three quest people where no roof hides them', () => {
+    const people = MAPS.driftquay.npcs.filter((n) => n.quest);
+    expect(people.map((n) => n.quest).sort()).toEqual(['floats', 'ledger', 'note']);
+    for (const { x, y, quest } of people) {
+      for (const below of [1, 2]) expect(tileAt(MAPS.driftquay, x, y + below), quest).not.toBe('R');
+    }
+  });
+});
+
 describe('the road north of Fernway', () => {
   const south = { x: 7, y: 18 };
   const through = (badges: string[]) => reachable(mapFor('route', badges), south.x, south.y).has('7,0');

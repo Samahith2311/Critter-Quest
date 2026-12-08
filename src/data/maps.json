@@ -30,7 +30,7 @@
       { "x": 9, "y": 10, "text": "MOSSWICK SHOP. SNARES AND TONICS." }
     ],
     "npcs": [
-      { "x": 5, "y": 8, "facing": "right", "text": "WELCOME TO MOSSWICK! THE REST HOUSE HEALS YOUR TEAM FOR FREE. THE TRIAL HALL IS THE BIG HOUSE TO THE EAST." },
+      { "x": 5, "y": 8, "facing": "right", "recipient": "note", "text": "WELCOME TO MOSSWICK! THE REST HOUSE HEALS YOUR TEAM FOR FREE. THE TRIAL HALL IS THE BIG HOUSE TO THE EAST." },
       { "x": 10, "y": 12, "facing": "left", "text": "TALL GRASS ON FERNWAY HIDES WILD CRITTERS. THEY RUSTLE WHEN THEY NOTICE YOU." }
     ]
   },
@@ -234,6 +234,9 @@
       { "x": 14, "y": 14, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
     ],
     "npcs": [
+      { "x": 12, "y": 3, "facing": "down", "quest": "floats", "text": "THE SEA GIVES AND THE SEA TAKES." },
+      { "x": 2, "y": 3, "facing": "down", "quest": "ledger", "text": "A GOOD LEDGER OUTLASTS ITS WRITER." },
+      { "x": 13, "y": 14, "facing": "up", "quest": "note", "text": "THE BOATS WILL NOT MIND THEMSELVES." },
       { "x": 2, "y": 14, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
       { "x": 11, "y": 15, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
     ]
