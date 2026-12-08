@@ -238,9 +238,10 @@ export class Showcase {
     let look: number;
     let sway: number;
     if (layout === 'single') {
-      distance = Math.max(fitWidth(2.1), 1.7 / vTan + 1);
-      height = 1.9;
-      look = 1.0;
+      // Room above for the tallest creatures, which stand about 3 units high on the pedestal.
+      distance = Math.max(fitWidth(2.1), 1.95 / vTan + 1);
+      height = 2.0;
+      look = 1.3;
       sway = 0.25;
     } else if (layout === 'ending') {
       distance = Math.max(fitWidth(7.5), 2.9 / vTan + 6);
