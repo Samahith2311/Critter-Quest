@@ -102,8 +102,12 @@ export class Gfx {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     // Three.js stops drawing while the context is lost and rebuilds what it needs when the browser gives it back.
-    this.renderer.domElement.addEventListener('webglcontextlost', () => this.notice(true));
-    this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+    // Only the canvas on screen counts: a replaced one is made to lose its context on purpose, further down.
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener('webglcontextlost', () => {
+      if (canvas === this.renderer.domElement) this.notice(true);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
       this.dropBloom(); // its render targets belonged to the old context
       this.notice(false);
     });
