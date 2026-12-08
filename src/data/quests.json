@@ -1,0 +1,33 @@
+{
+  "floats": {
+    "title": "Three Cork Floats",
+    "giver": "Hollis",
+    "ask": "I'M HOLLIS. THE SWELL CARRIED THREE OF MY CORK FLOATS DOWN TO MARRAM PATH. WILL YOU FETCH THEM?",
+    "accepted": "THANK YOU. WALK RIGHT OVER A FLOAT AND IT IS YOURS TO CARRY.",
+    "waiting": "STILL A FLOAT SHORT? LOOK ALONG THE SIDES OF MARRAM PATH.",
+    "done": "ALL THREE! MY NETS WILL RIDE HIGH AGAIN.",
+    "thanks": "THOSE FLOATS YOU FOUND ARE BOBBING JUST FINE.",
+    "reward": { "coins": 150, "items": { "braidSnare": 3 } }
+  },
+  "ledger": {
+    "title": "The Blank Pages",
+    "giver": "Old Pennock",
+    "ask": "OLD PENNOCK, THEY CALL ME. MY EYES ARE FAILING AND MY LEDGER HAS BLANK PAGES. WILL YOU CATCH THREE KINDS FROM MARRAM PATH?",
+    "accepted": "GOOD. THREE DIFFERENT KINDS FROM MARRAM PATH, THEN COME AND TELL ME.",
+    "waiting": "THE PAGES ARE STILL WAITING. THREE KINDS FROM MARRAM PATH.",
+    "done": "THREE KINDS, TOLD TRUE. MY LEDGER IS WHOLE AGAIN.",
+    "thanks": "I READ YOUR PAGES BY THE FIRE. FINE WORK.",
+    "goal": 3,
+    "reward": { "coins": 300, "items": { "wakeSalts": 2 } }
+  },
+  "note": {
+    "title": "The Sealed Note",
+    "giver": "Mab",
+    "ask": "I'M MAB. I HAVE A SEALED NOTE FOR AN OLD FRIEND WHO GREETS FOLK IN MOSSWICK. WILL YOU CARRY IT?",
+    "accepted": "THANK YOU. THE SEAL STAYS UNBROKEN.",
+    "waiting": "MY FRIEND STANDS NEAR THE MOSSWICK REST HOUSE. THE NOTE IS STILL WITH YOU.",
+    "done": "A SEALED NOTE FROM MAB? YOU CARRIED IT ALL THIS WAY. TAKE THIS FOR YOUR TROUBLE.",
+    "thanks": "MY FRIEND GOT THE NOTE? THEN MY MIND IS AT REST.",
+    "reward": { "coins": 200, "items": { "bigTonic": 3 } }
+  }
+}

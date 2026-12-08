@@ -76,6 +76,10 @@ const newPlayer = (...ids: string[]): Player => ({
   badges: [],
   beaten: [],
   restHouse: 'rest',
+  visited: ['town'],
+  rematched: [],
+  quests: {},
+  floats: [],
 });
 
 describe('data', () => {

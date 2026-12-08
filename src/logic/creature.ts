@@ -60,7 +60,13 @@ export interface Player {
   badges: string[]; // ids of the Trial Hall badges won; see BADGES in world.ts
   beaten: string[]; // ids of the Keepers already beaten
   restHouse: string; // map id of the last Rest House used; a lost battle returns the player there
+  visited: string[]; // towns on the Way Chart; see TOWNS in world.ts
+  rematched: string[]; // ids of the Keepers whose one rematch has been won
+  quests: Record<string, QuestState>; // side quests taken up; see quests.ts
+  floats: string[]; // ids of the cork floats picked up
 }
+
+export type QuestState = 'active' | 'done';
 
 /** Mosswick's, where a player who has not rested anywhere else wakes after losing. */
 export const FIRST_REST_HOUSE = 'rest';
@@ -100,6 +106,10 @@ const freshPlayer = (): Player => ({
   badges: [],
   beaten: [],
   restHouse: FIRST_REST_HOUSE,
+  visited: ['town'],
+  rematched: [],
+  quests: {},
+  floats: [],
 });
 
 /** The game in progress; the party is empty until a starter is chosen. Saved by save.ts. */

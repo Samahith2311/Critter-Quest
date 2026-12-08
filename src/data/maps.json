@@ -175,6 +175,11 @@
       "TTTTTTT,TTTTTTTT"
     ],
     "encounterRate": 0.12,
+    "floats": [
+      { "id": "float-rocks", "x": 3, "y": 4 },
+      { "id": "float-bend", "x": 13, "y": 6 },
+      { "id": "float-pool", "x": 2, "y": 15 }
+    ],
     "wild": [
       { "species": "tidecap", "weight": 27, "min": 12, "max": 15 },
       { "species": "sedgit", "weight": 28, "min": 12, "max": 15 },

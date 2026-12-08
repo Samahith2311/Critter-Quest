@@ -16,6 +16,10 @@ const newPlayer = (...ids: string[]): Player => ({
   badges: [],
   beaten: [],
   restHouse: 'rest',
+  visited: ['town'],
+  rematched: [],
+  quests: {},
+  floats: [],
 });
 
 const teach = (creature = createCreature('kindlet', 5), amount = 0) => {

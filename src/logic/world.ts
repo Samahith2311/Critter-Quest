@@ -19,7 +19,9 @@ export interface GameMap {
   warps: Warp[];
   signs: Sign[];
   npcs: Npc[];
+  floats?: Float[]; // lost cork floats, picked up by walking over them
 }
+export interface Float { id: string; x: number; y: number }
 export interface Location { map: string; x: number; y: number; facing: Direction }
 /** How the world is entered: where, what is read out first, and a banner for something worth celebrating. */
 export type Arrival = Partial<Location> & { message?: string; celebrate?: string };
@@ -59,6 +61,13 @@ export function mapFor(id: string, badges: string[]): GameMap {
   });
   return { ...map, npcs };
 }
+
+/** The towns on the Way Chart, in the order the road meets them, with the maps that belong to each. */
+export const TOWNS = [
+  { id: 'town', name: 'Mosswick', restHouse: 'rest', maps: ['town', 'rest', 'shop', 'hall'] },
+  { id: 'driftquay', name: 'Driftquay', restHouse: 'driftquayRest', maps: ['driftquay', 'driftquayRest', 'driftquayShop', 'driftquayHall'] },
+];
+export const townOf = (map: unknown): string | undefined => TOWNS.find((town) => town.maps.includes(map as string))?.id;
 
 /** A map with a nurse in it. */
 export const isRestHouse = (id: unknown): id is string =>

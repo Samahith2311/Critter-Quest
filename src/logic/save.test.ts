@@ -6,6 +6,7 @@ import { canWalk, mapFor, MAPS, START, warpAt, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
 import v2Gale from './fixtures/save-v2-gale.json';
+import v2Two from './fixtures/save-v2-two-badges.json';
 
 const memory = (): SaveStore & { data: Record<string, string> } => {
   const data: Record<string, string> = {};
@@ -26,6 +27,10 @@ const sample = (): Player => {
     badges: ['gale'],
     beaten: ['route-wren', 'hall-fenn'],
     restHouse: 'rest',
+    visited: ['town'],
+    rematched: [],
+    quests: {},
+    floats: [],
   };
 };
 const where: Location = { map: 'route', x: 7, y: 10, facing: 'left' };
@@ -49,7 +54,7 @@ describe('save and load', () => {
     const before = sample();
     expect(saveGame(store, before, where)).toBe('saved');
 
-    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [], restHouse: '' };
+    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [], restHouse: '', visited: [], rematched: [], quests: {}, floats: [] };
     expect(loadGame(store, target)).toEqual(where);
     expect(target).toEqual(before);
     expect(target.party[0]).toMatchObject({ hp: 7, uses: { cinderFlick: 3 } });
@@ -426,6 +431,71 @@ describe('a save with only the Gale Badge', () => {
   it('keeps both badges, as a list, once the second is won', () => {
     const won = { ...v2Gale, player: { ...v2Gale.player, badges: ['gale', 'anchor'], beaten: ['hall-fenn', 'quay-oriel'] } };
     expect(readSave(holding(won))!.player).toMatchObject({ badges: ['gale', 'anchor'], beaten: ['hall-fenn', 'quay-oriel'] });
+  });
+});
+
+const NOTHING_BEGUN = { rematched: [], quests: {}, floats: [] };
+const BEGUN = {
+  visited: ['town', 'driftquay'], rematched: ['route-wren'], quests: { floats: 'active', note: 'done' } as const, floats: ['float-pool'],
+};
+
+describe('saves from before the Way Chart, rematches and side quests', () => {
+  it.each([['two badges', v2Two], ['only the Gale Badge', v2Gale], ['version 1', v1Badge]])('loads %s with nothing begun', (_, fixture) => {
+    expect(readSave(holding(fixture))!.player).toMatchObject(NOTHING_BEGUN);
+  });
+
+  it('keeps everything a two-badge save had, knows it had been to Driftquay, and writes version 2 again', () => {
+    const { player, where } = readSave(holding(v2Two))!;
+    expect(player).toMatchObject(v2Two.player);
+    expect(player.visited).toEqual(['town', 'driftquay']);
+    const store = memory();
+    saveGame(store, player, where);
+    expect(JSON.parse(store.data[SAVE_KEY])).toMatchObject({ version: 2, player: { visited: ['town', 'driftquay'], rematched: [] } });
+  });
+
+  it('adds Driftquay only when the save shows the player was there', () => {
+    expect(readSave(holding(v1NewGame))!.player.visited).toEqual(['town']);
+    expect(readSave(holding(v1Badge))!.player.visited).toEqual(['town']);
+    expect(readSave(holding(v2Gale))!.player.visited).toEqual(['town', 'driftquay']); // rested there
+    const bare = { ...v2Gale, player: { ...v2Gale.player, restHouse: 'rest' } };
+    expect(readSave(holding(bare))!.player.visited).toEqual(['town', 'driftquay']); // stands there
+  });
+});
+
+describe('the new save fields', () => {
+  it('are kept through a save and load', () => {
+    expect(reload((s) => Object.assign(s.player, BEGUN))!.player).toMatchObject(BEGUN);
+  });
+
+  it('drop what they do not know', () => {
+    const { player } = reload((s) => Object.assign(s.player, {
+      visited: ['driftquay', 'atlantis', 'driftquay'], rematched: [5, 'gone', 'route-wren'], floats: ['float-pool', 'float-moon'],
+      quests: { floats: 'active', ledger: 'someday', dragon: 'done', constructor: 'done' },
+    }))!;
+    expect(player.visited).toEqual(['town', 'driftquay']);
+    expect(player.rematched).toEqual(['route-wren']);
+    expect(player.floats).toEqual(['float-pool']);
+    expect(player.quests).toEqual({ floats: 'active' });
+  });
+
+  it('take their default when damaged, and the rest of the save still loads', () => {
+    const { player } = reload((s) => Object.assign(s.player, { visited: 'all', rematched: {}, quests: [1], floats: 3 }))!;
+    expect(player).toMatchObject(NOTHING_BEGUN);
+    expect(player.visited).toEqual(['town']);
+    expect(player.money).toBe(321);
+  });
+
+  it('are all cleared by New Game, each time', () => {
+    for (let game = 0; game < 2; game++) {
+      Object.assign(livePlayer, structuredClone(BEGUN));
+      resetPlayer();
+      expect(livePlayer).toMatchObject(NOTHING_BEGUN);
+      expect(livePlayer.visited).toEqual(['town']);
+      livePlayer.floats.push('float-pool'); // the next New Game must not hand this list back
+      livePlayer.visited.push('driftquay');
+    }
+    resetPlayer();
+    expect(livePlayer.floats).toEqual([]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { PARTY_SIZE } from './collection';
-import { FALLBACK_MOVE, FIRST_REST_HOUSE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
-import { BADGES, canWalk, isRestHouse, mapFor, MAPS, START, STEP, warpAt, type Location, type Warp } from './world';
+import { FALLBACK_MOVE, FIRST_REST_HOUSE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player, type QuestState } from './creature';
+import { FLOATS, QUESTS } from './quests';
+import { BADGES, canWalk, isRestHouse, mapFor, MAPS, START, STEP, TOWNS, townOf, warpAt, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
 const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
@@ -104,7 +105,29 @@ function badgesFrom(player: Raw, version: number): string[] {
   return player.badge ? ['gale'] : [];
 }
 
-function playerFrom(raw: unknown, version: number): Player {
+/** For a field added after version 2: a missing or damaged one is empty rather than a reason to refuse the save. */
+const optionalIds = (value: unknown, exists: (id: string) => boolean): string[] =>
+  Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && exists(id)))] : [];
+
+const questsFrom = (value: unknown): Record<string, QuestState> => Object.fromEntries(
+  (isObject(value) ? Object.entries(value) : [])
+    .filter((entry): entry is [string, QuestState] => known(QUESTS, entry[0]) && (entry[1] === 'active' || entry[1] === 'done')),
+);
+
+/** The towns on the Way Chart. A save from before the chart shows where it has been by other things. */
+function visitedFrom(player: Raw, where: unknown): string[] {
+  if (Array.isArray(player.visited)) {
+    return [...new Set(['town', ...optionalIds(player.visited, (id) => TOWNS.some((town) => town.id === id))])];
+  }
+  const beaten = Array.isArray(player.beaten) ? player.beaten : [];
+  const wasInDriftquay = townOf(isObject(where) ? where.map : undefined) === 'driftquay'
+    || townOf(player.restHouse) === 'driftquay'
+    || beaten.some((id) => typeof id === 'string' && id.startsWith('quay-'))
+    || (Array.isArray(player.badges) && player.badges.includes('anchor'));
+  return wasInDriftquay ? ['town', 'driftquay'] : ['town'];
+}
+
+function playerFrom(raw: unknown, version: number, where: unknown): Player {
   check(isObject(raw), 'player');
   const party = list(raw.party, PARTY_SIZE).map(creatureFrom).filter(present);
   check(party.some((c) => c.hp > 0), 'a team that can fight');
@@ -121,6 +144,10 @@ function playerFrom(raw: unknown, version: number): Player {
     beaten: idsStillKnown(raw.beaten, (id) => keeperIds.has(id)),
     // Older saves have none. Always set, so loading never keeps the Rest House of the game before.
     restHouse: isRestHouse(raw.restHouse) ? raw.restHouse : FIRST_REST_HOUSE,
+    visited: visitedFrom(raw, where),
+    rematched: optionalIds(raw.rematched, (id) => keeperIds.has(id)),
+    quests: questsFrom(raw.quests),
+    floats: optionalIds(raw.floats, (id) => FLOATS.some((float) => float.id === id)),
   };
 }
 
@@ -151,7 +178,7 @@ export function readSave(store: SaveStore | null): { player: Player; where: Loca
   try {
     const raw: unknown = JSON.parse(store?.getItem(SAVE_KEY) ?? 'null');
     check(isObject(raw) && isInt(raw.version, 1, VERSION), 'version'); // a newer game's save is not ours to read
-    const player = playerFrom(raw.player, raw.version);
+    const player = playerFrom(raw.player, raw.version, raw.where);
     return { player, where: locationFrom(raw.where, player.badges) };
   } catch {
     return null;
