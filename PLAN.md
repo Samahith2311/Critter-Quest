@@ -13,8 +13,8 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 ## Design
 
 - **Types:** Ember, Brine, Moss, Gale. Ember beats Moss, Moss beats Brine, Brine beats Ember and Gale, Gale beats Moss.
-- **Creatures (9):** three starters (Ember, Brine, Moss) that each evolve once (6), one two-stage Gale line (2), and one rare single-stage creature (1).
-- **Moves:** 28, seven per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 16).
+- **Creatures (18):** three starters (Ember, Brine, Moss) that each evolve once (6), five more two-stage lines, one of each type plus a second Gale line (10), and two rare single-stage creatures, Lanterlo and Glimbuoy (2).
+- **Moves:** 28, seven per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. Every creature learns the light move of its type at level 5, the heavy one at 24 and the finisher at 30. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 28).
 - **Stats:** HP, Attack, Defense, Speed.
 - **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
 - **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
@@ -99,8 +99,9 @@ Play-test: load a version 1 save and press CONTINUE; the team, badge, position a
 Existing creatures learn the heavy and finisher moves of their type above level 20. The better Snare has `catchBonus` 1.5 and costs 40. The revive item restores a fainted creature to half HP in battle and costs 120. Add per-shop stock lists; Mosswick keeps selling its three items. Tests: data counts and references, damage with the new powers, catch chance with the new bonus (capped at 1), revive.
 Play-test: with `npm run dev`, use the existing dev-only hooks (`player`, `createCreature`, `openScreen`) in the console to add the items and moves, then try each in a battle. The new items are not sold until Phase B.
 
-**A3. Creatures.** 9 species, their models and cries, Field Guide habitat hints, and a gallery that reaches all 18. The four new lines evolve at 18. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
+**A3. Creatures (done).** 9 species, their models and cries, Field Guide habitat hints (`habitat` in `creatures.json`), and a gallery that reaches all 18. The four new lines evolve at 18. All 18 creatures learn their type's light move at level 5; creatures already past level 5 in a save do not get it. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
 Play-test: check each model at `/?gallery` and scroll the whole Field Guide. The new creatures cannot be caught yet.
+For Phase B: the habitat hints place Tidecap, Sedgit, Whiffet, Flintling and Glimbuoy (rare) on Marram Path, so its wild table must hold them.
 
 **B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, save round trip on the new maps, that a lost battle returns the player to the last Rest House used (Mosswick only when no other has been used), and that a saved position on every tile the map changes is repaired.
 Play-test: without the badge the road is closed; with it, walk to Driftquay, battle, catch, shop, rest, lose once, and check frame rate in both quality settings after several map changes.
