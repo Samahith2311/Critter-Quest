@@ -1,4 +1,4 @@
-/** Colours and mood for each area. 0xRRGGBB. The same five areas as the 2D game: town, route, hall, Rest House, shop. */
+/** Colours and mood for each area, keyed by map id. 0xRRGGBB. */
 export interface AreaTheme {
   title: string;
   outdoors: boolean;
@@ -15,7 +15,29 @@ export interface AreaTheme {
   trim: number;
   mat: number; // doormat
   prop: 'pillar' | 'cabinet' | 'shelf'; // what a P tile is
+  blades?: [number, number]; // the two tall grass colours, when not meadow green
+  leaves?: [number, number]; // lower and upper tree crowns, when not taken from tallGrass and ground
+  skirt?: number; // what lies beyond an outdoor map's edge, when not forest floor
 }
+
+/** Sea air: sand underfoot, dune grass, and water out past the edge. */
+const COAST = {
+  outdoors: true, skyTop: 0x6fc4e8, skyBottom: 0xeef8f4, sun: 0xfff2dc, tallGrass: 0x8f9e55, water: 0x2f9fc8,
+  mat: 0x2f7fa8, prop: 'pillar' as const, blades: [0x8fa85a, 0xb9bd6c] as [number, number],
+  leaves: [0x3f7a4a, 0x5a9a5a] as [number, number], skirt: 0x2a86ae,
+};
+
+const REST_HOUSE: AreaTheme = {
+  title: 'Rest House', outdoors: false, skyTop: 0xf6c9d6, skyBottom: 0xfdeff3, sun: 0xfff0f0,
+  ground: 0xfbe9ee, groundAlt: 0xf6cfda, path: 0xfbe9ee, tallGrass: 0xfbe9ee, water: 0x3f8fdb,
+  wall: 0xf4a0b8, roof: 0xd8473c, trim: 0xffffff, mat: 0xe5809c, prop: 'cabinet',
+};
+
+const SHOP: AreaTheme = {
+  title: 'Shop', outdoors: false, skyTop: 0xf0d58a, skyBottom: 0xfff2cf, sun: 0xfff1d0,
+  ground: 0xb98a56, groundAlt: 0xab7d4a, path: 0xb98a56, tallGrass: 0xb98a56, water: 0x3f8fdb,
+  wall: 0xe8c867, roof: 0xd8473c, trim: 0x6e4527, mat: 0x4fae5a, prop: 'shelf',
+};
 
 export const THEMES: Record<string, AreaTheme> = {
   town: {
@@ -33,16 +55,18 @@ export const THEMES: Record<string, AreaTheme> = {
     ground: 0x9ba5c4, groundAlt: 0x8791b2, path: 0x9ba5c4, tallGrass: 0x9ba5c4, water: 0x3f8fdb,
     wall: 0x5b6ca6, roof: 0xd8473c, trim: 0x9aa8d6, mat: 0xd8473c, prop: 'pillar',
   },
-  rest: {
-    title: 'Rest House', outdoors: false, skyTop: 0xf6c9d6, skyBottom: 0xfdeff3, sun: 0xfff0f0,
-    ground: 0xfbe9ee, groundAlt: 0xf6cfda, path: 0xfbe9ee, tallGrass: 0xfbe9ee, water: 0x3f8fdb,
-    wall: 0xf4a0b8, roof: 0xd8473c, trim: 0xffffff, mat: 0xe5809c, prop: 'cabinet',
+  rest: REST_HOUSE,
+  shop: SHOP,
+  marram: {
+    ...COAST, title: 'Marram Path', ground: 0xdfcf98, groundAlt: 0xd4c28a, path: 0xc2a870,
+    wall: 0xf3f0e6, roof: 0x3d6fcf, trim: 0x8a6a48,
   },
-  shop: {
-    title: 'Shop', outdoors: false, skyTop: 0xf0d58a, skyBottom: 0xfff2cf, sun: 0xfff1d0,
-    ground: 0xb98a56, groundAlt: 0xab7d4a, path: 0xb98a56, tallGrass: 0xb98a56, water: 0x3f8fdb,
-    wall: 0xe8c867, roof: 0xd8473c, trim: 0x6e4527, mat: 0x4fae5a, prop: 'shelf',
+  driftquay: {
+    ...COAST, title: 'Driftquay', ground: 0xd9d2bc, groundAlt: 0xcdc6ae, path: 0xb9a888,
+    wall: 0xf3f0e6, roof: 0x3d6fcf, trim: 0x3f6f8a,
   },
+  driftquayRest: REST_HOUSE,
+  driftquayShop: SHOP,
 };
 
 export const themeFor = (mapId: string): AreaTheme => THEMES[mapId] ?? THEMES.town;

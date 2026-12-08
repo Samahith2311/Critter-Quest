@@ -1,0 +1,58 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { MAPS, type GameMap } from '../logic/world';
+import { buildMap } from './mapview';
+import { THEMES, themeFor } from './themes';
+
+/** A small coast: a row of rocks, a shut door with something to read, and a signpost. */
+const coast: GameMap = {
+  rows: ['KKKK', 'RHDH', '..S.', '....'],
+  encounterRate: 0,
+  warps: [],
+  signs: [{ x: 2, y: 1, text: 'SHUT' }, { x: 2, y: 2, text: 'HI' }],
+  npcs: [],
+};
+
+const named = (group: THREE.Group, name: string) => {
+  const found: THREE.Object3D[] = [];
+  group.traverse((o) => void (o.name === name && found.push(o)));
+  return found;
+};
+
+describe('map drawing', () => {
+  it('draws a rock on each K tile', () => {
+    const [rocks] = named(buildMap('coast', coast, themeFor('marram')).group, 'rocks');
+    expect((rocks as THREE.InstancedMesh).count).toBe(4);
+  });
+
+  it('stands a signpost on a sign tile, but not in a doorway that only has words', () => {
+    const posts = named(buildMap('coast', coast, themeFor('driftquay')).group, 'signpost');
+    expect(posts.map((p) => [p.position.x, p.position.z])).toEqual([[2, 2]]);
+  });
+
+  it('has a coastal look of its own for Marram Path and Driftquay, and room looks for its two houses', () => {
+    for (const id of ['marram', 'driftquay']) {
+      expect(THEMES[id].outdoors, id).toBe(true);
+      expect(THEMES[id].ground, id).not.toBe(THEMES.town.ground);
+    }
+    expect(THEMES.marram.title).toBe('Marram Path');
+    expect(THEMES.driftquay.title).toBe('Driftquay');
+    expect(THEMES.driftquayRest).toBe(THEMES.rest);
+    expect(THEMES.driftquayShop).toBe(THEMES.shop);
+  });
+
+  it.each(Object.keys(MAPS))('frees every geometry and material of %s when it is left', (id) => {
+    const view = buildMap(id, MAPS[id], themeFor(id));
+    const held = new Set<THREE.BufferGeometry | THREE.Material>();
+    view.group.traverse((o) => {
+      const { geometry, material } = o as THREE.Mesh;
+      if (geometry) held.add(geometry);
+      for (const m of [material].flat()) if (m) held.add(m);
+    });
+    const left = new Set(held);
+    for (const thing of held) thing.addEventListener('dispose' as never, () => left.delete(thing));
+    view.dispose();
+    expect(held.size).toBeGreaterThan(0);
+    expect(left.size).toBe(0);
+  });
+});

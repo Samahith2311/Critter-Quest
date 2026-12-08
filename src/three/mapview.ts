@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { GameMap } from '../logic/world';
+import { tileAt, type GameMap } from '../logic/world';
 import { ripple, sway } from './ambient';
 import { findBuildings, tilesOf } from './layout';
 import { lambert } from './people';
@@ -57,6 +57,7 @@ function sign(theme: AreaTheme): THREE.Group {
   plank2.position.y = 0.7;
   group.add(post, board, plank, plank2);
   group.traverse((o) => (o.castShadow = true));
+  group.name = 'signpost';
   return group;
 }
 
@@ -171,7 +172,8 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   group.add(ground);
 
   // Deep skirt under the island, so water and edges have something below them.
-  const skirt = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), lambert(theme.outdoors ? 0x2f7a3a : theme.skyBottom));
+  const beyond = theme.skirt ?? (theme.outdoors ? 0x2f7a3a : theme.skyBottom);
+  const skirt = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), lambert(beyond));
   skirt.position.set((rows[0].length - 1) / 2, -0.32, lastRow / 2);
   skirt.receiveShadow = true;
   group.add(skirt);
@@ -195,18 +197,33 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
     group.add(instanced(new THREE.CylinderGeometry(0.1, 0.15, 0.6, 6), lambert(0xffffff),
       spots.map((t) => ({ ...t, y: 0.3, s: t.s, color: new THREE.Color(0x8a5a34) }))));
     group.add(instanced(new THREE.IcosahedronGeometry(0.5, 0), sway(lambert(0xffffff), 0.06, -0.6),
-      spots.map((t) => ({ ...t, y: 0.95 * t.s, color: jitter(theme.tallGrass, random, 0.12).offsetHSL(0, 0.05, 0.02) }))));
+      spots.map((t) => ({ ...t, y: 0.95 * t.s, color: jitter(theme.leaves?.[0] ?? theme.tallGrass, random, 0.12).offsetHSL(0, 0.05, 0.02) }))));
     group.add(instanced(new THREE.IcosahedronGeometry(0.36, 0), sway(lambert(0xffffff), 0.1, -0.6),
-      spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.ground, random, 0.1) }))));
+      spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.leaves?.[1] ?? theme.ground, random, 0.1) }))));
+  }
+
+  // Rocks: one squat boulder per tile, big enough that a row of them reads as a bank.
+  const boulders = tilesOf(map, 'K').map(({ x, y }) => {
+    const s = 0.9 + random() * 0.3;
+    return {
+      x: x + (random() - 0.5) * 0.12, z: y + (random() - 0.5) * 0.12, y: 0.18, ry: random() * 6,
+      sx: s, sy: s * (0.65 + random() * 0.45), sz: s, color: jitter(0x9a958c, random, 0.14),
+    };
+  });
+  if (boulders.length) {
+    const rocks = instanced(new THREE.DodecahedronGeometry(0.5, 0), lambert(0xffffff), boulders);
+    rocks.name = 'rocks';
+    group.add(rocks);
   }
 
   // Tall grass: little cones standing in tufts, where wild creatures hide.
+  const [darkBlade, lightBlade] = theme.blades ?? [0x2f8f3c, 0x4fae45];
   const blades: Parameters<typeof instanced>[2] = [];
   for (const { x, y } of tilesOf(map, ';')) {
     for (let i = 0; i < 6; i++) {
       blades.push({
         x: x + (random() - 0.5) * 0.85, z: y + (random() - 0.5) * 0.85, y: 0.22, s: 0.8 + random() * 0.5,
-        ry: random() * 3, color: jitter(random() > 0.5 ? 0x2f8f3c : 0x4fae45, random, 0.1),
+        ry: random() * 3, color: jitter(random() > 0.5 ? darkBlade : lightBlade, random, 0.1),
       });
     }
   }
@@ -224,8 +241,9 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   // Houses.
   findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors)));
 
-  // Signs stand on the tile the data puts them on.
+  // Signs stand on the tile the data puts them on. A sign on a door tile is a shut door: the words, but no post.
   for (const s of map.signs) {
+    if (tileAt(map, s.x, s.y) === 'D') continue;
     const mesh = sign(theme);
     mesh.position.set(s.x, 0, s.y);
     group.add(mesh);
