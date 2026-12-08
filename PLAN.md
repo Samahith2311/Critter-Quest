@@ -14,14 +14,14 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 
 - **Types:** Ember, Brine, Moss, Gale. Ember beats Moss, Moss beats Brine, Brine beats Ember and Gale, Gale beats Moss.
 - **Creatures (9):** three starters (Ember, Brine, Moss) that each evolve once (6), one two-stage Gale line (2), and one rare single-stage creature (1).
-- **Moves:** 16, four per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 16).
+- **Moves:** 28, seven per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 16).
 - **Stats:** HP, Attack, Defense, Speed.
 - **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
 - **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
-- **Battle choices:** a missed move still spends a use. Full healing (Rest House, or after a lost battle) restores HP and uses; tonics restore HP only. Switching, items and running happen before the foe's move. Escape chance is 0.75 × your Speed / foe Speed, kept between 0.25 and 1. The foe picks its strongest move against you 80% of the time and a random one otherwise.
+- **Battle choices:** a missed move still spends a use. Full healing (Rest House, or after a lost battle) restores HP and uses; tonics restore HP only, and Wake Salts wake a fainted creature with half its HP. An item that would not help is not used up and costs no turn. Switching, items and running happen before the foe's move. Escape chance is 0.75 × your Speed / foe Speed, kept between 0.25 and 1. The foe picks its strongest move against you 80% of the time and a random one otherwise.
 - **Collection choices:** the starter begins at level 5; the route has levels 3-5 (the rare creature 6-7). XP for a win is the foe's `xpYield` × level / 4, split equally (rounded down, at least 1) between your creatures that took part in the fight and are still standing; catching gives none. Starters evolve at 12, the Gale line at 11. A creature with four moves that can learn a fifth asks the player which move to forget, or to skip the new one (after the battle messages). The player starts with 5 Snares, 3 Tonics, 1 Big Tonic and 100 coins. A full party of 6 sends catches to storage. X/B in the overworld opens Team (reorder the lead), Deposit, Withdraw and the Field Guide.
 - **Save:** one slot in `localStorage`, versioned and validated on load. It keeps the team, storage, move uses, bag, coins, Field Guide, position, badges and beaten Keepers. Stats are rebuilt from the species data; a save that fails any check is ignored, except that Keepers, items, creatures, moves and badges that no longer exist are dropped one by one so the rest still loads, HP and move uses above today's maximum are lowered to it, and a position that is now blocked moves to the nearest way into that map. The save has a version number; a newer version than the game knows is refused. Saved from the menu (SAVE); the title screen offers CONTINUE when a valid save exists.
-- **World loop choices:** talk to a Keeper to battle (no sight lines); a Keeper has a team, a prize in coins and, for the Trial Hall leader, the Gale Badge. No running from or catching in a Keeper battle. A beaten Keeper stays beaten. Keepers send out their next creature without attacking that turn. Beating the leader shows the ending once, then play continues. The Rest House nurse heals for free; the shop sells Snares (15), Tonics (20) and Big Tonics (50), up to 99 of each.
+- **World loop choices:** talk to a Keeper to battle (no sight lines); a Keeper has a team, a prize in coins and, for the Trial Hall leader, the Gale Badge. No running from or catching in a Keeper battle. A beaten Keeper stays beaten. Keepers send out their next creature without attacking that turn. Beating the leader shows the ending once, then play continues. The Rest House nurse heals for free; each shop has its own stock (the clerk's `stock` in `maps.json`). The Mosswick shop sells Snares (15), Tonics (20) and Big Tonics (50), up to 99 of each. Braid Snares (40) and Wake Salts (120) are not sold yet.
 
 ## Phases
 
@@ -88,7 +88,7 @@ Version 2 arrives first, in Phase A1, before any content changes.
 **A1. Save version 2 (done).** Captured the version 1 fixtures, then made the changes under Saves and updated the badge reads. No new content.
 Play-test: load a version 1 save and press CONTINUE; the team, badge, position and beaten Keepers are unchanged.
 
-**A2. Moves and items.** 12 moves, three per type, each with its own effect:
+**A2. Moves and items (done).** 12 moves, three per type, each with its own effect:
 
 | Tier | Power | Accuracy | Uses |
 | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ Play-test: load a version 1 save and press CONTINUE; the team, badge, position a
 | Finisher | 100 | 70 | 5 |
 
 Existing creatures learn the heavy and finisher moves of their type above level 20. The better Snare has `catchBonus` 1.5 and costs 40. The revive item restores a fainted creature to half HP in battle and costs 120. Add per-shop stock lists; Mosswick keeps selling its three items. Tests: data counts and references, damage with the new powers, catch chance with the new bonus (capped at 1), revive.
-Play-test: use a dev-only hook (absent from `dist`) to add the items, then try each in a battle.
+Play-test: with `npm run dev`, use the existing dev-only hooks (`player`, `createCreature`, `openScreen`) in the console to add the items and moves, then try each in a battle. The new items are not sold until Phase B.
 
 **A3. Creatures.** 9 species, their models and cries, Field Guide habitat hints, and a gallery that reaches all 18. The four new lines evolve at 18. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
 Play-test: check each model at `/?gallery` and scroll the whole Field Guide. The new creatures cannot be caught yet.
