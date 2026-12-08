@@ -50,3 +50,97 @@ Goal: a colourful low-poly 3D browser game with HTML/CSS screens. Rules, data, s
 - **Stage 3 (done):** title (New Game / Continue over a 3D meadow with the starters), starter choice (the three models rotating), pause menu, Team (3D model, level, HP, XP, moves and uses), Storage, Field Guide (3D model when caught, silhouette otherwise), Bag, Save, Settings (volume, sound, graphics, animation speed), Shop and the ending (credits over the party and the hero) are HTML screens (`src/three/screens/`) over a `Showcase` 3D stage (`src/three/showcase.ts`) or the frozen 3D world. Phaser, `src/bridge.ts` and all 2D art code are removed.
 - **Stage 4a (done):** look and feel. Overworld life (`src/three/ambient.ts`: rippling water, swaying grass and tree crowns, drifting cloud shade, floating motes; footstep dust, idle people who look around and wave, doors that swing open). A short glow (bloom) on the Snare, catch, level-up and evolution moments in high quality only (`Gfx.glow`). Each of the 16 moves has its own shot, trail and landing (`LOOKS` in `src/three/fx.ts`; the battle `fx` hint now carries the move id), and Keepers throw out their critters. Audio: a synthesised cry per creature and looping songs for the title, town, route, Trial Hall, battle and victory with crossfades (`src/audio/songs.ts` holds the data, `sound.ts` plays it). Performance: low quality has no antialiasing or shadows and draws at three quarters resolution; if the game stays under 30 fps for 5 seconds in high quality it switches to low once and says so.
 - **Stage 4b (done):** phones: the HTML screens and the battle screen size themselves by the game area (container queries), so they fit at 390x800 portrait and 800x390 landscape between the touch pads; a stacked battle layout on small areas; a turn-sideways hint in portrait; no text selection or long-press menu over the game. Robustness: a message when WebGL 2 is missing, a note while a lost WebGL context comes back, a warning when saving is blocked and a clear message when storage is full; key presses are queued (one per frame, in order); no audio exists before the first click, tap or key. Saves are unchanged (version 1), with a hand-written first-release save in the tests. Tests: DOM tests with happy-dom for the shop, storage, save and settings screens, and a Playwright smoke test (`npm run test:e2e`) that plays the production build. Production: dev hooks are dev-only and absent from `dist`, link-preview meta tags with a picture of our starters (`SITE_URL` makes its address absolute), licences in `public/LICENSES.md`.
+
+## Expansion 1 (proposed 2026-12-08, awaiting approval)
+
+Targets: 2 towns, 2 routes, 2 Trial Halls, 18 creatures (3 starters), 4 types, 28 moves, 2 new items. Every rule in `CLAUDE.md` still applies: original content only, pixel ratio capped at 2, the quality option, dispose on map change, 60 fps, and no downloaded models, textures, sounds or fonts.
+
+Each phase ends with `npm test`, `npm run build`, `npm run test:e2e`, play-test steps and a wait for the user's OK. Work on `main` and commit after every change. Only the user pushes.
+
+### What the current code forces
+
+- **A new creature needs a model and a cry at once.** The model tests build every species, the song tests require a cry for each, and the Field Guide builds a model even for creatures not yet met. A new move needs its own effect, or the effect tests fail. So Phase A cannot be data only.
+- **A revive item needs code.** Battle items refuse a fainted target today.
+- **The shop sells every item in `items.json`.** Each shop needs its own stock list.
+- **A lost battle always returns the player to Mosswick.** This needs to be the last Rest House used.
+- **Some old saves would be thrown away by later changes.** The loader rejects the whole save if HP or move uses exceed today's maximum, or if the saved tile is no longer walkable. Balance or map changes could trigger either.
+
+### Choices for the user (recommendation first)
+
+1. **Phase A scope:** include the minimum models, cries, move effects and revive code, split into A1-A3. The alternative, placeholder models and looser tests, means doing the art work twice.
+2. **Gating:** the road north of Fernway stays closed until the Gale Badge. It lands in Phase B, when the road opens, not in Phase C, so no build has an ungated Route 2. A level cap is the alternative; it complicates XP and affects saves already above the cap.
+3. **Ending:** the ending and credits move from the Gale Badge to the second badge. Beating Leader Fenn gets a short celebration. The alternative keeps the ending where it is and adds a second, shorter one.
+4. **Second Trial Hall type:** Brine. Moss counters it, and Route 2 has a Moss creature so every starter has an answer.
+
+### Saves
+
+Version 2 arrives first, in Phase A1, before any content changes.
+
+- `badge: boolean` becomes `badges: string[]`; a version 1 `badge: true` becomes `["gale"]`.
+- HP and move uses above the current maximum are lowered to it instead of rejecting the save.
+- A saved spot that is no longer walkable moves the player to a safe spot on that map.
+- Later fields (last Rest House, visited towns, quest progress) are optional with defaults, so they need no further version bump.
+- Tests: a fixture written by the current version 1 `saveGame` before any change, the existing first-release fixture, each repair rule, and refusal of version 3.
+
+### Phases
+
+**A1. Save version 2.** Capture the version 1 fixture, then make the changes under Saves and update the badge reads. No new content.
+Play-test: save in the current build, then load A1 and press CONTINUE; the team, badge, position and beaten Keepers are unchanged.
+
+**A2. Moves and items.** 12 moves, three per type, each with its own effect:
+
+| Tier | Power | Accuracy | Uses |
+| --- | --- | --- | --- |
+| Light | 40 | 100 | 28 |
+| Heavy | 75 | 85 | 10 |
+| Finisher | 100 | 70 | 5 |
+
+Existing creatures learn the heavy and finisher moves of their type above level 20. The better Snare has `catchBonus` 1.5 and costs 40. The revive item restores a fainted creature to half HP in battle and costs 120. Add per-shop stock lists; Mosswick keeps selling its three items. Tests: data counts and references, damage with the new powers, catch chance with the new bonus (capped at 1), revive.
+Play-test: use a dev-only hook (absent from `dist`) to add the items, then try each in a battle.
+
+**A3. Creatures.** 9 species, their models and cries, Field Guide habitat hints, and a gallery that reaches all 18. The four new lines evolve at 18. Tests: 18 species, 8 evolution pairs, distinct silhouettes, learnsets, stats and XP.
+Play-test: check each model at `/?gallery` and scroll the whole Field Guide. The new creatures cannot be caught yet.
+
+**B. Marram Path and Driftquay.** Open the north end of Fernway behind the Gale Badge gate. Add Route 2 (wild levels 12-15, three Keepers), the coastal town, its Rest House and its shop (all five items). Add the coastal colour theme, reuse existing songs for now, and return a defeated player to the last Rest House used. The second Trial Hall door stays shut. Tests: warps both ways, reachability, the gate, wild tables, respawn, save round trip on the new maps.
+Play-test: without the badge the road is closed; with it, walk to Driftquay, battle, catch, shop, rest, lose once, and check frame rate in both quality settings after several map changes.
+
+**C. Second Trial Hall.** Leader (team levels 20-22), two hall Keepers (17-18), the second badge, the Badges screen, and the ending change. Tests: badge awards, ending condition, Badges screen.
+Play-test: win the hall, see the badge and the ending, reload and check both badges remain.
+
+**D. Way Chart, rematches, side quests.** The Way Chart travels from outdoors to the Rest House of any visited town. After the second badge, beaten Keepers offer a rematch with higher levels. Three side quests, listed on a Tasks screen:
+- find three cork floats on Marram Path;
+- catch three kinds of creature from Marram Path;
+- carry a sealed note from Driftquay to Mosswick.
+
+Tests: travel rules, rematch, quest states, the new save fields.
+Play-test: travel both ways, rematch one Keeper, finish all three quests, save and reload midway through one.
+
+**E. Balance, music, smoke test.** Tune levels, XP, prizes and prices using the formulas. Compose songs for Marram Path, Driftquay and the second hall. Extend the smoke test: load a version 1 save, pass the gate, reach Driftquay, buy a new item, open Badges and the Way Chart. Update the README, landing page and meta text, and repeat the originality and frame-rate checks.
+Play-test: a full run from New Game to the ending on a laptop and a phone.
+
+### Proposed names (not approved)
+
+Checked from memory only, not searched online.
+
+| Creature | Type | Evolves into | Look |
+| --- | --- | --- | --- |
+| Tidecap | Brine | Bulwhelk | a stub-footed limpet under a ridged cone shell |
+| Sedgit | Moss | Rushstilt | a stilt-legged walker made of bundled reeds |
+| Whiffet | Gale | Billowyrm | a living windsock with a ring mouth and ribbon tail |
+| Flintling | Ember | Flintmail | a plated digger whose back stones strike sparks |
+| Glimbuoy (rare) | Brine | none | a glass float in a knotted net with paddle fins |
+
+| Type | Light | Heavy | Finisher |
+| --- | --- | --- | --- |
+| Ember | Cinder Flick | Slag Hurl | Forge Burst |
+| Brine | Spray Jab | Reef Grind | Spring Tide |
+| Moss | Pod Pop | Briar Coil | Canopy Fall |
+| Gale | Dust Whirl | Updraft Ram | Tempest Ring |
+
+- **Items:** Braid Snare (better catching), Wake Salts (revive).
+- **Places:** Marram Path (Route 2), Driftquay (Town 2), Driftquay Trial Hall, Driftquay Rest House, Driftquay Shop.
+- **Badge:** Anchor Badge.
+- **Leader:** Leader Oriel.
+- **Keepers:** Pim, Isla and Rook (Marram Path); Skerry and Nell (second hall).
+- **Other people:** Woodcutter Hobb (the road gate), Hollis (floats), Old Quill (creature kinds), Mab (sealed note).
+- **Screens:** Badges, Way Chart, Tasks.
