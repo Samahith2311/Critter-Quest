@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { canSwitch, chooseFoeMove, damage, fleeChance, keeperTeam, startBattle, takeTurn } from './battle';
+import {
+  afterBattle, canSwitch, chooseFoeMove, damage, fleeChance, FINAL_BADGE, keeperTeam, startBattle, takeTurn, type Battle,
+} from './battle';
 import { catchChance } from './collection';
 import { itemUse } from './shop';
 import {
@@ -7,7 +9,59 @@ import {
   type Player,
 } from './creature';
 import { moveCursor } from './menu';
-import { MAPS } from './world';
+import { MAPS, type Keeper, type Location } from './world';
+
+/** The leader, or the first Keeper with this name, as the map data has them. */
+const keeperOn = (map: string, name: string): Keeper => MAPS[map].npcs.find((n) => n.keeper?.name === name)!.keeper!;
+
+describe('what follows a battle', () => {
+  const from: Location = { map: 'driftquayHall', x: 5, y: 2, facing: 'up' };
+  const over = (outcome: Battle['outcome'], keeper?: Keeper) => {
+    const battle = startBattle(newPlayer('kindlet'), createCreature('mossop', 5), keeper && keeperTeam(keeper).keeper);
+    battle.outcome = outcome;
+    return afterBattle(battle, from);
+  };
+  const fenn = () => keeperOn('hall', 'Leader Fenn');
+  const oriel = () => keeperOn('driftquayHall', 'Leader Oriel');
+
+  // Deliberate: the ending and credits moved from the first badge to the second when the second Trial Hall opened.
+  it('rolls the ending and credits for the Anchor Badge', () => {
+    expect(FINAL_BADGE).toBe('anchor');
+    expect(over('won', oriel())).toEqual(['ending', from]);
+  });
+
+  it('no longer rolls them for the Gale Badge, which gets a short celebration in the world', () => {
+    const [scene, to] = over('won', fenn());
+    expect(scene).toBe('world');
+    expect(to).toMatchObject({ ...from, celebrate: 'Gale Badge!' });
+    expect(to.message).toContain('Gale Badge');
+  });
+
+  it('goes straight back after any other battle', () => {
+    expect(over('won', keeperOn('driftquayHall', 'Keeper Nell'))).toEqual(['world', from]);
+    for (const outcome of ['won', 'fled', 'caught'] as const) expect(over(outcome), outcome).toEqual(['world', from]);
+  });
+
+  it('wakes a loser at the Rest House, even against the final leader', () => {
+    const [scene, to] = over('lost', oriel());
+    expect(scene).toBe('world');
+    expect(to).toMatchObject({ map: 'rest' });
+    expect(to.celebrate).toBeUndefined();
+  });
+});
+
+describe('the Anchor Badge', () => {
+  it('is awarded once Leader Oriel\'s last creature is down', () => {
+    const player = newPlayer('mossop');
+    const { foe, keeper } = keeperTeam(keeperOn('driftquayHall', 'Leader Oriel'));
+    const battle = startBattle(player, foe, keeper);
+    keeper.rest.length = 0;
+    battle.foe.hp = 1;
+    const log = takeTurn(battle, { kind: 'move', move: player.party[0].moves[0] }, () => 0);
+    expect(player.badges).toEqual(['anchor']);
+    expect(log.map((e) => e.text)).toContain('You earned the Anchor Badge!');
+  });
+});
 
 /** Never crits, always rolls the highest damage, and the foe takes its best move. */
 const high = () => 0.99;

@@ -5,7 +5,7 @@ import { keeperTeam } from '../logic/battle';
 import { pickWild, player } from '../logic/creature';
 import {
   canWalk, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, warpAt,
-  type GameMap, type Location, type Npc, type Warp,
+  type Arrival, type GameMap, type Location, type Npc, type Warp,
 } from '../logic/world';
 import { Ambient, shaderTime } from './ambient';
 import { Effects } from './fx';
@@ -102,9 +102,9 @@ export class World3D {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Shows the world at a place. `message` is read out first. */
-  enter(where: Partial<Location> & { message?: string }, firstTime = true): void {
-    const { message, ...at } = where;
+  /** Shows the world at a place. `message` is read out first, and `celebrate` is a banner with sparkles. */
+  enter(where: Arrival, firstTime = true): void {
+    const { message, celebrate, ...at } = where;
     this.location = { ...(at.map ? (at as Location) : START) };
     this.afterDialog = undefined;
     this.busy = false;
@@ -117,9 +117,19 @@ export class World3D {
     this.snapCamera();
     input.clear(); // presses from the screen before must not walk or talk here
     this.overlay.fade(false);
-    if (firstTime) this.overlay.toast(this.theme.title);
+    if (firstTime) this.overlay.toast(celebrate ?? this.theme.title);
+    if (celebrate) this.cheer();
     if (message) this.overlay.say(message);
     this.start();
+  }
+
+  /** A short celebration over the hero: a chime, a glow and three bursts of gold. */
+  private cheer(): void {
+    playHeal();
+    this.gfx.glow(1.6, 1);
+    for (let burst = 0; burst < 3; burst++) {
+      window.setTimeout(() => this.fx.sparkles(this.hero.root.position.clone().setY(1.3), 0xf2c740, 22, 1, 3), burst * 400);
+    }
   }
 
   start(): void {

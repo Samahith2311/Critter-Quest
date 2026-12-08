@@ -21,6 +21,8 @@ export interface GameMap {
   npcs: Npc[];
 }
 export interface Location { map: string; x: number; y: number; facing: Direction }
+/** How the world is entered: where, what is read out first, and a banner for something worth celebrating. */
+export type Arrival = Partial<Location> & { message?: string; celebrate?: string };
 
 // JSON imports type facings as plain strings; world.test.ts validates the data.
 export const MAPS = data as unknown as Record<string, GameMap>;

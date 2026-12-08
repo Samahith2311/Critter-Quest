@@ -5,7 +5,7 @@ import { GAME_TITLE } from '../../title';
 import type { Host } from './manager';
 import { button, el, Nav, type Screen } from './ui';
 
-/** Shown once, when the Gale Badge is won: credits over the party and the hero on the meadow. */
+/** Shown once, when the Anchor Badge is won: credits over the party and the hero on the meadow. */
 export class EndingScreen implements Screen {
   readonly root = el('div', 's-screen s-ending');
   private readonly nav: Nav;
@@ -18,8 +18,8 @@ export class EndingScreen implements Screen {
     const scroll = el('div', 's-scroll');
     const line = (cls: string, text: string) => scroll.append(el('p', cls, text));
     line('s-big-line', 'You did it!');
-    line('s-mid-line', 'The Gale Badge is yours.');
-    line('', 'Mosswick cheers for you.');
+    line('s-mid-line', 'The Anchor Badge is yours.');
+    line('', 'Mosswick and Driftquay cheer for you.');
     line('s-mid-line', `Caught ${player.caught.length} of ${Object.keys(SPECIES).length}`);
     line('', 'Thanks for playing');
     line('s-big-line', GAME_TITLE);

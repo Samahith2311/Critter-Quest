@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { input } from '../input';
 import { playBlip, playBump, playCry, playFaint, playHeal, playHit, playMusic } from '../audio/sound';
 import {
-  canSwitch, nameOf, snapshot, startBattle, takeTurn, type Action, type Battle, type BattleEvent, type Fx, type KeeperSide,
+  afterBattle, canSwitch, nameOf, snapshot, startBattle, takeTurn, type Action, type Battle, type BattleEvent, type Fx,
+  type KeeperSide,
 } from '../logic/battle';
 import { resolveLearning } from '../logic/collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
 import { itemUse } from '../logic/shop';
-import { loseBattle, type Location } from '../logic/world';
+import type { Location } from '../logic/world';
 import { buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
 import { BattleUI, type MenuItem, type Side } from './battleui';
 import type { CreatureModel } from './creature';
@@ -638,10 +639,7 @@ export class Battle3D {
 
   /** Creatures that changed species during the fight are shown evolving before play goes on. */
   private leave(): void {
-    const lost = this.battle.outcome === 'lost';
-    const next: [string, object] = lost
-      ? ['world', { ...loseBattle(player), message: 'You hurry back to the Rest House, and your team recovers.' }]
-      : this.battle.outcome === 'won' && this.battle.keeper?.badge ? ['ending', this.data.from] : ['world', this.data.from];
+    const next = afterBattle(this.battle, this.data.from);
     const evolutions = player.party
       .filter((c) => this.startSpecies.has(c) && c.species !== this.startSpecies.get(c))
       .map((c) => ({ from: this.startSpecies.get(c)!, into: c.species }));

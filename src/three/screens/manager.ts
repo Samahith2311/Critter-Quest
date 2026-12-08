@@ -1,6 +1,6 @@
 import { input } from '../../input';
 import './screens.css';
-import type { Location } from '../../logic/world';
+import type { Arrival } from '../../logic/world';
 import type { Gfx } from '../gfx';
 import { Showcase, type ShowOptions } from '../showcase';
 import type { World3D } from '../world3d';
@@ -10,7 +10,7 @@ import type { Screen } from './ui';
 export interface Host {
   screens: Screens;
   /** Leave the screens and show the 3D world at a place, with an optional message. */
-  enterWorld(where: Partial<Location> & { message?: string }): void;
+  enterWorld(where: Arrival): void;
   /** Leave the screens and carry on in the 3D world where it stopped. */
   resumeWorld(): void;
 }
