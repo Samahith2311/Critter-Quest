@@ -5,9 +5,9 @@ import {
   canSwitch, nameOf, snapshot, startBattle, takeTurn, type Action, type Battle, type BattleEvent, type Fx, type KeeperSide,
 } from '../logic/battle';
 import { resolveLearning } from '../logic/collection';
-import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
+import { FALLBACK_MOVE, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
 import { itemUse } from '../logic/shop';
-import { START, type Location } from '../logic/world';
+import { loseBattle, type Location } from '../logic/world';
 import { buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
 import { BattleUI, type MenuItem, type Side } from './battleui';
 import type { CreatureModel } from './creature';
@@ -639,9 +639,8 @@ export class Battle3D {
   /** Creatures that changed species during the fight are shown evolving before play goes on. */
   private leave(): void {
     const lost = this.battle.outcome === 'lost';
-    if (lost) healParty(player.party);
     const next: [string, object] = lost
-      ? ['world', { ...START, message: 'You hurry back to Mosswick, and your team recovers.' }]
+      ? ['world', { ...loseBattle(player), message: 'You hurry back to the Rest House, and your team recovers.' }]
       : this.battle.outcome === 'won' && this.battle.keeper?.badge ? ['ending', this.data.from] : ['world', this.data.from];
     const evolutions = player.party
       .filter((c) => this.startSpecies.has(c) && c.species !== this.startSpecies.get(c))

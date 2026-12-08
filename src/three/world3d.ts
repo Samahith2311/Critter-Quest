@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { playBlip, playBump, playDoor, playEncounter, playHeal, playMusic, type SongName } from '../audio/sound';
 import { input, type Direction } from '../input';
 import { keeperTeam } from '../logic/battle';
-import { healParty, pickWild, player } from '../logic/creature';
+import { pickWild, player } from '../logic/creature';
 import {
-  canWalk, mapFor, MAPS, npcAt, signAt, START, startsEncounter, STEP, warpAt, type GameMap, type Location, type Npc, type Warp,
+  canWalk, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, warpAt,
+  type GameMap, type Location, type Npc, type Warp,
 } from '../logic/world';
 import { Ambient, shaderTime } from './ambient';
 import { Effects } from './fx';
@@ -367,7 +368,7 @@ export class World3D {
     }
     if (role === 'nurse') {
       return () => {
-        healParty(player.party);
+        restAt(player, this.location.map);
         playHeal();
         this.overlay.say('Your team is fully restored!');
       };

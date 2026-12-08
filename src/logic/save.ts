@@ -1,6 +1,6 @@
 import { PARTY_SIZE } from './collection';
-import { FALLBACK_MOVE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
-import { BADGES, canWalk, mapFor, MAPS, START, STEP, warpAt, type Location, type Warp } from './world';
+import { FALLBACK_MOVE, FIRST_REST_HOUSE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player } from './creature';
+import { BADGES, canWalk, isRestHouse, mapFor, MAPS, START, STEP, warpAt, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
 const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
@@ -119,6 +119,8 @@ function playerFrom(raw: unknown, version: number): Player {
     party, storage: list(raw.storage, 999).map(creatureFrom).filter(present), bag, seen: species(raw.seen),
     caught: species(raw.caught), money: raw.money, badges: badgesFrom(raw, version),
     beaten: idsStillKnown(raw.beaten, (id) => keeperIds.has(id)),
+    // Older saves have none. Always set, so loading never keeps the Rest House of the game before.
+    restHouse: isRestHouse(raw.restHouse) ? raw.restHouse : FIRST_REST_HOUSE,
   };
 }
 

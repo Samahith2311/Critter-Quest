@@ -59,7 +59,11 @@ export interface Player {
   money: number; // coins
   badges: string[]; // ids of the Trial Hall badges won; see BADGES in world.ts
   beaten: string[]; // ids of the Keepers already beaten
+  restHouse: string; // map id of the last Rest House used; a lost battle returns the player there
 }
+
+/** Mosswick's, where a player who has not rested anywhere else wakes after losing. */
+export const FIRST_REST_HOUSE = 'rest';
 
 /** Total XP a creature has on reaching a level. */
 export const xpAt = (level: number): number => level ** 3;
@@ -95,6 +99,7 @@ const freshPlayer = (): Player => ({
   money: 100,
   badges: [],
   beaten: [],
+  restHouse: FIRST_REST_HOUSE,
 });
 
 /** The game in progress; the party is empty until a starter is chosen. Saved by save.ts. */

@@ -1,6 +1,6 @@
 import data from '../data/maps.json';
 import type { Direction } from '../input';
-import type { Wild } from './creature';
+import { FIRST_REST_HOUSE, healParty, type Player, type Wild } from './creature';
 
 export interface Warp { x: number; y: number; to: string; tx: number; ty: number; facing: Direction }
 export interface Sign { x: number; y: number; text: string }
@@ -56,6 +56,24 @@ export function mapFor(id: string, badges: string[]): GameMap {
     return { ...npc, x, y, facing, text };
   });
   return { ...map, npcs };
+}
+
+/** A map with a nurse in it. */
+export const isRestHouse = (id: unknown): id is string =>
+  typeof id === 'string' && Object.hasOwn(MAPS, id) && MAPS[id].npcs.some((npc) => npc.role === 'nurse');
+
+/** The nurse of this Rest House heals the team, and the player will wake here after a lost battle. */
+export function restAt(player: Player, id: string): void {
+  healParty(player.party);
+  player.restHouse = id;
+}
+
+/** A lost battle: the team recovers, and the player stands before the nurse of the last Rest House used. */
+export function loseBattle(player: Player): Location {
+  healParty(player.party);
+  const map = isRestHouse(player.restHouse) ? player.restHouse : FIRST_REST_HOUSE;
+  const nurse = MAPS[map].npcs.find((npc) => npc.role === 'nurse')!;
+  return { map, x: nurse.x, y: nurse.y + 1, facing: 'up' };
 }
 
 export function canWalk(map: GameMap, x: number, y: number): boolean {

@@ -24,6 +24,7 @@ const sample = (): Player => {
     money: 321,
     badges: ['gale'],
     beaten: ['route-wren', 'hall-fenn'],
+    restHouse: 'rest',
   };
 };
 const where: Location = { map: 'route', x: 7, y: 10, facing: 'left' };
@@ -47,7 +48,7 @@ describe('save and load', () => {
     const before = sample();
     expect(saveGame(store, before, where)).toBe('saved');
 
-    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [] };
+    const target: Player = { party: [], storage: [], bag: {}, seen: [], caught: [], money: 0, badges: [], beaten: [], restHouse: '' };
     expect(loadGame(store, target)).toEqual(where);
     expect(target).toEqual(before);
     expect(target.party[0]).toMatchObject({ hp: 7, uses: { cinderFlick: 3 } });
@@ -296,6 +297,22 @@ describe('save and load', () => {
     expect(keys.size).toBe(0); // the probe cleans up after itself
     expect(canSave(denied)).toBe(false);
     expect(canSave(null)).toBe(false);
+  });
+});
+
+describe('the last Rest House used', () => {
+  it('is saved', () => {
+    expect(reload((s) => (s.player.restHouse = 'driftquayRest'))!.player.restHouse).toBe('driftquayRest');
+  });
+
+  it.each([undefined, 'gone', 'town', 'constructor', 7])('is Mosswick when the save says %s', (restHouse) => {
+    expect(reload((s) => (s.player.restHouse = restHouse))!.player.restHouse).toBe('rest');
+  });
+
+  it('is not carried over from the game before when an older save is loaded', () => {
+    const target = { ...sample(), restHouse: 'driftquayRest' };
+    loadGame(holding(v1Badge), target);
+    expect(target.restHouse).toBe('rest');
   });
 });
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ITEMS, SPECIES } from './creature';
+import { createCreature, ITEMS, player, resetPlayer, SPECIES, type Player } from './creature';
 import {
-  BADGES, canWalk, mapFor, MAPS, npcAt, signAt, START, startsEncounter, STEP, tileAt, warpAt, type GameMap,
+  BADGES, canWalk, loseBattle, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, tileAt, warpAt,
+  type GameMap,
 } from './world';
 
 const maps = Object.entries(MAPS);
@@ -179,6 +180,41 @@ describe('Driftquay', () => {
       expect(npc.keeper ?? npc.role, name).toBeUndefined();
       expect(Math.abs(npc.x - 6) + Math.abs(npc.y - 5), name).toBeLessThanOrEqual(4);
     }
+  });
+});
+
+describe('Rest Houses', () => {
+  const MOSSWICK = { map: 'rest', x: 4, y: 3, facing: 'up' };
+
+  /** A new game whose whole team has just fainted. */
+  const loser = (): Player => {
+    resetPlayer();
+    const mine = createCreature('kindlet', 5);
+    mine.hp = 0;
+    return Object.assign(structuredClone(player), { party: [mine] });
+  };
+
+  it('wakes a beaten player at the Mosswick nurse, healed, when no other Rest House has been used', () => {
+    const who = loser();
+    expect(loseBattle(who)).toEqual(MOSSWICK);
+    expect(who.party[0].hp).toBe(who.party[0].maxHp);
+  });
+
+  it('wakes them at the last Rest House used, not always Mosswick', () => {
+    const who = loser();
+    restAt(who, 'driftquayRest');
+    expect(who.party[0].hp, 'resting heals').toBe(who.party[0].maxHp);
+    expect(loseBattle(who)).toEqual({ ...MOSSWICK, map: 'driftquayRest' });
+    restAt(who, 'rest');
+    expect(loseBattle(who)).toEqual(MOSSWICK);
+  });
+
+  it.each(['rest', 'driftquayRest'])('stands the player on a free tile facing the nurse in %s', (id) => {
+    const who = loser();
+    restAt(who, id);
+    const { x, y, facing } = loseBattle(who);
+    expect(canWalk(MAPS[id], x, y)).toBe(true);
+    expect(npcAt(MAPS[id], x + STEP[facing].x, y + STEP[facing].y)!.role).toBe('nurse');
   });
 });
 

@@ -21,6 +21,7 @@ const newPlayer = (...ids: string[]): Player => ({
   money: 0,
   badges: [],
   beaten: [],
+  restHouse: 'rest',
 });
 
 describe('data', () => {
