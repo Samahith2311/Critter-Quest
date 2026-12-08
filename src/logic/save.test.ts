@@ -5,6 +5,7 @@ import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, stat
 import { canWalk, mapFor, MAPS, START, warpAt, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
+import v2Gale from './fixtures/save-v2-gale.json';
 
 const memory = (): SaveStore & { data: Record<string, string> } => {
   const data: Record<string, string> = {};
@@ -372,6 +373,41 @@ describe('saves from before the road north opened', () => {
   it('repairs a version 1 save, reading its badge first', () => {
     const where = readSave(holding({ ...v1Badge, where: { map: 'route', x: 8, y: 2, facing: 'down' } }))!.where;
     expect(where).toEqual({ map: 'route', x: 7, y: 1, facing: 'down' });
+  });
+});
+
+/** Driftquay as it was in Phase B: 16 rows, with the south houses against the cross street. */
+const DRIFTQUAY_PHASE_B = [
+  'WWWWWWWWWWWWWWWW', 'WWWWWWWWWWWWWWWW', 'WW............WW', 'W...RRRRRR.....W', 'W...RRRRRR.....W', 'W...HHDHHH.....W',
+  'W.....,........W', 'W,,,,,,,,,,,,,,W', 'W.RRRR.,,.RRRRRW', 'W.RRRR.,,.RRRRRW', 'W.HDHH.,,.HHDHHW', 'W..,...,,...,..W',
+  'W..,,,,,,,,,,..W', 'K......,,.....SK', 'K......,,......K', 'KKKKKKK,,KKKKKKK',
+];
+
+describe('saves from before Driftquay changed', () => {
+  const load = (x: number, y: number) => reload((s) => (s.where = { map: 'driftquay', x, y, facing: 'left' }))!.where;
+  const free = (x: number, y: number) => canWalk(MAPS.driftquay, x, y) && !warpAt(MAPS.driftquay, x, y);
+  const ways = () => Object.values(MAPS).flatMap((from) => from.warps)
+    .filter((warp) => warp.to === 'driftquay').map((warp) => `${warp.tx},${warp.ty}`);
+
+  it('leaves a save alone on a free tile, and moves one from any other to a way into town', () => {
+    const rows = Math.max(MAPS.driftquay.rows.length, DRIFTQUAY_PHASE_B.length);
+    let changed = 0;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < DRIFTQUAY_PHASE_B[0].length; x++) {
+        if (MAPS.driftquay.rows[y]?.[x] !== DRIFTQUAY_PHASE_B[y]?.[x]) changed++;
+        const where = load(x, y);
+        expect(free(where.x, where.y), `${x},${y} loads at ${where.x},${where.y}`).toBe(true);
+        if (free(x, y)) expect(where, `${x},${y}`).toMatchObject({ x, y });
+        else expect(ways(), `${x},${y}`).toContain(`${where.x},${where.y}`);
+      }
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it('loads the Gale-only Phase B save, from the Rest House door step to the new door step', () => {
+    const loaded = readSave(holding(v2Gale))!;
+    expect(loaded.where).toEqual({ map: 'driftquay', x: 3, y: 12, facing: 'down' });
+    expect(loaded.player).toMatchObject({ money: 640, badges: ['gale'], restHouse: 'driftquayRest' });
   });
 });
 

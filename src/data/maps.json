@@ -184,8 +184,8 @@
     ],
     "warps": [
       { "x": 7, "y": 21, "to": "route", "tx": 7, "ty": 1, "facing": "down" },
-      { "x": 7, "y": 0, "to": "driftquay", "tx": 7, "ty": 14, "facing": "up" },
-      { "x": 8, "y": 0, "to": "driftquay", "tx": 8, "ty": 14, "facing": "up" }
+      { "x": 7, "y": 0, "to": "driftquay", "tx": 7, "ty": 15, "facing": "up" },
+      { "x": 8, "y": 0, "to": "driftquay", "tx": 8, "ty": 15, "facing": "up" }
     ],
     "signs": [
       { "x": 6, "y": 1, "text": "NORTH: DRIFTQUAY. MIND THE TIDE ROCKS." }
@@ -206,6 +206,7 @@
       "W...HHDHHH.....W",
       "W.....,........W",
       "W,,,,,,,,,,,,,,W",
+      "W......,,......W",
       "W.RRRR.,,.RRRRRW",
       "W.RRRR.,,.RRRRRW",
       "W.HDHH.,,.HHDHHW",
@@ -217,20 +218,20 @@
     ],
     "encounterRate": 0,
     "warps": [
-      { "x": 7, "y": 15, "to": "marram", "tx": 7, "ty": 1, "facing": "down" },
-      { "x": 8, "y": 15, "to": "marram", "tx": 8, "ty": 1, "facing": "down" },
-      { "x": 3, "y": 10, "to": "driftquayRest", "tx": 4, "ty": 7, "facing": "up" },
-      { "x": 12, "y": 10, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" }
+      { "x": 7, "y": 16, "to": "marram", "tx": 7, "ty": 1, "facing": "down" },
+      { "x": 8, "y": 16, "to": "marram", "tx": 8, "ty": 1, "facing": "down" },
+      { "x": 3, "y": 11, "to": "driftquayRest", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 12, "y": 11, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" }
     ],
     "signs": [
       { "x": 6, "y": 5, "text": "DRIFTQUAY TRIAL HALL. SHUT FOR NOW." },
-      { "x": 14, "y": 13, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
+      { "x": 14, "y": 14, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
     ],
     "npcs": [
       { "x": 7, "y": 6, "facing": "down", "text": "I'M SKERRY. THE TRIAL HALL IS SHUT FOR NOW. WHEN IT OPENS, I WILL BE INSIDE, READY TO BATTLE." },
       { "x": 9, "y": 6, "facing": "down", "text": "I'M NELL. WE HALL KEEPERS FAVOR BRINE CRITTERS. A MOSS CRITTER FROM THE REEDS WOULD HELP YOU." },
-      { "x": 2, "y": 13, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
-      { "x": 11, "y": 14, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
+      { "x": 2, "y": 14, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
+      { "x": 11, "y": 15, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
     ]
   },
   "driftquayRest": {
@@ -247,8 +248,8 @@
     ],
     "encounterRate": 0,
     "warps": [
-      { "x": 4, "y": 8, "to": "driftquay", "tx": 3, "ty": 11, "facing": "down" },
-      { "x": 5, "y": 8, "to": "driftquay", "tx": 3, "ty": 11, "facing": "down" }
+      { "x": 4, "y": 8, "to": "driftquay", "tx": 3, "ty": 12, "facing": "down" },
+      { "x": 5, "y": 8, "to": "driftquay", "tx": 3, "ty": 12, "facing": "down" }
     ],
     "signs": [],
     "npcs": [
@@ -269,8 +270,8 @@
     ],
     "encounterRate": 0,
     "warps": [
-      { "x": 4, "y": 8, "to": "driftquay", "tx": 12, "ty": 11, "facing": "down" },
-      { "x": 5, "y": 8, "to": "driftquay", "tx": 12, "ty": 11, "facing": "down" }
+      { "x": 4, "y": 8, "to": "driftquay", "tx": 12, "ty": 12, "facing": "down" },
+      { "x": 5, "y": 8, "to": "driftquay", "tx": 12, "ty": 12, "facing": "down" }
     ],
     "signs": [],
     "npcs": [

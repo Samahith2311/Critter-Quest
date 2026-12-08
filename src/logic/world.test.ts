@@ -170,6 +170,14 @@ describe('Marram Path', () => {
 });
 
 describe('Driftquay', () => {
+  it('leaves a row of open ground between its cross street and the south houses', () => {
+    const { rows } = MAPS.driftquay;
+    const street = rows.findIndex((row) => row.startsWith('W,,,,'));
+    expect(street).toBeGreaterThan(0);
+    expect(rows[street + 1]).not.toContain('R');
+    expect(rows[street + 2]).toContain('R'); // the houses start one row further down
+  });
+
   it('keeps its Trial Hall shut, with Skerry and Nell talking beside the door', () => {
     const town = MAPS.driftquay;
     expect(tileAt(town, 6, 5)).toBe('D');
