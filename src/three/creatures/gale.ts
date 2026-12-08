@@ -78,7 +78,7 @@ export function galecrest(k: Kit): THREE.Group {
 }
 
 const CORAL = 0xff8466;
-const THROAT = 0x243457;
+const THROAT = 0x3d6d9c;
 const TONGUE = 0xf6a0aa;
 
 /** A windsock's open end, facing +z: a coloured ring round a dark throat with a little tongue. */
@@ -103,10 +103,10 @@ export function whiffet(k: Kit): THREE.Group {
   for (const [color, z, front, back, length] of [[SKY, 0.12, 0.5, 0.42, 0.3], [FLUFF, -0.17, 0.42, 0.31, 0.28], [SKY, -0.45, 0.31, 0.19, 0.28], [FLUFF, -0.69, 0.19, 0.1, 0.2]]) {
     k.cyl(g, color, [0, CY, z], front, back, length, { rot: [Math.PI / 2, 0, 0], seg: 12 });
   }
-  ringMouth(k, g, CY, 0.28, 0.5);
+  ringMouth(k, g, CY, 0.28, 0.44);
   for (const s of [-1, 1]) {
-    eyeBump(k, g, s < 0 ? 'earL' : 'earR', [s * 0.25, CY + 0.52, 0.2], 0.18);
-    k.ball(g, TONGUE, [s * 0.47, CY - 0.06, 0.34], [0.075, 0.055, 0.035]); // cheeks
+    eyeBump(k, g, s < 0 ? 'earL' : 'earR', [s * 0.25, CY + 0.51, 0.18], 0.21);
+    k.ball(g, TONGUE, [s * 0.44, CY - 0.08, 0.35], [0.085, 0.06, 0.035]); // cheeks
     const fin = k.group(g, s < 0 ? 'finL' : 'finR', [s * 0.42, CY, -0.05]);
     k.ball(fin, FLUFF, [s * 0.17, -0.03, 0], [0.2, 0.04, 0.1], { rot: [0, 0, -s * 0.25] });
   }
@@ -128,14 +128,17 @@ export function whiffet(k: Kit): THREE.Group {
 /** Billowyrm: whiffet grown into a long wyrm that ripples in an S, with sails, horns and streaming ribbons. */
 export function billowyrm(k: Kit): THREE.Group {
   const g = new THREE.Group();
-  const path: V3[] = [
+  const spine = new THREE.CatmullRomCurve3([
     [0.9, 0.46, -0.62], [0.5, 0.2, -0.48], [-0.1, 0.22, -0.36], [-0.56, 0.5, -0.3],
-    [-0.42, 0.88, -0.22], [0.04, 1.02, -0.16], [0.15, 1.28, -0.06], [0, 1.46, 0.06],
-  ];
-  const width = (i: number): number => 0.09 + i * 0.033;
+    [-0.42, 0.88, -0.22], [0.04, 1.02, -0.18], [0.15, 1.28, -0.12], [0, 1.46, -0.07],
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  const path = spine.getSpacedPoints(14).map((p): V3 => [p.x, p.y, p.z]);
+  const width = (i: number): number => 0.09 + i * 0.017;
+  // a tapering body in bands, two stretches to a colour
   path.slice(1).forEach((to, i) => {
-    k.bar(g, i % 2 ? FLUFF : SKY, path[i], to, width(i), width(i + 1));
-    k.ball(g, i % 2 ? SKY : FLUFF, to, width(i + 1));
+    const color = Math.floor(i / 2) % 2 ? FLUFF : SKY;
+    k.bar(g, color, path[i], to, width(i), width(i + 1));
+    k.ball(g, color, to, width(i + 1) * 0.94, { seg: 8 }); // a touch narrow, so the joints do not show as lumps
   });
 
   const head = k.group(g, 'head', [0, 1.5, 0.16]);

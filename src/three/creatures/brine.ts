@@ -108,19 +108,20 @@ export function tidecap(k: Kit): THREE.Group {
     k.ball(feeler, BLUE, [s * 0.24, 0.07, 0.09], 0.07, { seg: 6 });
   }
 
-  // the shell: a faceted cone tipped back off the face, with a ridge along every edge
+  // the shell: a faceted cone tipped back off the face, with a thick lip, ridges and growth rings
   const shell = k.group(g, 'shell', [0, 0.67, -0.04], [-0.16, 0, 0]);
   const sides = 9;
-  k.cone(shell, BLUE, [0, 0, 0], 0.72, 0.72, { seg: sides });
+  const flat = { rot: [Math.PI / 2, 0, 0] as V3 };
+  k.cone(shell, BLUE, [0, 0, 0], 0.7, 0.72, { seg: sides });
+  k.torus(shell, SEAM, [0, 0.02, 0], 0.68, 0.085, Math.PI * 2, { ...flat, seg: sides });
+  for (const [y, r] of [[0.24, 0.47], [0.46, 0.25]]) k.torus(shell, SEAM, [0, y, 0], r, 0.03, Math.PI * 2, { ...flat, seg: sides });
   for (let i = 0; i < sides; i++) {
     const a = (i / sides) * Math.PI * 2;
-    const rim: V3 = [Math.sin(a) * 0.72, 0, Math.cos(a) * 0.72];
-    k.bar(shell, SEAM, rim, [0, 0.74, 0], 0.045, 0.018);
-    k.ball(shell, SEAM, rim, 0.07, { seg: 6 });
+    k.bar(shell, SHELL_DARK, [Math.sin(a) * 0.7, 0.02, Math.cos(a) * 0.7], [0, 0.73, 0], 0.06, 0.025);
   }
-  const knob = k.group(shell, 'crest', [0, 0.7, 0]);
-  k.cone(knob, SHELL_DARK, [0, 0, 0], 0.1, 0.14);
-  k.ball(knob, SEAM, [0, 0.16, 0], 0.07, { seg: 6 });
+  const knob = k.group(shell, 'crest', [0, 0.68, 0]);
+  k.ball(knob, SEAM, [0, 0.06, 0], 0.12, { seg: 7 });
+  k.cone(knob, SHELL_DARK, [0.02, 0.14, 0], 0.07, 0.13, { rot: [0, 0, -0.35] });
   g.scale.setScalar(0.89);
   return g;
 }
