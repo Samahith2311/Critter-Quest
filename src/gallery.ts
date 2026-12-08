@@ -8,7 +8,7 @@ type View = 'front' | 'side' | 'back' | 'spin';
 const ROTATION: Record<Exclude<View, 'spin'>, number> = { front: 0, side: Math.PI / 2, back: Math.PI };
 const ANIMS: CreatureAnim[] = ['attack', 'hit', 'faint', 'evolve', 'emerge', 'sendout'];
 
-/** Dev-only creature gallery: open /?gallery. All nine models turn on a stage; pick a view and play any animation. */
+/** Dev-only creature gallery: open /?gallery. Every model turns on a stage; pick a view and play any animation. */
 export async function startGallery(): Promise<void> {
   document.title = 'Creature gallery';
   document.body.innerHTML = '';
@@ -34,31 +34,36 @@ export async function startGallery(): Promise<void> {
   sun.position.set(5, 10, 7);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 34 });
   scene.add(sun);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x74c15a }));
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // One round pad per creature, tinted with its type colour.
+  // One round pad per creature, tinted with its type colour. Pad and creature share a group, so a close shot can hide
+  // the others (a creature's own `root.visible` belongs to its faint and send-out animations).
   const models: CreatureModel[] = [];
-  const pads: THREE.Mesh[] = [];
+  const stands: THREE.Group[] = [];
+  const columns = 6;
+  const gap = 3;
+  const rows = Math.ceil(CREATURE_IDS.length / columns);
   CREATURE_IDS.forEach((id, i) => {
     const model = buildCreature(id);
-    const column = i % 3;
-    const row = Math.floor(i / 3);
-    model.root.position.set((column - 1) * 3.6, 0, (row - 1) * 3.4);
+    const column = i % columns;
+    const row = Math.floor(i / columns);
+    model.root.position.set((column - (columns - 1) / 2) * gap, 0, (row - (rows - 1) / 2) * 3.6);
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.12, 32), new THREE.MeshLambertMaterial({ color: TYPE_COLOR[SPECIES[id].type].light }));
     pad.position.set(model.root.position.x, -0.04, model.root.position.z);
     pad.receiveShadow = true;
-    scene.add(pad, model.root);
+    const stand = new THREE.Group().add(pad, model.root);
+    scene.add(stand);
     models.push(model);
-    pads.push(pad);
+    stands.push(stand);
   });
 
   // ---- controls ----
   const panel = document.createElement('div');
-  panel.style.cssText = 'position:fixed;left:12px;top:12px;display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(20,24,40,.82);max-width:min(420px,92vw)';
+  panel.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(20,24,40,.82);max-height:45vh;overflow:auto';
   document.body.append(panel);
   const label = document.createElement('div');
   panel.append(label);
@@ -84,7 +89,7 @@ export async function startGallery(): Promise<void> {
     return b;
   };
 
-  let focus = -1; // -1 shows all nine
+  let focus = -1; // -1 shows them all
   let view: View = 'spin';
   let spin = 0;
   const targets = () => (focus < 0 ? models : [models[focus]]);
@@ -106,12 +111,14 @@ export async function startGallery(): Promise<void> {
   CREATURE_IDS.forEach((id, i) => button(pickRow, SPECIES[id].name, () => (focus = i)));
   const hint = document.createElement('div');
   hint.style.cssText = 'opacity:.6;font-size:12px';
-  hint.textContent = 'Keys: 1-9 pick a creature, 0 all, V cycles the view, Space plays attack';
+  hint.textContent = 'Keys: Left/Right step through the creatures, 1-9 pick one of the first nine, 0 all, V cycles the view, Space plays attack';
   panel.append(hint);
 
   window.addEventListener('keydown', (e) => {
     if (/^Digit[1-9]$/.test(e.code)) focus = Number(e.code.slice(5)) - 1;
     else if (e.code === 'Digit0') focus = -1;
+    else if (e.code === 'ArrowRight') focus = (focus + 1) % models.length;
+    else if (e.code === 'ArrowLeft') focus = (Math.max(0, focus) + models.length - 1) % models.length;
     else if (e.code === 'KeyV') view = (['spin', 'front', 'side', 'back'] as View[])[(['spin', 'front', 'side', 'back'].indexOf(view) + 1) % 4];
     else if (e.code === 'Space') {
       e.preventDefault();
@@ -133,6 +140,9 @@ export async function startGallery(): Promise<void> {
   const focusPoint = new THREE.Vector3();
   const cameraPoint = new THREE.Vector3();
   let last = performance.now();
+  let frames = 0;
+  let counted = last;
+  let fps = 0;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -142,22 +152,36 @@ export async function startGallery(): Promise<void> {
       m.root.rotation.y = view === 'spin' ? spin + i : ROTATION[view];
       m.update(dt);
     });
-    label.textContent = focus < 0 ? 'All nine creatures' : `${SPECIES[CREATURE_IDS[focus]].name} (${SPECIES[CREATURE_IDS[focus]].type})`;
-    // Camera: a wide shot of the nine, or close on one.
+    // Camera: a wide shot of them all, or close on one. The picture slides up to clear the panel below it.
+    camera.setViewOffset(innerWidth, innerHeight, 0, panel.offsetHeight / 2, innerWidth, innerHeight);
     if (focus < 0) {
-      focusPoint.set(-1.8, 0.9, 0.4);
-      cameraPoint.set(-1.8, 7.5, 16);
+      const half = (columns * gap) / 2 + 0.6;
+      // + 4: the front row is nearer the camera, so it spreads wider than the middle one.
+      const distance = Math.max(18, half / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) + 4);
+      focusPoint.set(0, 0.8, 0.4);
+      cameraPoint.set(0, distance * 0.42, distance * 0.91);
     } else {
       const p = models[focus].root.position;
-      focusPoint.set(p.x - 0.7, 0.9, p.z);
-      cameraPoint.set(p.x - 0.7, 2.6, p.z + 6.2);
+      focusPoint.set(p.x, 0.9, p.z);
+      cameraPoint.set(p.x, 2.6, p.z + 7.4);
     }
+    stands.forEach((stand, i) => (stand.visible = focus < 0 || i === focus));
     camera.position.lerp(cameraPoint, 1 - Math.exp(-dt * 5));
-    const look = new THREE.Vector3().copy(focusPoint);
-    camera.lookAt(look);
+    camera.lookAt(focusPoint);
     renderer.render(scene, camera);
+
+    // The cost of what is on screen, for checking performance.
+    frames++;
+    if (now - counted >= 500) {
+      fps = Math.round((frames * 1000) / (now - counted));
+      frames = 0;
+      counted = now;
+    }
+    const shown = focus < 0 ? `All ${models.length} creatures` : `${SPECIES[CREATURE_IDS[focus]].name} (${SPECIES[CREATURE_IDS[focus]].type})`;
+    const { render, memory } = renderer.info;
+    label.textContent = `${shown} · ${fps} fps · ${render.calls} draw calls · ${render.triangles} triangles · ${memory.geometries} geometries`;
   };
-  camera.position.set(0, 7.5, 13);
+  camera.position.set(0, 7.5, 18);
   requestAnimationFrame(frame);
   Object.assign(window, { gallery: { models, scene, camera } });
 }
