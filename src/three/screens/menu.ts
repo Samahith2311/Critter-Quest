@@ -2,6 +2,7 @@ import { playBlip, playBump, playConfirm } from '../../audio/sound';
 import { deposit, makeLead, PARTY_SIZE, withdraw } from '../../logic/collection';
 import { type Creature, ITEMS, MOVES, player, SPECIES, xpAt } from '../../logic/creature';
 import { browserStore, saveGame } from '../../logic/save';
+import { itemUse } from '../../logic/shop';
 import { BADGES, type Location } from '../../logic/world';
 import { themeFor } from '../themes';
 import type { Host } from './manager';
@@ -295,7 +296,7 @@ export class GuideScreen implements Screen {
   }
 }
 
-/** What you are carrying. Tonics are used in battle, so picking one here only says so. */
+/** What you are carrying. Items are used in battle, so picking one here only says so. */
 export class BagScreen implements Screen {
   readonly root: HTMLElement;
   private readonly nav: Nav;
@@ -306,13 +307,13 @@ export class BagScreen implements Screen {
     this.root = root;
     const owned = Object.keys(player.bag).filter((id) => player.bag[id] > 0);
     const list = el('div', 's-list');
-    const note = el('p', 's-note', owned.length ? 'Tonics are used in a battle.' : 'Your bag is empty.');
+    const note = el('p', 's-note', owned.length ? 'Items are used in a battle.' : 'Your bag is empty.');
     const rows = owned.map((id) => {
       const item = ITEMS[id];
       const row = button('', 's-btn s-row');
       const line = el('span', 's-line');
       line.append(el('span', 's-label', item.name), el('span', 's-sub', `x${player.bag[id]}`));
-      row.append(line, el('span', 's-sub', item.heal ? `Heals ${item.heal} HP` : 'Catches a wild creature'));
+      row.append(line, el('span', 's-sub', itemUse(item)));
       list.append(row);
       return row;
     });
@@ -320,7 +321,7 @@ export class BagScreen implements Screen {
     this.nav = new Nav({
       onPick: () => {
         playBump();
-        note.textContent = 'Tonics are used in a battle.';
+        note.textContent = 'Items are used in a battle.';
       },
       onBack: () => {
         playBlip();

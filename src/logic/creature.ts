@@ -16,8 +16,8 @@ export interface Species {
 }
 /** The fallback move has no type (always neutral) and never runs out. */
 export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }
-/** An item either heals or catches. */
-export interface Item { name: string; price: number; heal?: number; catchBonus?: number }
+/** An item catches (`catchBonus`), heals a standing creature (`heal` HP) or wakes a fainted one (`revive`, a share of its HP). */
+export interface Item { name: string; price: number; heal?: number; catchBonus?: number; revive?: number }
 
 // JSON imports widen the literal types; battle.test.ts validates the references.
 export const SPECIES = creatures as unknown as Record<string, Species>;

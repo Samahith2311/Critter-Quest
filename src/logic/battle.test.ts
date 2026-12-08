@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { chooseFoeMove, damage, fleeChance, keeperTeam, startBattle, takeTurn } from './battle';
+import { canSwitch, chooseFoeMove, damage, fleeChance, keeperTeam, startBattle, takeTurn } from './battle';
+import { catchChance } from './collection';
+import { itemUse } from './shop';
 import {
   createCreature, FALLBACK_MOVE, healParty, ITEMS, MOVES, pickWild, SPECIES, typeMultiplier, TYPES, usableMoves,
   type Player,
@@ -276,6 +278,96 @@ describe('menu cursor', () => {
     expect(moveCursor(0, 'down', 3, 1)).toBe(1);
     expect(moveCursor(2, 'down', 3, 1)).toBe(2);
     expect(moveCursor(2, 'left', 3, 1)).toBe(2);
+  });
+});
+
+describe('Wake Salts and the Braid Snare', () => {
+  /** Brinny leads Mossop against a wild Pipwing, with a few of everything in the bag. */
+  const duo = () => {
+    const player = newPlayer('brinny', 'mossop');
+    player.bag = { wakeSalts: 2, tonic: 1, snare: 1, braidSnare: 1 };
+    return { player, battle: startBattle(player, createCreature('pipwing', 4)) };
+  };
+  const salts = { kind: 'item', item: 'wakeSalts', index: 1 } as const;
+
+  it('costs 120 for Wake Salts (half HP) and 40 for a Braid Snare (catch bonus 1.5)', () => {
+    expect(ITEMS.wakeSalts).toEqual({ name: 'Wake Salts', price: 120, revive: 0.5 });
+    expect(ITEMS.braidSnare).toEqual({ name: 'Braid Snare', price: 40, catchBonus: 1.5 });
+  });
+
+  it('wakes a fainted creature with half its HP, uses one up and lets the foe take its turn', () => {
+    const { player, battle } = duo();
+    const [lead, fainted] = player.party;
+    fainted.hp = 0;
+    fainted.uses.burrToss = 3;
+    const log = takeTurn(battle, salts, high);
+    expect(fainted.hp).toBe(Math.floor(fainted.maxHp / 2));
+    expect(fainted.uses.burrToss).toBe(3); // move uses stay as they were
+    expect(player.bag.wakeSalts).toBe(1);
+    expect(log[0].text).toBe(`Mossop wakes up with ${Math.floor(fainted.maxHp / 2)} HP.`);
+    expect(lead.hp).toBeLessThan(lead.maxHp);
+    expect(canSwitch(battle, 1)).toBe(true);
+  });
+
+  it('does nothing for a standing creature, healthy or hurt, and wastes neither the item nor the turn', () => {
+    const { player, battle } = duo();
+    const [lead, other] = player.party;
+    for (const hp of [other.maxHp, 1]) {
+      other.hp = hp;
+      expect(takeTurn(battle, salts, high).map((e) => e.text)).toEqual(['It would have no effect.']);
+      expect(other.hp).toBe(hp);
+    }
+    expect(takeTurn(battle, { ...salts, index: 0 }, high).map((e) => e.text)).toEqual(['It would have no effect.']);
+    expect(player.bag.wakeSalts).toBe(2);
+    expect(lead.hp).toBe(lead.maxHp);
+  });
+
+  it('does nothing without Wake Salts in the bag, or for an empty team slot', () => {
+    const { player, battle } = duo();
+    player.party[1].hp = 0;
+    player.bag.wakeSalts = 0;
+    takeTurn(battle, salts, high);
+    expect(player.party[1].hp).toBe(0);
+    player.bag.wakeSalts = 1;
+    takeTurn(battle, { ...salts, index: 5 }, high);
+    expect(player.bag.wakeSalts).toBe(1);
+  });
+
+  it('still leaves a Tonic useless on a fainted creature', () => {
+    const { player, battle } = duo();
+    player.party[1].hp = 0;
+    takeTurn(battle, { kind: 'item', item: 'tonic', index: 1 }, high);
+    expect(player.party[1].hp).toBe(0);
+    expect(player.bag.tonic).toBe(1);
+  });
+
+  it('gives the Braid Snare half as much again of the catch chance, never above certainty', () => {
+    const full = createCreature('kindlet', 5); // catch rate 120
+    expect(catchChance(full, ITEMS.snare.catchBonus!)).toBeCloseTo(120 / 255 / 3);
+    expect(catchChance(full, ITEMS.braidSnare.catchBonus!)).toBeCloseTo((120 / 255 / 3) * 1.5);
+    const weak = createCreature('pipwing', 4); // catch rate 200
+    weak.hp = 1;
+    expect(catchChance(weak, ITEMS.braidSnare.catchBonus!)).toBe(1);
+  });
+
+  it('throws whichever snare was picked, with its own bonus', () => {
+    for (const [item, outcome] of [['snare', null], ['braidSnare', 'caught']] as const) {
+      const { player } = duo();
+      const battle = startBattle(player, createCreature('kindlet', 5));
+      takeTurn(battle, { kind: 'item', item, index: 0 }, () => 0.2); // between the two chances
+      expect(battle.outcome, item).toBe(outcome);
+      expect(player.bag[item], item).toBe(0);
+    }
+  });
+
+  it('says what every item does', () => {
+    expect(Object.fromEntries(Object.entries(ITEMS).map(([id, item]) => [id, itemUse(item)]))).toEqual({
+      snare: 'Catches a wild creature',
+      tonic: 'Heals 20 HP',
+      bigTonic: 'Heals 50 HP',
+      braidSnare: 'Catches wild creatures more often',
+      wakeSalts: 'Wakes a fainted creature',
+    });
   });
 });
 

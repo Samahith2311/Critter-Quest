@@ -6,6 +6,7 @@ import {
 } from '../logic/battle';
 import { resolveLearning } from '../logic/collection';
 import { FALLBACK_MOVE, healParty, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
+import { itemUse } from '../logic/shop';
 import { START, type Location } from '../logic/world';
 import { buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
 import { BattleUI, type MenuItem, type Side } from './battleui';
@@ -567,7 +568,7 @@ export class Battle3D {
       variant: 'list', canGoBack: true, onBack: () => this.showMain(),
       items: owned.map((id): MenuItem => ({
         label: ITEMS[id].name, sub: `x${player.bag[id]}`,
-        detail: [ITEMS[id].heal ? `Heals ${ITEMS[id].heal} HP` : 'Catches wild creatures'],
+        detail: [itemUse(ITEMS[id])],
       })),
       onPick: (i) => {
         playBlip();

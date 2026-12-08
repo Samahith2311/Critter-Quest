@@ -1,6 +1,13 @@
-import { ITEMS, type Player } from './creature';
+import { ITEMS, type Item, type Player } from './creature';
 
 export const MAX_STACK = 99;
+
+/** What an item does, in a few words, for the shop, the bag and the battle menu. */
+export function itemUse({ heal, revive, catchBonus }: Item): string {
+  if (revive) return 'Wakes a fainted creature';
+  if (heal) return `Heals ${heal} HP`;
+  return catchBonus! > 1 ? 'Catches wild creatures more often' : 'Catches a wild creature';
+}
 
 /** Buys one item. Returns what went wrong, or null on success. */
 export function buy(player: Player, item: string): 'poor' | 'full' | null {

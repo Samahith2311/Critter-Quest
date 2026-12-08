@@ -229,14 +229,19 @@ export function takeTurn(battle: Battle, action: Action, random = Math.random): 
         break;
       }
       const target = player.party[action.index];
-      if (!(player.bag[action.item] > 0) || !target || target.hp <= 0 || target.hp >= target.maxHp) {
+      // Wake Salts are for a knocked out creature; a Tonic is for one that is standing and hurt.
+      const helps = target && (item.revive ? target.hp <= 0 : target.hp > 0 && target.hp < target.maxHp);
+      if (!(player.bag[action.item] > 0) || !helps) {
         say('It would have no effect.'); // not used up, and no turn lost
         break;
       }
-      const healed = Math.min(item.heal!, target.maxHp - target.hp);
-      target.hp += healed;
+      const gained = item.revive
+        ? Math.max(1, Math.floor(target.maxHp * item.revive))
+        : Math.min(item.heal!, target.maxHp - target.hp);
+      target.hp += gained;
       player.bag[action.item]--;
-      say(`${nameOf(target)} drinks a ${item.name} and gets ${healed} HP back.`, 'heal', { kind: 'heal' });
+      const told = item.revive ? `wakes up with ${gained} HP.` : `drinks a ${item.name} and gets ${gained} HP back.`;
+      say(`${nameOf(target)} ${told}`, 'heal', { kind: 'heal' });
       foeTurn();
       break;
     }

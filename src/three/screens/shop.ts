@@ -1,6 +1,6 @@
 import { playBlip, playBump, playConfirm } from '../../audio/sound';
 import { ITEMS, player } from '../../logic/creature';
-import { buy } from '../../logic/shop';
+import { buy, itemUse } from '../../logic/shop';
 import type { Host } from './manager';
 import { button, el, Nav, type Screen } from './ui';
 
@@ -27,7 +27,7 @@ export class ShopScreen implements Screen {
       line.append(el('span', 's-label', item.name), el('span', 's-price', `${item.price} coins`));
       const have = el('span', 's-sub');
       this.haves.push(have);
-      row.append(line, el('span', 's-sub', item.heal ? `Heals ${item.heal} HP in battle` : 'Catches a wild creature'), have);
+      row.append(line, el('span', 's-sub', item.heal ? `${itemUse(item)} in battle` : itemUse(item)), have);
       list.append(row);
       return row;
     });
@@ -37,7 +37,8 @@ export class ShopScreen implements Screen {
       onPick: (i) => {
         const id = stock[i];
         const problem = buy(player, id);
-        this.note.textContent = problem ? WHY[problem] : `You bought a ${ITEMS[id].name}!`;
+        const { name } = ITEMS[id];
+        this.note.textContent = problem ? WHY[problem] : `You bought ${name.endsWith('s') ? '' : 'a '}${name}!`; // "Wake Salts" takes no "a"
         if (problem) playBump();
         else playConfirm();
         this.refresh();

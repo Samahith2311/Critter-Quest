@@ -48,6 +48,18 @@ describe('shop screen', () => {
     expect(rows(shop.root)[0].textContent).toContain('You have 2');
   });
 
+  it('sells Wake Salts and a Braid Snare where a shop stocks them', () => {
+    player.money = 200;
+    const shop = mount(new ShopScreen(fakeHost(), ['wakeSalts', 'braidSnare']));
+    expect(rows(shop.root)[0].textContent).toContain('Wakes a fainted creature');
+    rows(shop.root)[0].click();
+    expect(note(shop.root)).toBe('You bought Wake Salts!');
+    rows(shop.root)[1].click();
+    expect(note(shop.root)).toBe('You bought a Braid Snare!');
+    expect(player.bag).toMatchObject({ wakeSalts: 1, braidSnare: 1 });
+    expect(player.money).toBe(40);
+  });
+
   it('sells an item for coins and shows the new count', () => {
     player.money = 35;
     const shop = mount(new ShopScreen(fakeHost(), mosswick));
