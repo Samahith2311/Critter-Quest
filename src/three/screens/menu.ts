@@ -3,7 +3,7 @@ import { deposit, makeLead, PARTY_SIZE, withdraw } from '../../logic/collection'
 import { type Creature, ITEMS, MOVES, player, SPECIES, xpAt } from '../../logic/creature';
 import { browserStore, saveGame } from '../../logic/save';
 import { itemUse } from '../../logic/shop';
-import { BADGES, type Location } from '../../logic/world';
+import { BADGES, MAPS, type Location } from '../../logic/world';
 import { themeFor } from '../themes';
 import type { Host } from './manager';
 import { SettingsScreen } from './settings';
@@ -56,6 +56,7 @@ export class PauseMenu implements Screen {
       ['Bag', () => new BagScreen(host, this.back)],
       ['Storage', () => new StorageScreen(host, this.back)],
       ['Field Guide', () => new GuideScreen(host, this.back)],
+      ['Badges', () => new BadgesScreen(host, this.back)],
       ['Save', () => new SaveScreen(host, from, this.back)],
       ['Settings', () => new SettingsScreen(this.back)],
     ];
@@ -65,7 +66,7 @@ export class PauseMenu implements Screen {
       list.append(b);
       return b;
     });
-    const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length} · Badge ${player.badges.map((id) => BADGES[id]).join(', ') || 'none'}`);
+    const info = el('p', 's-note', `Coins ${player.money} · Caught ${player.caught.length}/${Object.keys(SPECIES).length}`);
     body.append(list, info, el('p', 's-hint', 'X or Esc to close'));
     this.nav = new Nav({
       onPick: (i) => {
@@ -86,6 +87,59 @@ export class PauseMenu implements Screen {
 
   /** Used by the sub-screens to come back with the cursor where it was. */
   private readonly back = (): void => this.host.screens.show(new PauseMenu(this.host, this.from, this.cursor));
+
+  update(): void {
+    this.nav.poll();
+  }
+}
+
+/** The town each badge is won in, and its emblem: our own drawing on a 48 by 48 field. */
+const BADGE_LOOK: Record<string, { town: string; emblem: string }> = {
+  gale: { town: 'Mosswick', emblem: '<path d="M11 19h19a4.5 4.5 0 1 0-4.5-4.5"/><path d="M9 25h27a4.5 4.5 0 1 1-4.5 4.5"/><path d="M14 31h11"/>' },
+  anchor: { town: 'Driftquay', emblem: '<circle cx="24" cy="13" r="3.5"/><path d="M24 17v20M17 22h14M12 28c1 6 6 9 12 9s11-3 12-9"/>' },
+};
+const leaderOf = (badge: string): string =>
+  Object.values(MAPS).flatMap((map) => map.npcs).find((npc) => npc.keeper?.badge === badge)!.keeper!.name;
+
+/** Every badge there is, in the order they are met: the ones still to win are greyed out. */
+export class BadgesScreen implements Screen {
+  readonly root: HTMLElement;
+  private readonly nav: Nav;
+
+  constructor(host: Host, back: () => void) {
+    host.screens.useWorld();
+    const { root, body } = panel('Badges');
+    this.root = root;
+    const list = el('div', 's-list s-badges');
+    for (const [id, name] of Object.entries(BADGES)) {
+      const won = player.badges.includes(id);
+      const card = el('div', won ? 's-badge' : 's-badge s-unwon');
+      const emblem = el('span', 's-emblem');
+      emblem.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${BADGE_LOOK[id].emblem}</svg>`; // our own constant markup
+      const words = el('div', 's-words');
+      words.append(
+        el('span', 's-label', `${name} Badge`),
+        el('span', 's-sub', `${leaderOf(id)} · ${BADGE_LOOK[id].town}`),
+        el('span', 's-sub', won ? 'Won' : 'Not won yet'),
+      );
+      card.append(emblem, words);
+      list.append(card);
+    }
+    const count = Object.keys(BADGES).filter((id) => player.badges.includes(id)).length;
+    const leave = button('Back', 's-btn s-big');
+    body.append(list, el('p', 's-note', `${count} of ${Object.keys(BADGES).length} badges`), leave);
+    this.nav = new Nav({
+      onPick: () => {
+        playBlip();
+        back();
+      },
+      onBack: () => {
+        playBlip();
+        back();
+      },
+    });
+    this.nav.set([leave], 0);
+  }
 
   update(): void {
     this.nav.poll();

@@ -5,14 +5,14 @@ import { SAVE_KEY } from '../../logic/save';
 import { sound } from '../../tools';
 import { getQuality } from '../quality';
 import type { Host } from './manager';
-import { GuideScreen, SaveScreen, StorageScreen } from './menu';
+import { BadgesScreen, GuideScreen, PauseMenu, SaveScreen, StorageScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { ShopScreen } from './shop';
 
 /** A host with no 3D behind it: the screens only ask it to show a stage or the frozen world. */
 const fakeHost = () => {
   const host = {
-    screens: { stage: vi.fn(), useWorld: vi.fn(), showcase: { select: vi.fn() } },
+    screens: { stage: vi.fn(), useWorld: vi.fn(), show: vi.fn(), showcase: { select: vi.fn() } },
     enterWorld: vi.fn(),
     resumeWorld: vi.fn(),
   };
@@ -33,6 +33,45 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe('badges screen', () => {
+  const cards = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.s-badge')];
+  const names = (root: HTMLElement) => cards(root).map((c) => c.querySelector('.s-label')!.textContent);
+
+  it('shows both badges, who gives each, and which is still to win', () => {
+    player.badges = ['gale'];
+    const screen = mount(new BadgesScreen(fakeHost(), vi.fn()));
+    expect(screen.root.querySelector('.s-heading')!.textContent).toBe('Badges');
+    expect(names(screen.root)).toEqual(['Gale Badge', 'Anchor Badge']);
+    const [gale, anchor] = cards(screen.root);
+    expect(gale.textContent).toContain('Leader Fenn · Mosswick');
+    expect(gale.textContent).toContain('Won');
+    expect(gale.classList.contains('s-unwon')).toBe(false);
+    expect(anchor.textContent).toContain('Leader Oriel · Driftquay');
+    expect(anchor.textContent).toContain('Not won yet');
+    expect(anchor.classList.contains('s-unwon')).toBe(true);
+    expect(note(screen.root)).toBe('1 of 2 badges');
+  });
+
+  it('shows both as won once both are held, each with its own emblem', () => {
+    player.badges = ['gale', 'anchor'];
+    const screen = mount(new BadgesScreen(fakeHost(), vi.fn()));
+    expect(cards(screen.root).filter((c) => c.classList.contains('s-unwon'))).toHaveLength(0);
+    expect(note(screen.root)).toBe('2 of 2 badges');
+    const [first, second] = cards(screen.root).map((c) => c.querySelector('svg')!.innerHTML);
+    expect(first).not.toBe(second);
+  });
+
+  it('opens from the pause menu, which no longer lists the badges itself', () => {
+    player.party = [createCreature('kindlet', 5)];
+    player.badges = ['gale'];
+    const host = fakeHost();
+    const menu = mount(new PauseMenu(host, where));
+    expect(menu.root.textContent).not.toContain('Gale');
+    rows(menu.root).find((b) => b.textContent === 'Badges')!.click();
+    expect(host.screens.show).toHaveBeenCalledWith(expect.any(BadgesScreen));
+  });
 });
 
 describe('shop screen', () => {

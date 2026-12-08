@@ -29,6 +29,25 @@
 .s-note { min-height: 1.3em; margin-top: 10px !important; font-weight: 700; }
 .s-hint { margin-top: 8px !important; font-size: 12px; font-weight: 600; opacity: 0.6; text-align: center; }
 .s-text { line-height: 1.45; font-weight: 600; }
+
+/* Badges screen: an emblem on a round plate beside its name; grey until it is won. */
+.s-badge { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 3px solid #1f2437; border-radius: 16px; background: #fff; }
+.s-words { display: grid; gap: 2px; font-weight: 900; }
+.s-emblem { flex: none; display: grid; }
+.s-emblem svg {
+  width: clamp(44px, 9cqmin, 68px); aspect-ratio: 1; border: 3px solid #1f2437; border-radius: 50%; background: #f2c740;
+  fill: none; stroke: #1f2437; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.s-unwon { background: #ececf0; }
+.s-unwon .s-emblem svg { background: #c9ccd8; stroke: #767d96; }
+.s-unwon .s-words { color: #5b6178; }
+/* A short game area (a phone on its side) has no height for a column of badges, so they stand side by side. */
+@container (max-height: 480px) {
+  .s-badges { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+  .s-badge { gap: 8px; padding: 3px 8px; }
+  .s-badges + .s-note { display: none; } /* both cards are in view, and Back needs the room */
+  .s-panel:has(.s-badges) .s-heading { margin-bottom: 6px; }
+}
 .s-sub { font-size: 0.85em; font-weight: 700; opacity: 0.7; }
 .s-empty { padding: 10px 4px; font-weight: 700; opacity: 0.6; }
 
