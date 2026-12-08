@@ -5,7 +5,10 @@ import { FIRST_REST_HOUSE, healParty, type Player, type Wild } from './creature'
 export interface Warp { x: number; y: number; to: string; tx: number; ty: number; facing: Direction }
 export interface Sign { x: number; y: number; text: string }
 /** An opposing tamer. `text` is said before the battle and `after` once they are beaten. */
-export interface Keeper { id: string; name: string; team: [string, number][]; prize: number; badge?: string; after: string }
+export interface Keeper {
+  id: string; name: string; team: [string, number][]; prize: number; badge?: string; after: string;
+  rematch?: { team: [string, number][]; prize: number }; // fought at most once, after the story is won
+}
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
 export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' };
 /** Someone guarding a road: once the player holds `badge` they stand here instead, and say this. */

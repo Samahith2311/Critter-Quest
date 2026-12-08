@@ -40,7 +40,11 @@ export interface BattleEvent {
 }
 
 /** A Keeper's creatures still waiting behind the one in the ring. */
-export interface KeeperSide { id: string; name: string; rest: Creature[]; prize: number; badge?: string }
+export interface KeeperSide {
+  id: string; name: string; rest: Creature[]; prize: number; badge?: string;
+  leader?: boolean; // leads a Trial Hall, with or without a badge at stake
+  rematch?: boolean;
+}
 
 export interface Battle {
   player: Player;
@@ -99,7 +103,17 @@ export function chooseFoeMove(foe: Creature, target: Creature, random = Math.ran
 /** The first creature to fight and the Keeper's record, to hand to `startBattle`. */
 export function keeperTeam({ id, name, team, prize, badge }: Keeper): { foe: Creature; keeper: KeeperSide } {
   const [foe, ...rest] = team.map(([species, level]) => createCreature(species, level));
-  return { foe, keeper: { id, name, rest, prize, badge } };
+  return { foe, keeper: { id, name, rest, prize, badge, leader: !!badge } };
+}
+
+/** A Keeper's one rematch: open once the story is won, to those already beaten and not yet beaten again. */
+export const rematchOpen = (player: Player, keeper: Keeper): boolean => !!keeper.rematch
+  && player.badges.includes(FINAL_BADGE) && player.beaten.includes(keeper.id) && !player.rematched.includes(keeper.id);
+
+/** The stronger team and bigger prize. No badge is at stake the second time. */
+export function rematchTeam(keeper: Keeper): { foe: Creature; keeper: KeeperSide } {
+  const side = keeperTeam({ ...keeper, ...keeper.rematch!, badge: undefined });
+  return { foe: side.foe, keeper: { ...side.keeper, leader: !!keeper.badge, rematch: true } };
 }
 
 export function startBattle(player: Player, foe: Creature, keeper?: KeeperSide): Battle {
@@ -172,7 +186,8 @@ function attack(battle: Battle, byFoe: boolean, move: string, say: Say, random: 
       const { keeper, player } = battle;
       if (keeper) {
         player.money += keeper.prize;
-        player.beaten.push(keeper.id);
+        const record = keeper.rematch ? player.rematched : player.beaten;
+        if (!record.includes(keeper.id)) record.push(keeper.id);
         say(`${keeper.name} pays you ${keeper.prize} coins.`);
         if (keeper.badge) {
           if (!player.badges.includes(keeper.badge)) player.badges.push(keeper.badge);

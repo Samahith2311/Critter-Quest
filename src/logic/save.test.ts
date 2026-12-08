@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
+import { rematchOpen } from './battle';
 import { buy } from './shop';
 import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
 import { canWalk, mapFor, MAPS, START, warpAt, type Location } from './world';
@@ -451,6 +452,12 @@ describe('saves from before the Way Chart, rematches and side quests', () => {
     const store = memory();
     saveGame(store, player, where);
     expect(JSON.parse(store.data[SAVE_KEY])).toMatchObject({ version: 2, player: { visited: ['town', 'driftquay'], rematched: [] } });
+  });
+
+  it('offers a two-badge save every rematch at once', () => {
+    const { player } = readSave(holding(v2Two))!;
+    const keepers = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
+    expect(keepers.filter((keeper) => rematchOpen(player, keeper))).toHaveLength(10);
   });
 
   it('adds Driftquay only when the save shows the player was there', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  afterBattle, canSwitch, chooseFoeMove, damage, fleeChance, FINAL_BADGE, keeperTeam, startBattle, takeTurn, type Battle,
+  afterBattle, canSwitch, chooseFoeMove, damage, fleeChance, FINAL_BADGE, keeperTeam, rematchOpen, rematchTeam, startBattle,
+  takeTurn, type Battle,
 } from './battle';
 import { catchChance } from './collection';
 import { itemUse } from './shop';
@@ -47,6 +48,80 @@ describe('what follows a battle', () => {
     expect(scene).toBe('world');
     expect(to).toMatchObject({ map: 'rest' });
     expect(to.celebrate).toBeUndefined();
+  });
+});
+
+describe('rematches', () => {
+  const from: Location = { map: 'route', x: 12, y: 9, facing: 'right' };
+  const wren = () => keeperOn('route', 'Keeper Wren');
+  /** Both badges, and these Keepers beaten. */
+  const champion = (...beaten: string[]) => Object.assign(newPlayer('mosshorn'), { badges: ['gale', 'anchor'], beaten });
+  /** Fights a rematch to its end: won by leaving the last foe on 1 HP, lost by leaving yourself on 1. */
+  const rematch = (player: Player, keeper: Keeper, win: boolean) => {
+    const side = rematchTeam(keeper);
+    const battle = startBattle(player, side.foe, side.keeper);
+    if (win) {
+      side.keeper.rest.length = 0;
+      battle.foe.hp = 1;
+      player.party[0].spd = 999;
+    } else {
+      player.party[0].hp = 1;
+      player.party[0].spd = 0;
+    }
+    takeTurn(battle, { kind: 'move', move: player.party[0].moves[0] }, high);
+    return battle;
+  };
+
+  it('has the approved team and prize for all ten Keepers and Leaders', () => {
+    const table = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])))
+      .map(({ id, rematch: again }) => [id, `${again!.team.map(([s, l]) => `${s} ${l}`).join(', ')} = ${again!.prize}`]);
+    expect(Object.fromEntries(table)).toEqual({
+      'route-wren': 'galecrest 24, mosshorn 24 = 200',
+      'route-tarn': 'bonfang 25, galecrest 25 = 220',
+      'marram-ebba': 'bulwhelk 26, billowyrm 26 = 320',
+      'hall-bram': 'galecrest 26, billowyrm 26 = 300',
+      'marram-isla': 'rushstilt 27, bulwhelk 27 = 340',
+      'marram-corm': 'flintmail 28, billowyrm 28, bulwhelk 29 = 400',
+      'quay-skerry': 'brinemaw 28, bulwhelk 28 = 450',
+      'quay-nell': 'bulwhelk 29, brinemaw 29 = 480',
+      'hall-fenn': 'galecrest 28, billowyrm 28, galecrest 30 = 700',
+      'quay-oriel': 'glimbuoy 30, brinemaw 31, bulwhelk 32 = 1000',
+    });
+  });
+
+  it('opens only with the Anchor Badge, for a Keeper already beaten and not yet rematched', () => {
+    expect(rematchOpen(champion('route-wren'), wren())).toBe(true);
+    expect(rematchOpen(champion(), wren())).toBe(false);
+    expect(rematchOpen(Object.assign(champion('route-wren'), { badges: ['gale'] }), wren())).toBe(false);
+    expect(rematchOpen(Object.assign(champion('route-wren'), { rematched: ['route-wren'] }), wren())).toBe(false);
+  });
+
+  it('can be won once, for its prize, and never adds a duplicate to the beaten list', () => {
+    const player = champion('route-wren');
+    expect(rematch(player, wren(), true).outcome).toBe('won');
+    expect(player.beaten).toEqual(['route-wren']);
+    expect(player.rematched).toEqual(['route-wren']);
+    expect(player.money).toBe(200);
+    expect(rematchOpen(player, wren())).toBe(false);
+  });
+
+  it('stays on offer after a loss', () => {
+    const player = champion('route-wren');
+    const battle = rematch(player, wren(), false);
+    expect(battle.outcome).toBe('lost');
+    expect(afterBattle(battle, from)[1]).toMatchObject({ map: 'rest' });
+    expect(player.rematched).toEqual([]);
+    expect(player.beaten).toEqual(['route-wren']);
+    expect(rematchOpen(player, wren())).toBe(true);
+  });
+
+  it.each([['hall', 'Leader Fenn'], ['driftquayHall', 'Leader Oriel']])('against %s %s gives no badge, ending or celebration', (map, name) => {
+    const leader = keeperOn(map, name);
+    const player = champion(leader.id);
+    const battle = rematch(player, leader, true);
+    expect(player.badges).toEqual(['gale', 'anchor']);
+    expect(afterBattle(battle, from)).toEqual(['world', from]);
+    expect(battle.keeper!.leader).toBe(true);
   });
 });
 

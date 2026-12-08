@@ -75,8 +75,8 @@
     ],
     "npcs": [
       { "x": 7, "y": 1, "facing": "down", "text": "HOLD UP! THE ROAD NORTH IS ROUGH GOING, AND NO ONE GETS PAST ME WITHOUT THE GALE BADGE. LEADER FENN AWARDS IT AT THE MOSSWICK TRIAL HALL.", "gate": { "badge": "gale", "x": 8, "y": 2, "facing": "left", "text": "THE GALE BADGE! THE ROAD IS YOURS. FOLLOW MARRAM PATH NORTH TO DRIFTQUAY." } },
-      { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 4]], "prize": 40, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
-      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-tarn", "name": "Keeper Tarn", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
+      { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 4]], "prize": 40, "rematch": { "team": [["galecrest", 24], ["mosshorn", 24]], "prize": 200 }, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
+      { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-tarn", "name": "Keeper Tarn", "team": [["kindlet", 5], ["pipwing", 5]], "prize": 60, "rematch": { "team": [["bonfang", 25], ["galecrest", 25]], "prize": 220 }, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
     ]
   },
   "hall": {
@@ -100,9 +100,9 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": "gale", "after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
+      { "x": 4, "y": 1, "facing": "down", "text": "I LEAD THIS TRIAL HALL. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "hall-fenn", "name": "Leader Fenn", "team": [["pipwing", 9], ["pipwing", 9], ["galecrest", 11]], "prize": 250, "badge": "gale", "rematch": { "team": [["galecrest", 28], ["billowyrm", 28], ["galecrest", 30]], "prize": 700 },"after": "YOU EARNED THE GALE BADGE. MOSSWICK IS PROUD OF YOU!" } },
       { "x": 7, "y": 7, "facing": "left", "text": "THE LEADER FAVORS GALE CRITTERS. THINK ABOUT YOUR TEAM!" },
-      { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-bram", "name": "Keeper Bram", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
+      { "x": 3, "y": 5, "facing": "right", "text": "I TRAIN HERE EVERY DAY. LET US SEE WHAT YOU HAVE!", "keeper": { "id": "hall-bram", "name": "Keeper Bram", "team": [["pipwing", 7], ["pipwing", 7]], "prize": 90, "rematch": { "team": [["galecrest", 26], ["billowyrm", 26]], "prize": 300 }, "after": "NICE MOVES! THE LEADER IS TOUGHER THAN ME." } }
     ]
   },
   "rest": {
@@ -196,9 +196,9 @@
       { "x": 6, "y": 1, "text": "NORTH: DRIFTQUAY. MIND THE TIDE ROCKS." }
     ],
     "npcs": [
-      { "x": 9, "y": 17, "facing": "left", "text": "THE WIND OUT HERE KEEPS MY CRITTERS SHARP. SHOW ME YOURS!", "keeper": { "id": "marram-ebba", "name": "Keeper Ebba", "team": [["tidecap", 13], ["whiffet", 13]], "prize": 150, "after": "WELL FOUGHT. TIDECAPS CLING TO THE ROCKS ALONG THIS PATH." } },
-      { "x": 9, "y": 12, "facing": "right", "text": "I WAS WATCHING THE REEDS. HELP ME TRAIN INSTEAD!", "keeper": { "id": "marram-isla", "name": "Keeper Isla", "team": [["sedgit", 14], ["tidecap", 14]], "prize": 180, "after": "SEDGITS HIDE IN THOSE REEDS. STAND STILL AND YOU WILL HEAR THEM RUSTLE." } },
-      { "x": 9, "y": 4, "facing": "left", "text": "DRIFTQUAY IS JUST AHEAD. BEAT ME FIRST!", "keeper": { "id": "marram-corm", "name": "Keeper Corm", "team": [["flintling", 15], ["whiffet", 15], ["tidecap", 16]], "prize": 220, "after": "THE TOWN HAS A REST HOUSE. YOU HAVE EARNED A SIT DOWN." } }
+      { "x": 9, "y": 17, "facing": "left", "text": "THE WIND OUT HERE KEEPS MY CRITTERS SHARP. SHOW ME YOURS!", "keeper": { "id": "marram-ebba", "name": "Keeper Ebba", "team": [["tidecap", 13], ["whiffet", 13]], "prize": 150, "rematch": { "team": [["bulwhelk", 26], ["billowyrm", 26]], "prize": 320 }, "after": "WELL FOUGHT. TIDECAPS CLING TO THE ROCKS ALONG THIS PATH." } },
+      { "x": 9, "y": 12, "facing": "right", "text": "I WAS WATCHING THE REEDS. HELP ME TRAIN INSTEAD!", "keeper": { "id": "marram-isla", "name": "Keeper Isla", "team": [["sedgit", 14], ["tidecap", 14]], "prize": 180, "rematch": { "team": [["rushstilt", 27], ["bulwhelk", 27]], "prize": 340 }, "after": "SEDGITS HIDE IN THOSE REEDS. STAND STILL AND YOU WILL HEAR THEM RUSTLE." } },
+      { "x": 9, "y": 4, "facing": "left", "text": "DRIFTQUAY IS JUST AHEAD. BEAT ME FIRST!", "keeper": { "id": "marram-corm", "name": "Keeper Corm", "team": [["flintling", 15], ["whiffet", 15], ["tidecap", 16]], "prize": 220, "rematch": { "team": [["flintmail", 28], ["billowyrm", 28], ["bulwhelk", 29]], "prize": 400 }, "after": "THE TOWN HAS A REST HOUSE. YOU HAVE EARNED A SIT DOWN." } }
     ]
   },
   "driftquay": {
@@ -304,9 +304,9 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 5, "y": 1, "facing": "down", "text": "I AM ORIEL, AND THIS IS MY HALL. THE TIDE WAITS FOR NOBODY. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "quay-oriel", "name": "Leader Oriel", "team": [["brinemaw", 20], ["glimbuoy", 21], ["bulwhelk", 22]], "prize": 600, "badge": "anchor", "after": "THE ANCHOR BADGE IS YOURS. DRIFTQUAY WILL REMEMBER THIS TIDE." } },
-      { "x": 8, "y": 7, "facing": "left", "text": "I'M SKERRY. THE DOORS ARE OPEN AND I AM FIRST IN LINE. LET US BATTLE!", "keeper": { "id": "quay-skerry", "name": "Keeper Skerry", "team": [["brinemaw", 17], ["tidecap", 17]], "prize": 240, "after": "WELL SWUM! NELL IS FURTHER IN, AND LEADER ORIEL BEYOND." } },
-      { "x": 3, "y": 4, "facing": "right", "text": "I'M NELL. THIS HALL RUNS ON BRINE. DID YOU BRING A MOSS CRITTER FROM THE REEDS?", "keeper": { "id": "quay-nell", "name": "Keeper Nell", "team": [["tidecap", 17], ["bulwhelk", 18]], "prize": 270, "after": "YOU READ THE WATER WELL. THE LEADER IS HARDER STILL." } }
+      { "x": 5, "y": 1, "facing": "down", "text": "I AM ORIEL, AND THIS IS MY HALL. THE TIDE WAITS FOR NOBODY. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "quay-oriel", "name": "Leader Oriel", "team": [["brinemaw", 20], ["glimbuoy", 21], ["bulwhelk", 22]], "prize": 600, "badge": "anchor", "rematch": { "team": [["glimbuoy", 30], ["brinemaw", 31], ["bulwhelk", 32]], "prize": 1000 },"after": "THE ANCHOR BADGE IS YOURS. DRIFTQUAY WILL REMEMBER THIS TIDE." } },
+      { "x": 8, "y": 7, "facing": "left", "text": "I'M SKERRY. THE DOORS ARE OPEN AND I AM FIRST IN LINE. LET US BATTLE!", "keeper": { "id": "quay-skerry", "name": "Keeper Skerry", "team": [["brinemaw", 17], ["tidecap", 17]], "prize": 240, "rematch": { "team": [["brinemaw", 28], ["bulwhelk", 28]], "prize": 450 }, "after": "WELL SWUM! NELL IS FURTHER IN, AND LEADER ORIEL BEYOND." } },
+      { "x": 3, "y": 4, "facing": "right", "text": "I'M NELL. THIS HALL RUNS ON BRINE. DID YOU BRING A MOSS CRITTER FROM THE REEDS?", "keeper": { "id": "quay-nell", "name": "Keeper Nell", "team": [["tidecap", 17], ["bulwhelk", 18]], "prize": 270, "rematch": { "team": [["bulwhelk", 29], ["brinemaw", 29]], "prize": 480 }, "after": "YOU READ THE WATER WELL. THE LEADER IS HARDER STILL." } }
     ]
   }
 }
