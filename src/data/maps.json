@@ -227,7 +227,7 @@
       { "x": 14, "y": 13, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
     ],
     "npcs": [
-      { "x": 4, "y": 6, "facing": "down", "text": "I'M SKERRY. THE TRIAL HALL IS SHUT FOR NOW. WHEN IT OPENS, I WILL BE INSIDE, READY TO BATTLE." },
+      { "x": 7, "y": 6, "facing": "down", "text": "I'M SKERRY. THE TRIAL HALL IS SHUT FOR NOW. WHEN IT OPENS, I WILL BE INSIDE, READY TO BATTLE." },
       { "x": 9, "y": 6, "facing": "down", "text": "I'M NELL. WE HALL KEEPERS FAVOR BRINE CRITTERS. A MOSS CRITTER FROM THE REEDS WOULD HELP YOU." },
       { "x": 2, "y": 13, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
       { "x": 11, "y": 14, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }

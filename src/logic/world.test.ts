@@ -179,6 +179,8 @@ describe('Driftquay', () => {
       const npc = town.npcs.find((n) => n.text.includes(`I'M ${name}`))!;
       expect(npc.keeper ?? npc.role, name).toBeUndefined();
       expect(Math.abs(npc.x - 6) + Math.abs(npc.y - 5), name).toBeLessThanOrEqual(4);
+      // The camera looks down from the south: a roof one or two rows below would hide them.
+      for (const below of [1, 2]) expect(tileAt(town, npc.x, npc.y + below), `${name} is in sight`).not.toBe('R');
     }
   });
 });
