@@ -9,7 +9,7 @@ import { resolveLearning } from '../logic/collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
 import { itemUse } from '../logic/shop';
 import type { Location } from '../logic/world';
-import { buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
+import { arenaFor, buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
 import { BattleUI, type MenuItem, type Side } from './battleui';
 import type { CreatureModel } from './creature';
 import { buildCreature } from './creatures';
@@ -17,7 +17,6 @@ import { Effects } from './fx';
 import type { Gfx } from './gfx';
 import { Person } from './people';
 import { animScale } from './speed';
-import { themeFor } from './themes';
 
 export interface BattleData { foe: Creature; from: Location; keeper?: KeeperSide }
 
@@ -100,13 +99,14 @@ export class Battle3D {
     this.sun.castShadow = this.gfx.high;
     this.models = { mine: undefined, foe: undefined };
 
-    const outdoors = themeFor(data.from.map).outdoors;
-    this.arena = buildArena(outdoors ? 'meadow' : 'hall');
+    const kind = arenaFor(data.from.map);
+    const outdoors = kind !== 'hall';
+    this.arena = buildArena(kind);
     this.scene.add(this.arena.group);
     this.scene.background = this.arena.background;
     this.scene.fog = this.arena.fog;
     this.hemi.color.set(outdoors ? 0xbfe4ff : 0xdfe6ff);
-    this.hemi.groundColor.set(outdoors ? 0x5a7a4a : 0x4a4f6a);
+    this.hemi.groundColor.set(kind === 'coast' ? 0x9a8a66 : outdoors ? 0x5a7a4a : 0x4a4f6a); // light bounced off sand
     this.hemi.intensity = outdoors ? 1.5 : 1.3;
 
     if (data.keeper) {
