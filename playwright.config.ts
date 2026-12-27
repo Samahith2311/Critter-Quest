@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.e2e.ts', // not *.test.ts, so Vitest leaves these alone
   timeout: 180_000,
+  expect: { timeout: 15_000 }, // the first load of the 3D code can take a while on a busy machine
+  workers: 1, // two 3D games at once starve each other of frames, and the walks go wrong
   retries: 0,
   reporter: 'list',
   use: {

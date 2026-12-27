@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * One playthrough of the production build with the keyboard and mouse only (it has no test hooks):
- * new game, pick a starter, walk to Fernway Route, fight in the tall grass, save, reload, and continue.
+ * Playthroughs of the production build with the keyboard and mouse only (it has no test hooks):
+ * - new game, pick a starter, walk to Fernway Route, fight in the tall grass, save, reload, continue, and look at the
+ *   Way Chart and the Tasks screen;
+ * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch.
+ * The prepared save is one the game once wrote (src/logic/fixtures/), moved to stand beside Keeper Wren.
  */
 
 /** Holds an arrow key for about `steps` tiles (a step takes 180 ms). */
@@ -13,8 +17,18 @@ async function walk(page: Page, key: string, steps: number): Promise<void> {
   await page.waitForTimeout(150);
 }
 
+/** Holds Up until the next area names itself. A slow machine walks slower, so the time it takes is not assumed. */
+async function walkNorthTo(page: Page, area: string): Promise<void> {
+  await page.keyboard.down('ArrowUp');
+  await expect(page.locator('#toast')).toHaveText(area, { timeout: 30_000 });
+  await page.keyboard.up('ArrowUp');
+  await page.waitForTimeout(400);
+}
+
 const dialogOpen = (page: Page) => page.locator('#dialog').isVisible();
 const inBattle = (page: Page) => page.locator('.bui').isVisible();
+const button = (page: Page, text: string) => page.locator('#screens .s-btn', { hasText: text });
+const heading = (page: Page) => page.locator('#screens .s-heading');
 
 /** Reads on through any dialogue in the world. */
 async function closeDialog(page: Page): Promise<void> {
@@ -24,37 +38,70 @@ async function closeDialog(page: Page): Promise<void> {
   }
 }
 
-test('new game, starter, walk, battle, save, reload, continue', async ({ page }) => {
+/** Everything the page complains about, to be checked empty at the end. */
+function complaints(page: Page): string[] {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning') problems.push(`${message.type()}: ${message.text()}`);
   });
+  return problems;
+}
 
-  await page.goto('/');
+/**
+ * Presses PLAY once it can be heard: the landing script arrives after the page has loaded, and it adds the starter
+ * pictures in the same turn as it starts listening to the button.
+ */
+async function play(page: Page): Promise<void> {
+  await expect(page.locator('#critters img')).toHaveCount(3);
   await page.getByRole('button', { name: 'PLAY' }).click();
+}
+
+async function open(page: Page): Promise<void> {
+  await page.goto('/');
+  await play(page);
+}
+
+async function continueGame(page: Page): Promise<void> {
+  const resume = button(page, 'Continue');
+  await expect(resume).toBeVisible();
+  await resume.click();
+  await expect(page.locator('#screens')).toBeHidden();
+}
+
+/** Opens a screen from the pause menu, which must be showing. */
+async function fromMenu(page: Page, entry: string): Promise<void> {
+  await button(page, entry).click();
+  await expect(heading(page)).toHaveText(entry);
+}
+
+test('new game, starter, walk, battle, save, reload, continue, Way Chart and Tasks', async ({ page }) => {
+  const problems = complaints(page);
+  // Low graphics, so that a slow machine neither crawls nor puts up the "Low graphics" note over the area's name.
+  await page.addInitScript(() => localStorage.setItem('samahith-quality', 'low'));
+  await open(page);
 
   // New game and the first starter.
-  await page.locator('.s-btn', { hasText: 'New Game' }).click();
-  await expect(page.locator('.s-starter .s-heading')).toHaveText('Choose your first critter');
+  await button(page, 'New Game').click();
+  await expect(heading(page)).toHaveText('Choose your first critter');
   await page.locator('.s-card').first().click();
-  await page.locator('.s-btn', { hasText: 'Yes' }).click();
+  await button(page, 'Yes').click();
   await expect(page.locator('#screens')).toBeHidden();
   await closeDialog(page);
 
   // Up the path out of Mosswick to Fernway Route.
-  await walk(page, 'ArrowUp', 9);
-  await expect(page.locator('#toast')).toHaveText('Fernway Route', { timeout: 5000 });
+  await walkNorthTo(page, 'Fernway Route');
   await closeDialog(page);
 
-  // Up and down the tall grass until something leaps out.
-  for (let i = 0; i < 40 && !(await inBattle(page)); i++) {
-    await walk(page, i % 2 ? 'ArrowDown' : 'ArrowUp', 3);
+  // Up and down the tall grass until something leaps out. A walk that drifts back into town goes north again.
+  for (let i = 0; i < 60 && !(await inBattle(page)); i++) {
+    if (await page.locator('#toast').textContent() === 'Mosswick') await walkNorthTo(page, 'Fernway Route');
+    else await walk(page, i % 2 ? 'ArrowDown' : 'ArrowUp', 3);
   }
-  await expect(page.locator('.bui')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('.bui')).toBeVisible({ timeout: 10_000 });
 
   // Fight with the first move until the battle is over (won, lost, or the foe got away).
-  for (let i = 0; i < 80 && (await inBattle(page)); i++) {
+  for (const until = Date.now() + 90_000; Date.now() < until && (await inBattle(page));) {
     const menu = page.locator('.bui.menu-open .bui-menu');
     if (await menu.isVisible()) {
       const fight = menu.locator('.item', { hasText: 'Fight' });
@@ -72,21 +119,71 @@ test('new game, starter, walk, battle, save, reload, continue', async ({ page })
 
   // Save from the menu.
   await page.keyboard.press('KeyX');
-  await page.locator('.s-btn', { hasText: 'Save' }).click();
-  await page.locator('.s-btn', { hasText: 'Save game' }).click();
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
   await expect(page.locator('.s-note')).toHaveText('Game saved.');
   const lead = await page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!).player.party[0].species as string);
 
   // Reload and continue.
   await page.reload();
-  await page.getByRole('button', { name: 'PLAY' }).click();
-  const resume = page.locator('.s-btn', { hasText: 'Continue' });
-  await expect(resume).toBeVisible();
-  await resume.click();
-  await expect(page.locator('#screens')).toBeHidden();
+  await play(page);
+  await continueGame(page);
   await page.keyboard.press('KeyX');
-  await page.locator('.s-btn', { hasText: 'Team' }).click();
+  await button(page, 'Team').click();
   await expect(page.locator('.s-screen')).toContainText(new RegExp(lead, 'i'));
+  await page.keyboard.press('KeyX');
+
+  // A new game has only Mosswick on the Way Chart, and nothing on the Tasks screen.
+  await fromMenu(page, 'Way Chart');
+  await expect(page.locator('.s-chart')).toContainText('Mosswick');
+  await expect(page.locator('.s-chart')).not.toContainText('Driftquay');
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Tasks');
+  await expect(page.locator('.s-empty')).toContainText('No tasks yet');
+  await button(page, 'Back').click();
+  await button(page, 'Resume').click();
+  await expect(page.locator('#screens')).toBeHidden();
+
+  expect(problems).toEqual([]);
+});
+
+/** A finished game: both badges and every Keeper beaten, a quest under way, standing west of Keeper Wren. */
+function championSave(): string {
+  const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-two-badges.json', 'utf8'));
+  save.player.quests = { floats: 'active' };
+  save.where = { map: 'route', x: 12, y: 9, facing: 'right' };
+  return JSON.stringify(save);
+}
+
+test('a finished game: Way Chart, a task under way, and a rematch turned down and then taken', async ({ page }) => {
+  const problems = complaints(page);
+  await page.addInitScript((save) => localStorage.setItem('critter-quest-save', save), championSave());
+  await open(page);
+  await continueGame(page);
+
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Way Chart');
+  await expect(page.locator('.s-chart button')).toHaveText(['Driftquay', 'Mosswick']);
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Tasks');
+  await expect(page.locator('.s-task')).toContainText('Three Cork Floats');
+  await button(page, 'Back').click();
+  await button(page, 'Resume').click();
+  await expect(page.locator('#screens')).toBeHidden();
+
+  // Talk to Keeper Wren: the offer is a Yes or No question, shown once the words have all appeared.
+  const choice = (text: string) => page.locator('#dialog .choice button', { hasText: text });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('CARE FOR A REMATCH?');
+  await choice('No').click();
+  await expect(page.locator('#dialog')).toContainText('ANOTHER TIME, THEN.');
+  await closeDialog(page);
+  await expect(page.locator('#dialog')).toBeHidden();
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('CARE FOR A REMATCH?');
+  await choice('Yes').click();
+  await expect(page.locator('.bui')).toContainText('Keeper Wren wants a battle!', { timeout: 10000 });
 
   expect(problems).toEqual([]);
 });
