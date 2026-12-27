@@ -2,7 +2,18 @@
 
 A colourful low-poly 3D monster-catching adventure. It runs in desktop and mobile browsers, fills the window, and is built for a laptop first. The menus, dialogue and battle screens are HTML over the 3D canvas, so they work with the keyboard, the mouse and a finger.
 
-Pick a starter, explore Mosswick and Fernway Route, catch creatures, beat the Keepers and win the Gale Badge at the Trial Hall.
+Pick a starter in Mosswick, catch creatures on Fernway Route, and win the Gale Badge from Leader Fenn. The road north then opens: cross Marram Path to the coast town of Driftquay and take the Anchor Badge from Leader Oriel to roll the ending. After that there are rematches to fight, and side quests to finish.
+
+## What is in the game
+
+- **2 towns:** Mosswick and Driftquay, each with a Rest House, a shop and a Trial Hall.
+- **2 routes:** Fernway Route (wild creatures of levels 3 to 7) and Marram Path (levels 12 to 16).
+- **18 creatures** (3 are starters), of **4 types:** Ember, Brine, Moss and Gale. Eight of them grow into a stronger form.
+- **28 moves** and **5 items:** Snare, Tonic and Big Tonic in both shops; Braid Snare and Wake Salts in Driftquay only.
+- **2 badges**, from 2 Trial Hall leaders, and 8 other Keepers to battle.
+- **Way Chart:** from outdoors, travel to the Rest House door of any town you have visited.
+- **Rematches:** after the Anchor Badge, each Keeper and Leader you have beaten offers one rematch with a stronger team and a bigger prize.
+- **3 side quests** from people in Driftquay, listed on the Tasks screen.
 
 ## Controls
 
@@ -13,7 +24,7 @@ Pick a starter, explore Mosswick and Fernway Route, catch creatures, beat the Ke
 | Cancel, open the menu | X or Esc | B |
 | Mute / fullscreen / frame rate | M / F / P (or the buttons at the top right) | Buttons at the top right |
 
-The menu (X) has your team, bag, storage, the Field Guide, Save and Settings. The game keeps one save in your browser (`localStorage`); the title screen offers Continue when it finds one. The buttons at the top right set the volume, graphics quality (HQ has shadows, LQ does not) and animation speed (1x or 2x); Settings in the menu sets the same things.
+The menu (X) has Team, Bag, Storage, Field Guide, Badges, Tasks, Way Chart, Save and Settings. The game keeps one save in your browser (`localStorage`); the title screen offers Continue when it finds one. The buttons at the top right set the volume, graphics quality (HQ has shadows, LQ does not) and animation speed (1x or 2x); Settings in the menu sets the same things.
 
 ## Run it
 
@@ -23,7 +34,7 @@ You need Node.js 22 or newer.
 npm install
 npm run dev        # play at the address Vite prints
 npm test           # unit and DOM tests (Vitest, happy-dom)
-npm run test:e2e   # builds the game and plays it once in Chrome (Playwright; needs Google Chrome installed)
+npm run test:e2e   # builds the game and plays parts of it in Chrome (Playwright; needs Google Chrome installed)
 npm run build      # type-check and build into dist/
 npm run preview    # serve the production build
 ```
@@ -50,7 +61,7 @@ Drop `<id>.glb` files into `public/models/` and the game uses them instead of th
 
 ## Built with
 
-Three.js, TypeScript, Vite and Vitest. Game rules live in `src/logic/` (pure, unit-tested); the 3D world, battle, evolution and showcase stage are in `src/three/`; the HTML screens are in `src/three/screens/`; creatures, moves, types, items and maps are JSON in `src/data/`. See `PLAN.md` for the design.
+Three.js, TypeScript, Vite and Vitest. Game rules live in `src/logic/` (pure, unit-tested); the 3D world, battle, evolution and showcase stage are in `src/three/`; the HTML screens are in `src/three/screens/`; creatures, moves, types, items, quests and maps are JSON in `src/data/`. See `PLAN.md` for the design.
 
 ## Credits
 

@@ -19,7 +19,7 @@ export class TitleScreen implements Screen {
 
   constructor(private readonly host: Host) {
     host.screens.stage(STAGE);
-    this.root.append(el('h1', 's-logo', GAME_TITLE), el('p', 's-tagline', 'Catch critters. Explore Mosswick. Win the Gale Badge.'));
+    this.root.append(el('h1', 's-logo', GAME_TITLE), el('p', 's-tagline', 'Catch critters. Cross two towns. Win both badges.'));
 
     const saved = readSave(browserStore());
     const items: { label: string; sub?: string; run: () => void }[] = [];

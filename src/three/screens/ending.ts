@@ -20,10 +20,13 @@ export class EndingScreen implements Screen {
     line('s-big-line', 'You did it!');
     line('s-mid-line', 'The Anchor Badge is yours.');
     line('', 'Mosswick and Driftquay cheer for you.');
+    line('', '2 towns, 2 routes, 2 Trial Halls and 2 badges');
     line('s-mid-line', `Caught ${player.caught.length} of ${Object.keys(SPECIES).length}`);
+    line('', 'Rematches and side quests await. The Way Chart will take you there.');
     line('', 'Thanks for playing');
     line('s-big-line', GAME_TITLE);
     line('s-small-line', 'All creatures, art, music and words are original.');
+    line('s-small-line', 'Built with three.js (MIT licence).');
     credits.append(scroll);
     const keep = button('Keep playing', 's-btn s-big');
     this.root.append(credits, keep);

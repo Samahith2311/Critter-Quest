@@ -209,6 +209,7 @@
 @media (prefers-reduced-motion: reduce) {
   .s-btn { transition: none; }
   .s-scroll { animation: none; top: 4%; }
+  .s-credits { overflow: auto; pointer-events: auto; } /* standing still, the lower lines are reached by scrolling */
 }
 
 /* One-line rows (the team list): the label takes the free space and the HP bar a fixed share. */

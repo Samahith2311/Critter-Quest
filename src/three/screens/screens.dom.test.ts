@@ -5,12 +5,13 @@ import { SAVE_KEY } from '../../logic/save';
 import { sound } from '../../tools';
 import { getQuality } from '../quality';
 import type { Host } from './manager';
+import { EndingScreen } from './ending';
 import { BadgesScreen, GuideScreen, PauseMenu, SaveScreen, StorageScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { ShopScreen } from './shop';
 import { TasksScreen } from './tasks';
 import { WayChartScreen } from './waychart';
-import { travelSpot } from '../../logic/world';
+import { BADGES, TOWNS, travelSpot } from '../../logic/world';
 
 /** A host with no 3D behind it: the screens only ask it to show a stage or the frozen world. */
 const fakeHost = () => {
@@ -74,6 +75,18 @@ describe('badges screen', () => {
     expect(menu.root.textContent).not.toContain('Gale');
     rows(menu.root).find((b) => b.textContent === 'Badges')!.click();
     expect(host.screens.show).toHaveBeenCalledWith(expect.any(BadgesScreen));
+  });
+});
+
+describe('ending credits', () => {
+  it('tells of the finished game: both towns, both badges, the count of creatures and what is still to do', () => {
+    player.party = [createCreature('kindlet', 30)];
+    player.caught = ['kindlet'];
+    const text = mount(new EndingScreen(fakeHost(), where)).root.textContent!;
+    for (const town of TOWNS) expect(text).toContain(town.name);
+    expect(text).toContain(`${TOWNS.length} towns, 2 routes, 2 Trial Halls and ${Object.keys(BADGES).length} badges`);
+    expect(text).toContain(`Caught 1 of ${Object.keys(SPECIES).length}`);
+    for (const part of ['Anchor Badge', 'Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
   });
 });
 

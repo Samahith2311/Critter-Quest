@@ -6,7 +6,7 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 
 - `src/logic/`: pure TypeScript with no browser or 3D imports (battle, catch, XP, party, save). Unit-tested.
 - `src/three/`: the 3D world, battle, evolution and showcase stage; `src/three/screens/`: the HTML screens (title, starter, menus, shop, settings, ending).
-- `src/title.ts`: the game title, written nowhere else in the game (it will be renamed before launch).
+- `src/title.ts`: the game title, written nowhere else in the game.
 - `src/data/*.json`: creatures, moves, types, items, maps.
 - `src/palette.ts`, `src/audio/`: shared colours (type colours, UI colours) and sound made with Web Audio oscillators. Models are built in code and can be replaced by `.glb` files in `public/models/`; the only binary files are the home-screen icons and the three starter pictures on the landing page (`public/starters/`).
 
@@ -119,7 +119,14 @@ The save stays at version 2: `visited`, `rematched`, `quests` and `floats` are o
 Tests: travel rules, rematch, quest states, the new save fields.
 Play-test: travel both ways, rematch one Keeper, finish all three quests, save and reload midway through one.
 
-**E. Balance, music, smoke test.** Tune levels, XP, prizes and prices using the formulas. Compose songs for Marram Path, Driftquay and the second hall. Extend the smoke test: load a version 1 save, pass the gate, reach Driftquay, buy a new item, open Badges and the Way Chart. Update the README, landing page and meta text, and repeat the originality and frame-rate checks.
+**E. Balance, music, look, smoke test (done).**
+- **Balance, data only:** every `xpYield` is 1.5 times what it was; the Mossop line learns Foam Slap at level 7 instead of Frond Lash; Keeper Wren's Mossop and Keeper Tarn's Kindlet are one level lower. Prizes, prices, catch rates, stats and the formulas are unchanged. `src/logic/balance.test.ts` keeps the pacing: at most 15 wild wins on Fernway to reach level 12, at most 14 on Marram Path to reach level 22, and each lone starter at level 13 beats Leader Fenn more often than not.
+- **Known and left:** a lone Ember or Brine starter struggles against Leader Oriel without a caught partner (by type design: the Moss creature is on Marram Path); several rematches need a team; wild battles pay no coins, so coins are finite and pile up only after the rematches.
+- **Music:** Marram Path, Driftquay and the second hall have their own songs, variations of the route, town and hall tunes.
+- **Look:** Marram Path and Driftquay battles use a coastal arena with fewer draw calls than the meadow.
+- **Text:** tagline, landing page, meta text, ending credits, README and licences describe the finished game.
+- **Tests:** the smoke test plays a new game through the first battle, a save and Continue, then opens the Way Chart and Tasks and takes a rematch from a prepared save.
+
 Play-test: a full run from New Game to the ending on a laptop and a phone.
 
 ### Names (approved)
