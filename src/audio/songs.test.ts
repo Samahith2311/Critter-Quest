@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../logic/creature';
-import { CRIES, parseLine, SONGS, tokens } from './songs';
+import { MAPS } from '../logic/world';
+import { CRIES, MAP_SONGS, parseLine, SONGS, tokens } from './songs';
 
 describe('songs', () => {
   it('reads notes, holds and rests', () => {
@@ -20,6 +21,20 @@ describe('songs', () => {
       for (const t of tokens(drums ?? '')) expect('.oxs').toContain(t);
     });
   }
+});
+
+describe('where each song plays', () => {
+  it('gives every map a song that exists', () => {
+    for (const id of Object.keys(MAPS)) expect(SONGS[MAP_SONGS[id]], id).toBeDefined();
+  });
+
+  it('gives Marram Path, Driftquay and the second Trial Hall songs of their own, kept by its Rest House and shop', () => {
+    expect([MAP_SONGS.marram, MAP_SONGS.driftquay, MAP_SONGS.driftquayHall]).toEqual(['marram', 'driftquay', 'quayHall']);
+    expect([MAP_SONGS.driftquayRest, MAP_SONGS.driftquayShop]).toEqual(['driftquay', 'driftquay']);
+    expect([MAP_SONGS.rest, MAP_SONGS.shop]).toEqual(['town', 'town']);
+    const tunes = new Set(Object.values(SONGS).map((song) => song.lead));
+    expect(tunes.size).toBe(Object.keys(SONGS).length);
+  });
 });
 
 describe('cries', () => {

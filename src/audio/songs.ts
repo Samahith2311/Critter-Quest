@@ -61,6 +61,24 @@ export const SONGS = {
     bass: 'A2 A2 A3 A2 A2 A2 A3 A2 | F2 F2 F3 F2 F2 F2 F3 F2 | G2 G2 G3 G2 G2 G2 G3 G2 | E2 E2 E3 E2 E2 E2 E3 E2',
     drums: 'o x s x o x s x | o x s x o x s x | o x s x o x s x | o x s x o s s s',
   },
+  marram: { // the route tune a step higher and looser, with held notes like wind
+    bpm: 120,
+    lead: 'C#5 - E5 A5 . G#5 A5 . | B4 - E5 G#5 . F#5 G#5 . | A5 . F#5 . C#5 . F#5 A5 | F#5 - D5 - A5 - - .',
+    bass: 'A2 . . A3 . . E3 . | E2 . . E3 . . B2 . | F#2 . . F#3 . . C#3 . | D2 . . D3 . . E3 .',
+    drums: 'o . x x s . x . | o . x x s . x . | o . x x s . x . | o . x x s . x x',
+  },
+  driftquay: { // the town tune lower and slower, over a bass that rocks like the tide
+    bpm: 88,
+    lead: 'E4 - G4 C5 - - B4 . | A4 - C5 E5 - - D5 . | C5 - A4 F4 - - G4 . | B4 - - D5 - - - .',
+    bass: 'C3 . G3 C4 . G3 C3 . | A2 . E3 A3 . E3 A2 . | F2 . C3 F3 . C3 F2 . | G2 . D3 G3 . D3 G2 .',
+    drums: 'o . . x . . x . | o . . x . . x . | o . . x . . x . | o . . x . . x x',
+  },
+  quayHall: { // the hall tune a step higher and quicker, with rolling arpeggios underneath
+    bpm: 112,
+    lead: 'E5 . B4 . E5 F#5 G5 . | G5 . E5 . C5 . E5 . | F#5 . D5 . A5 - G5 F#5 | D#5 - - . F#5 - B4 .',
+    bass: 'E2 B2 E3 B2 E2 B2 E3 B2 | C2 G2 C3 G2 C2 G2 C3 G2 | D2 A2 D3 A2 D2 A2 D3 A2 | B1 F#2 B2 F#2 B1 F#2 B2 F#2',
+    drums: 'o . x . s . x . | o . x . s . x . | o . x . s . x . | o . o x s . s s',
+  },
   victory: {
     bpm: 120,
     lead: 'C5 E5 G5 C6 - - G5 . | A5 - F5 . A5 C6 - . | B5 - G5 . D6 - B5 . | C6 - - - . . . .',
@@ -69,6 +87,12 @@ export const SONGS = {
   },
 } satisfies Record<string, Song>;
 export type SongName = keyof typeof SONGS;
+
+/** The song each map plays. Rest Houses and shops keep their town's song. */
+export const MAP_SONGS: Record<string, SongName> = {
+  town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
+  marram: 'marram', driftquay: 'driftquay', driftquayRest: 'driftquay', driftquayShop: 'driftquay', driftquayHall: 'quayHall',
+};
 
 const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 

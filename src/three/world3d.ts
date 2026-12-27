@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { playBlip, playBump, playDoor, playEncounter, playHeal, playMusic, type SongName } from '../audio/sound';
+import { MAP_SONGS } from '../audio/songs';
+import { playBlip, playBump, playDoor, playEncounter, playHeal, playMusic } from '../audio/sound';
 import { input, type Direction } from '../input';
 import { keeperTeam, rematchOpen, rematchTeam } from '../logic/battle';
 import { pickWild, player } from '../logic/creature';
@@ -22,12 +23,6 @@ const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: '
 const CAMERA_HEIGHT = 10; // equal height and distance: a 45 degree look down
 const CAMERA_BACK = 10;
 const DOOR_OPEN = 1.9; // radians: doors swing inward
-/** Rest Houses and shops keep the town's song. Marram Path and Driftquay borrow the route and town songs for now. */
-const SONG: Record<string, SongName> = {
-  town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
-  marram: 'route', driftquay: 'town', driftquayRest: 'town', driftquayShop: 'town', driftquayHall: 'hall',
-};
-
 /** What the world asks of the rest of the game. */
 export interface WorldHost {
   /** Leave the 3D world for one of the other screens. */
@@ -116,7 +111,7 @@ export class World3D {
     this.bumpWait = 0;
     visit(player, this.location.map);
     this.loadMap();
-    playMusic(SONG[this.location.map] ?? 'town');
+    playMusic(MAP_SONGS[this.location.map] ?? 'town');
     this.snapCamera();
     input.clear(); // presses from the screen before must not walk or talk here
     this.overlay.fade(false);
