@@ -23,7 +23,7 @@ All creatures, names, art, music, maps and text must be our own. Use nothing fro
 
 ## Content
 
-2 towns, 2 routes, 2 gyms, 18 creatures (3 are starters), 4 types, about 28 moves.
+3 towns, 3 routes, 3 gyms, 27 creatures (3 are starters), 4 types, about 40 moves.
 
 ## Formulas
 
