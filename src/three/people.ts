@@ -13,12 +13,13 @@ export const OUTFITS = {
   nurse: { hair: 0xa8502a, skin: 0xf2c29b, top: 0xf4a0b8, bottom: 0xf4f0ee, accent: 0xe5483a },
   clerk: { hair: 0x3c3a3a, skin: 0xe8b690, top: 0xf4eed6, bottom: 0x5a6e3a, accent: 0x3fa85a },
   woodcutter: { hair: 0x6a4426, skin: 0xd9a07c, top: 0xa8402e, bottom: 0x4a5236, accent: 0xe8a33a },
+  roadmender: { hair: 0x8a8f98, skin: 0xc98d68, top: 0x4a6a8a, bottom: 0x5a4a3e, accent: 0xf08a2c },
 } satisfies Record<string, Outfit>;
 export type OutfitName = keyof typeof OUTFITS;
 
-/** Who an NPC looks like: a woodcutter on the road, a nurse, a clerk, a Keeper or leader, or one of two villagers. */
+/** Who an NPC looks like: a road guard by trade, a nurse, a clerk, a Keeper or leader, or one of two villagers. */
 export function outfitOf(npc: Npc, index: number): OutfitName {
-  if (npc.gate) return 'woodcutter';
+  if (npc.gate) return npc.gate.trade;
   if (npc.role === 'nurse') return 'nurse';
   if (npc.role === 'clerk') return 'clerk';
   if (npc.keeper) return npc.keeper.badge ? 'leader' : 'keeper';
@@ -108,6 +109,16 @@ export class Person {
       const blade = part(new THREE.BoxGeometry(0.2, 0.14, 0.05), 0xb9c2cc, -0.2, 0.9, -0.17);
       blade.rotation.z = 0.5;
       this.body.add(haft, blade);
+    } else if (name === 'roadmender') {
+      head.add(part(new THREE.CylinderGeometry(0.34, 0.36, 0.035, 10), 0xd9c08a, 0, 0.12, 0)); // wide straw hat
+      head.add(part(new THREE.CylinderGeometry(0.17, 0.21, 0.14, 10), 0xd9c08a, 0, 0.2, 0));
+      this.body.add(part(new THREE.BoxGeometry(0.42, 0.26, 0.28), o.accent, 0, 0.6)); // bright waistcoat
+      this.body.add(part(new THREE.BoxGeometry(0.425, 0.05, 0.285), 0xfbf8ee, 0, 0.57)); // its pale band
+      const haft = part(new THREE.BoxGeometry(0.05, 0.7, 0.05), 0x8a5a34, 0, 0.6, -0.19); // pickaxe across the back
+      const point = part(new THREE.ConeGeometry(0.05, 0.42, 4), 0x9aa3ad, 0.17, 0.89, -0.19);
+      haft.rotation.z = -0.5;
+      point.rotation.z = -0.5 + Math.PI / 2;
+      this.body.add(haft, point);
     }
   }
 

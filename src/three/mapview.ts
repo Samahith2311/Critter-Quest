@@ -61,6 +61,29 @@ function sign(theme: AreaTheme): THREE.Group {
   return group;
 }
 
+/** A town gate, shut: a plank door with iron bands on each of its tiles (one row), and a barred beam between stone posts. */
+function gate(tiles: { x: number; y: number }[]): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'gate';
+  const add = (w: number, h: number, d: number, color: number, x: number, y: number, z = 0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lambert(color));
+    mesh.position.set(x, y, tiles[0].y + z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  const left = tiles[0].x - 0.5;
+  const right = tiles[tiles.length - 1].x + 0.5;
+  for (const { x } of tiles) add(0.96, 1.35, 0.16, 0x6e4527, x, 0.675);
+  for (const y of [0.35, 1.05]) add(right - left, 0.09, 0.2, 0x3a3f4a, (left + right) / 2, y);
+  add(right - left - 0.3, 0.13, 0.12, 0xa8743c, (left + right) / 2, 0.72, 0.14); // the bar that holds it shut
+  for (const x of [left, right]) {
+    add(0.4, 1.75, 0.46, 0x5c5f69, x, 0.875);
+    add(0.5, 0.14, 0.56, 0x7b7f8a, x, 1.8);
+  }
+  add(right - left + 0.3, 0.2, 0.3, 0x5c5f69, (left + right) / 2, 1.55);
+  return group;
+}
+
 const ROOFS = [0xd8473c, 0x3d6fcf, 0xe8873a, 0x7a58b8];
 
 function house(
@@ -196,9 +219,12 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
     const spots = trees.map(({ x, y }) => ({ x: x + (random() - 0.5) * 0.15, z: y + (random() - 0.5) * 0.15, s: 0.9 + random() * 0.3, ry: random() * 6 }));
     group.add(instanced(new THREE.CylinderGeometry(0.1, 0.15, 0.6, 6), lambert(0xffffff),
       spots.map((t) => ({ ...t, y: 0.3, s: t.s, color: new THREE.Color(0x8a5a34) }))));
-    group.add(instanced(new THREE.IcosahedronGeometry(0.5, 0), sway(lambert(0xffffff), 0.06, -0.6),
+    const [lower, upper] = theme.pines
+      ? [new THREE.ConeGeometry(0.52, 0.95, 7), new THREE.ConeGeometry(0.38, 0.8, 7)]
+      : [new THREE.IcosahedronGeometry(0.5, 0), new THREE.IcosahedronGeometry(0.36, 0)];
+    group.add(instanced(lower, sway(lambert(0xffffff), 0.06, -0.6),
       spots.map((t) => ({ ...t, y: 0.95 * t.s, color: jitter(theme.leaves?.[0] ?? theme.tallGrass, random, 0.12).offsetHSL(0, 0.05, 0.02) }))));
-    group.add(instanced(new THREE.IcosahedronGeometry(0.36, 0), sway(lambert(0xffffff), 0.1, -0.6),
+    group.add(instanced(upper, sway(lambert(0xffffff), 0.1, -0.6),
       spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.leaves?.[1] ?? theme.ground, random, 0.1) }))));
   }
 
@@ -231,7 +257,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
 
   // Flowers on open grass outdoors.
   if (theme.outdoors) {
-    const colors = [0xf4a0c0, 0xfbf8ee, 0xf2c740, 0x9fc8f8];
+    const colors = theme.flowers ?? [0xf4a0c0, 0xfbf8ee, 0xf2c740, 0x9fc8f8];
     const flowers = tilesOf(map, '.').filter(() => random() < 0.3).map(({ x, y }) => ({
       x: x + (random() - 0.5) * 0.8, z: y + (random() - 0.5) * 0.8, y: 0.06, s: 1, color: new THREE.Color(colors[Math.floor(random() * colors.length)]),
     }));
@@ -241,9 +267,12 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   // Houses.
   findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors)));
 
-  // Signs stand on the tile the data puts them on. A sign on a door tile is a shut door: the words, but no post.
+  const barred = tilesOf(map, 'G');
+  if (barred.length) group.add(gate(barred));
+
+  // Signs stand on the tile the data puts them on. A sign on a door or gate tile is a shut one: the words, but no post.
   for (const s of map.signs) {
-    if (tileAt(map, s.x, s.y) === 'D') continue;
+    if ('DG'.includes(tileAt(map, s.x, s.y))) continue;
     const mesh = sign(theme);
     mesh.position.set(s.x, 0, s.y);
     group.add(mesh);

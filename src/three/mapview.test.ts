@@ -52,6 +52,27 @@ describe('map drawing', () => {
     }
   });
 
+  it('dresses anyone else guarding a road for their own trade', () => {
+    const osk = MAPS.route.npcs.find((n) => n.gate)!;
+    expect(outfitOf({ ...osk, gate: { ...osk.gate!, trade: 'roadmender' } }, 0)).toBe('roadmender');
+  });
+
+  it('draws one shut gate across its G tiles, with words to read but no signpost', () => {
+    const top: GameMap = {
+      rows: ['KGGK', 'K,,K', '.,,.', '.,,.'], encounterRate: 0, warps: [], npcs: [],
+      signs: [{ x: 1, y: 0, text: 'SHUT' }, { x: 2, y: 0, text: 'SHUT' }],
+    };
+    const { group } = buildMap('top', top, themeFor('route'));
+    const gates = named(group, 'gate');
+    expect(gates).toHaveLength(1);
+    const box = new THREE.Box3().setFromObject(gates[0]);
+    expect(box.min.x).toBeLessThanOrEqual(0.5); // closes both tiles from edge to edge
+    expect(box.max.x).toBeGreaterThanOrEqual(2.5);
+    expect(box.max.y).toBeGreaterThan(1.2); // taller than a person
+    expect(named(group, 'signpost')).toHaveLength(0);
+    expect(named(buildMap('coast', coast, themeFor('marram')).group, 'gate')).toHaveLength(0);
+  });
+
   it('frees every geometry and material of a cork float', () => {
     const float = buildFloat();
     const held = new Set<THREE.BufferGeometry | THREE.Material>();

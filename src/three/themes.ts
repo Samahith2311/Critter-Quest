@@ -17,6 +17,8 @@ export interface AreaTheme {
   prop: 'pillar' | 'cabinet' | 'shelf'; // what a P tile is
   blades?: [number, number]; // the two tall grass colours, when not meadow green
   leaves?: [number, number]; // lower and upper tree crowns, when not taken from tallGrass and ground
+  pines?: boolean; // trees are pointed pines rather than round
+  flowers?: number[]; // what is scattered over open ground, when not meadow flowers
   skirt?: number; // what lies beyond an outdoor map's edge, when not forest floor
 }
 

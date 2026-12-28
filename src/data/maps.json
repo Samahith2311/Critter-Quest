@@ -74,7 +74,7 @@
       { "x": 5, "y": 1, "text": "NORTH: MARRAM PATH. WOODCUTTER AT WORK." }
     ],
     "npcs": [
-      { "x": 7, "y": 1, "facing": "down", "text": "HOLD UP! THE ROAD NORTH IS ROUGH GOING, AND NO ONE GETS PAST ME WITHOUT THE GALE BADGE. LEADER FENN AWARDS IT AT THE MOSSWICK TRIAL HALL.", "gate": { "badge": "gale", "x": 8, "y": 2, "facing": "left", "text": "THE GALE BADGE! THE ROAD IS YOURS. FOLLOW MARRAM PATH NORTH TO DRIFTQUAY." } },
+      { "x": 7, "y": 1, "facing": "down", "text": "HOLD UP! THE ROAD NORTH IS ROUGH GOING, AND NO ONE GETS PAST ME WITHOUT THE GALE BADGE. LEADER FENN AWARDS IT AT THE MOSSWICK TRIAL HALL.", "gate": { "badge": "gale", "trade": "woodcutter", "x": 8, "y": 2, "facing": "left", "text": "THE GALE BADGE! THE ROAD IS YOURS. FOLLOW MARRAM PATH NORTH TO DRIFTQUAY." } },
       { "x": 13, "y": 9, "facing": "left", "text": "I SAW A RARE CRITTER IN THE GRASS ONCE. BUT FIRST, A BATTLE!", "keeper": { "id": "route-wren", "name": "Keeper Wren", "team": [["pipwing", 4], ["mossop", 3]], "prize": 40, "rematch": { "team": [["galecrest", 24], ["mosshorn", 24]], "prize": 200 }, "after": "YOU BATTLE WELL! THE RARE ONE WAS GONE IN A BLINK." } },
       { "x": 3, "y": 9, "facing": "down", "text": "PHEW! I HAVE WALKED ALL DAY. LET US BATTLE TO WAKE ME UP!", "keeper": { "id": "route-tarn", "name": "Keeper Tarn", "team": [["kindlet", 4], ["pipwing", 5]], "prize": 60, "rematch": { "team": [["bonfang", 25], ["galecrest", 25]], "prize": 220 }, "after": "GOOD BATTLE. STAY ON THE PATH IF YOU ARE IN A HURRY." } }
     ]

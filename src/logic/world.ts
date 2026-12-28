@@ -11,8 +11,10 @@ export interface Keeper {
 }
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
 export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' };
-/** Someone guarding a road: once the player holds `badge` they stand here instead, and say this. */
-export interface Gate { badge: string; x: number; y: number; facing: Direction; text: string }
+/** Someone guarding a road, dressed for their `trade`: once the player holds `badge` they stand here instead, and say this. */
+export interface Gate {
+  badge: string; trade: 'woodcutter' | 'roadmender'; x: number; y: number; facing: Direction; text: string;
+}
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */
 export interface Npc extends Sign {
   facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[]; gate?: Gate;
