@@ -129,6 +129,11 @@ Play-test: travel both ways, rematch one Keeper, finish all three quests, save a
 
 Play-test: a full run from New Game to the ending on a laptop and a phone.
 
+After the play-test (2026-12-28):
+- **PLAY on a slow connection:** a press counts from the moment the button is on the page. It says LOADING… at once, the landing page stays up until the game has arrived, and a failed load offers another try. Enter presses the button too.
+- **First battle without a stall:** as a map with fights loads, its arena is built, its shaders are compiled in the background and it is drawn once underneath the world (`Battle3D.prepare`, `Gfx.warm`). The battle panels are painted once, too faint to see (`BattleUI.prepaint`). The arena then stays up between fights and is freed when a map needs another one.
+- **Hint:** a villager beside the Driftquay Trial Hall says that a Moss critter makes it easier, and where Sedgits live.
+
 ### Names (approved)
 
 #### Online check (2026-12-08)
