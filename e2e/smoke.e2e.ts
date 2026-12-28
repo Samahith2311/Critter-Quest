@@ -48,12 +48,8 @@ function complaints(page: Page): string[] {
   return problems;
 }
 
-/**
- * Presses PLAY once it can be heard: the landing script arrives after the page has loaded, and it adds the starter
- * pictures in the same turn as it starts listening to the button.
- */
+/** Presses PLAY as soon as it can be seen. The page keeps a press that comes before the game's script. */
 async function play(page: Page): Promise<void> {
-  await expect(page.locator('#critters img')).toHaveCount(3);
   await page.getByRole('button', { name: 'PLAY' }).click();
 }
 
@@ -74,6 +70,41 @@ async function fromMenu(page: Page, entry: string): Promise<void> {
   await button(page, entry).click();
   await expect(heading(page)).toHaveText(entry);
 }
+
+test('PLAY pressed before any script has arrived says so at once, and starts the game when it can', async ({ page }) => {
+  const problems = complaints(page);
+  let arrive = () => {};
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route('**/*.js', async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' }); // the page's load event waits for the script, so do not wait for it
+
+  const start = page.locator('#play');
+  await start.click();
+  await expect(start).toHaveText('LOADING…');
+  await expect(start).toHaveAttribute('aria-busy', 'true');
+  await start.click(); // an impatient second press changes nothing
+  await expect(page.locator('#landing')).toBeVisible();
+
+  arrive();
+  await expect(button(page, 'New Game')).toBeVisible();
+  await expect(page.locator('#landing')).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test('says so when the game cannot be loaded, and tries again on the next press', async ({ page }) => {
+  await page.route('**/game-*.js', (route) => route.abort());
+  await page.goto('/');
+  await play(page);
+  await expect(page.locator('#play')).toHaveText('COULD NOT LOAD. TRY AGAIN');
+  await page.unroute('**/game-*.js');
+  await page.locator('#play').click(); // loads the page afresh
+  await expect(page.locator('#play')).toHaveText('PLAY');
+  await play(page);
+  await expect(button(page, 'New Game')).toBeVisible();
+});
 
 test('new game, starter, walk, battle, save, reload, continue, Way Chart and Tasks', async ({ page }) => {
   const problems = complaints(page);

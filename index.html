@@ -70,6 +70,7 @@
       }
       #play:hover, #play:focus-visible { background: #ffd95e; outline: 3px solid #f4eed6; outline-offset: 4px; }
       #play:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8901c, 0 6px 12px rgba(0, 0, 0, 0.4); }
+      #play[aria-busy='true'] { background: #a9c7d4; box-shadow: 0 2px 0 #6f8d9b; transform: translateY(4px); cursor: progress; } /* pressed in, while the game loads */
       .controls {
         width: min(560px, 100%);
         padding: 14px 22px;
@@ -351,7 +352,8 @@
         <h1>%GAME_TITLE%</h1>
         <p class="tagline">Choose a critter, travel from Mosswick to Driftquay, catch new friends, and win the Gale and Anchor Badges.</p>
         <div id="critters" aria-hidden="true"></div>
-        <button id="play" type="button">PLAY</button>
+        <!-- Written on the button itself, so a press counts even before the script (src/landing.ts) arrives to act on it. -->
+        <button id="play" type="button" onclick="this.textContent = 'LOADING…'; this.setAttribute('aria-busy', 'true')">PLAY</button>
         <section class="controls" aria-label="Controls">
           <h2>Controls</h2>
           <dl class="keys-only">

@@ -1,6 +1,6 @@
 import { unlockAudio } from './audio/sound';
 import { bindFps } from './fps';
-import { bindInput } from './input';
+import { bindInput, input } from './input';
 import { STARTERS } from './logic/collection';
 import { bindTools } from './tools';
 
@@ -25,9 +25,23 @@ for (const id of STARTERS) {
 
 const play = byId<HTMLButtonElement>('play');
 play.focus();
-play.addEventListener('click', () => {
+
+/** The button already says LOADING… (see index.html). The landing page stays up until the game is here. */
+const begin = () => void import('./game').then(({ startGame }) => {
   byId('landing').hidden = true;
   byId('stage').hidden = false;
   document.body.classList.add('playing');
-  void import('./game').then(({ startGame }) => startGame());
-}, { once: true }); // a second click must not start a second game
+  input.clear(); // impatient presses while it loaded must not pick something on the title screen
+  startGame();
+}, () => {
+  play.textContent = 'COULD NOT LOAD. TRY AGAIN';
+  play.removeAttribute('aria-busy');
+  play.addEventListener('click', () => location.reload(), { once: true });
+});
+
+if (play.getAttribute('aria-busy') === 'true') {
+  unlockAudio(); // that press came before the listeners above
+  begin();
+} else {
+  play.addEventListener('click', begin, { once: true }); // a second click must not start a second game
+}
