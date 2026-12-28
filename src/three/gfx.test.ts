@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Gfx } from './gfx';
 import { setQuality } from './quality';
@@ -16,6 +17,8 @@ vi.mock('three', async (original) => {
     setPixelRatio() {}
     setSize() {}
     dispose() {}
+    compileAsync = vi.fn(async () => undefined);
+    render = vi.fn();
     forceContextLoss() {
       this.domElement.dispatchEvent(new Event('webglcontextlost'));
     }
@@ -35,6 +38,36 @@ const game = () => {
 afterEach(() => {
   setQuality('high');
   document.body.innerHTML = '';
+});
+
+describe('warming up a scene', () => {
+  const setUp = () => {
+    const gfx = new Gfx(document.body.appendChild(document.createElement('div')));
+    const camera = new THREE.Camera();
+    const [world, battle] = [new THREE.Scene(), new THREE.Scene()];
+    const drawn = () => vi.mocked(gfx.renderer.render).mock.calls.map(([scene]) => (scene === battle ? 'battle' : 'world'));
+    return { gfx, camera, world, battle, drawn };
+  };
+
+  it('draws it once, underneath the next picture, after its shaders are compiled', async () => {
+    const { gfx, camera, world, battle, drawn } = setUp();
+    const warm = gfx.warm(battle, camera);
+    gfx.render(world, camera);
+    expect(drawn(), 'still compiling').toEqual(['world']);
+    await warm;
+    gfx.render(world, camera);
+    gfx.render(world, camera);
+    expect(drawn()).toEqual(['world', 'battle', 'world', 'world']);
+  });
+
+  it('is dropped if the renderer was replaced while the shaders compiled', async () => {
+    const { gfx, camera, world, battle, drawn } = setUp();
+    const warm = gfx.warm(battle, camera);
+    setQuality('low');
+    await warm;
+    gfx.render(world, camera);
+    expect(drawn()).toEqual(['world']);
+  });
 });
 
 describe('the lost-graphics note', () => {

@@ -71,7 +71,7 @@ export function startGame(): void {
     }
   }
 
-  const world: World3D = new World3D(gfx, overlay, { openScreen });
+  const world: World3D = new World3D(gfx, overlay, { openScreen, mapLoaded: (map) => battle.prepare(map) });
   const screens = new Screens(gfx, world);
   const host: Host = {
     screens,

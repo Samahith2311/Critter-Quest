@@ -94,6 +94,18 @@ export class BattleUI {
     parent.append(this.root);
   }
 
+  /**
+   * Shows the panels for a moment, too faint to see and out of reach of taps. A browser's first painting of them can
+   * hold up a frame by 0.15 s, which is better spent while a map loads than as the first battle opens.
+   */
+  static prepaint(parent: HTMLElement): void {
+    const ui = new BattleUI(parent);
+    ui.root.setAttribute('inert', '');
+    ui.root.style.opacity = '0.01'; // at 0 the browser would skip the painting
+    for (const side of ['foe', 'mine'] as Side[]) ui.setSide(side, 'A', 1, 1, 1, true);
+    requestAnimationFrame(() => window.setTimeout(() => ui.destroy(), 200));
+  }
+
   destroy(): void {
     this.root.remove();
   }

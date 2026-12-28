@@ -8,8 +8,8 @@ import {
 import { resolveLearning } from '../logic/collection';
 import { FALLBACK_MOVE, ITEMS, MOVES, player, SPECIES, usableMoves, xpAt, type Creature } from '../logic/creature';
 import { itemUse } from '../logic/shop';
-import type { Location } from '../logic/world';
-import { arenaFor, buildArena, FOE_SPOT, MINE_SPOT, type Arena } from './arena';
+import { MAPS, type Location } from '../logic/world';
+import { arenaFor, buildArena, FOE_SPOT, MINE_SPOT, type Arena, type ArenaKind } from './arena';
 import { BattleUI, type MenuItem, type Side } from './battleui';
 import type { CreatureModel } from './creature';
 import { buildCreature } from './creatures';
@@ -62,6 +62,9 @@ export class Battle3D {
   private battle!: Battle;
   private ui?: BattleUI;
   private arena?: Arena;
+  private arenaKind?: ArenaKind;
+  private painted = false; // the HTML panels have been painted once, ahead of the first battle
+  private orb?: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; // the Keeper's throw, while it is in the air
   private models: Record<Side, CreatureModel | undefined> = { mine: undefined, foe: undefined };
   private keeperPerson?: Person;
   private ball?: THREE.Group;
@@ -72,14 +75,17 @@ export class Battle3D {
   private item = '';
 
   constructor(private readonly gfx: Gfx, private readonly uiParent: HTMLElement, private readonly host: BattleHost) {
-    this.sun.castShadow = true;
+    this.sun.castShadow = gfx.high; // shaders differ with and without shadows, so `prepare` needs this right
     this.sun.shadow.mapSize.set(1024, 1024);
     Object.assign(this.sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
     this.sun.shadow.bias = -0.0006;
     this.sun.position.set(6, 12, 8);
     this.scene.add(this.hemi, this.sun, this.fx.group);
     gfx.onResize(() => this.resize());
-    window.addEventListener('quality', () => (this.sun.castShadow = this.gfx.high));
+    window.addEventListener('quality', () => {
+      this.sun.castShadow = this.gfx.high;
+      if (this.arena && !this.running) this.warm(); // the change can mean a new renderer, which has compiled nothing
+    });
     this.resize();
   }
 
@@ -90,17 +96,26 @@ export class Battle3D {
     this.camera.updateProjectionMatrix();
   }
 
-  // ---------- start and stop ----------
+  // ---------- the arena ----------
 
-  start(data: BattleData): void {
-    this.data = data;
-    this.battle = startBattle(player, data.foe, data.keeper);
-    this.startSpecies = new Map(player.party.map((c) => [c, c.species]));
-    this.sun.castShadow = this.gfx.high;
-    this.models = { mine: undefined, foe: undefined };
+  /** Called as a map loads: gets its arena ready behind the scenes, so the first fight there does not stall. */
+  prepare(map: string): void {
+    const { wild, npcs } = MAPS[map];
+    if (!wild && !npcs.some((npc) => npc.keeper)) return; // nobody fights here: keep the arena for the way back
+    if (this.setArena(arenaFor(map))) this.warm();
+    if (!this.painted) BattleUI.prepaint(this.uiParent);
+    this.painted = true;
+  }
 
-    const kind = arenaFor(data.from.map);
+  /** Puts up this arena, unless it is the one already standing. It stays up between fights. True when it is new. */
+  private setArena(kind: ArenaKind): boolean {
+    if (kind === this.arenaKind) return false;
+    if (this.arena) {
+      this.scene.remove(this.arena.group);
+      this.arena.dispose();
+    }
     const outdoors = kind !== 'hall';
+    this.arenaKind = kind;
     this.arena = buildArena(kind);
     this.scene.add(this.arena.group);
     this.scene.background = this.arena.background;
@@ -108,6 +123,24 @@ export class Battle3D {
     this.hemi.color.set(outdoors ? 0xbfe4ff : 0xdfe6ff);
     this.hemi.groundColor.set(kind === 'coast' ? 0x9a8a66 : outdoors ? 0x5a7a4a : 0x4a4f6a); // light bounced off sand
     this.hemi.intensity = outdoors ? 1.5 : 1.3;
+    return true;
+  }
+
+  private warm(): void {
+    this.camera.position.copy(WIDE.pos);
+    this.camera.lookAt(WIDE.look);
+    void this.gfx.warm(this.scene, this.camera);
+  }
+
+  // ---------- start and stop ----------
+
+  start(data: BattleData): void {
+    this.data = data;
+    this.battle = startBattle(player, data.foe, data.keeper);
+    this.startSpecies = new Map(player.party.map((c) => [c, c.species]));
+    this.models = { mine: undefined, foe: undefined };
+
+    this.setArena(arenaFor(data.from.map));
 
     if (data.keeper) {
       this.keeperPerson = new Person(data.keeper.leader ? 'leader' : 'keeper');
@@ -139,7 +172,7 @@ export class Battle3D {
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
-  /** Frees everything this battle made. */
+  /** Frees everything this battle made. The arena stays up for the next one. */
   private dispose(): void {
     this.running = false;
     cancelAnimationFrame(this.raf);
@@ -155,15 +188,10 @@ export class Battle3D {
       this.scene.remove(this.ball);
       this.ball = undefined;
     }
-    if (this.arena) {
-      this.scene.remove(this.arena.group);
-      this.arena.dispose();
-      this.arena = undefined;
-    }
+    this.dropOrb();
     this.fx.clear();
     this.tweens = [];
     this.timers = [];
-    this.scene.background = null;
   }
 
   // ---------- loop ----------
@@ -423,24 +451,30 @@ export class Battle3D {
   /** The Keeper winds up and lobs an orb onto the platform; the creature pops out where it lands. */
   private keeperThrow(then: () => void): void {
     const keeper = this.keeperPerson!;
-    const arena = this.arena!;
     this.tween(0.32, (k) => keeper.raiseArm(ease(k)), () => {
       const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), new THREE.MeshLambertMaterial({ color: 0xd8473c, emissive: 0x401010 }));
       const from = keeper.root.position.clone().add(new THREE.Vector3(-0.3, 2.3, 0));
       const to = lift(FOE_SPOT, 0.3);
-      arena.group.add(orb); // freed with the arena if the battle ends mid-throw
+      this.orb = orb; // `dispose` frees it if the battle ends mid-throw
+      this.scene.add(orb);
       this.tween(0.3, (k) => keeper.raiseArm(1 - k));
       this.tween(0.45, (k) => {
         orb.position.lerpVectors(from, to, k);
         orb.position.y += Math.sin(k * Math.PI) * 1.3;
         orb.rotation.x += 0.3;
       }, () => {
-        arena.group.remove(orb);
-        orb.geometry.dispose();
-        (orb.material as THREE.Material).dispose();
+        this.dropOrb();
         then();
       });
     });
+  }
+
+  private dropOrb(): void {
+    if (!this.orb) return;
+    this.scene.remove(this.orb);
+    this.orb.geometry.dispose();
+    this.orb.material.dispose();
+    this.orb = undefined;
   }
 
   /** The Snare flies to the foe, shrinks it into the ball, and the ball wobbles on the ground. */

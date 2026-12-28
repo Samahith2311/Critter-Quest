@@ -27,6 +27,8 @@ const DOOR_OPEN = 1.9; // radians: doors swing inward
 export interface WorldHost {
   /** Leave the 3D world for one of the other screens. */
   openScreen(scene: string, data: object): void;
+  /** A map has just been built: the time to get its battle arena ready. */
+  mapLoaded(map: string): void;
 }
 
 /**
@@ -210,6 +212,7 @@ export class World3D {
     this.talker = undefined;
     this.placeHero();
     this.view.doors.get(`${this.location.x},${this.location.y}`)?.rotation.set(0, DOOR_OPEN, 0); // came out of this door
+    this.host.mapLoaded(this.location.map);
   }
 
   // ---------- per frame ----------

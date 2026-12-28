@@ -15,6 +15,7 @@ export class Gfx {
   renderer!: THREE.WebGLRenderer;
   private readonly listeners = new Set<() => void>();
   private bloom?: { composer: EffectComposer; scene: RenderPass; pass: UnrealBloomPass };
+  private hidden?: { scene: THREE.Scene; camera: THREE.Camera }; // compiled, and waiting for its one drawing (see warm)
   private glowFrom = 0;
   private glowSeconds = 0;
   private glowPeak = 0;
@@ -49,7 +50,20 @@ export class Gfx {
     this.glowPeak = peak;
   }
 
+  /**
+   * Gets a scene ready before it is needed, so its first real frame does not stall. Its shaders compile in the
+   * background; then it is drawn once, just before the next picture, which covers it before anyone can see it.
+   */
+  async warm(scene: THREE.Scene, camera: THREE.Camera): Promise<void> {
+    const { renderer } = this;
+    await renderer.compileAsync(scene, camera);
+    if (renderer === this.renderer) this.hidden = { scene, camera };
+  }
+
   render(scene: THREE.Scene, camera: THREE.Camera): void {
+    const { hidden } = this;
+    this.hidden = undefined;
+    if (hidden && hidden.scene !== scene) this.renderer.render(hidden.scene, hidden.camera);
     const t = (performance.now() - this.glowFrom) / 1000 / this.glowSeconds;
     const level = t >= 0 && t < 1 ? Math.min(1, t * 6) * (1 - t) ** 1.5 : 0;
     if (!this.high || level <= 0) return this.renderer.render(scene, camera);

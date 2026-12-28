@@ -26,7 +26,9 @@ async function walkNorthTo(page: Page, area: string): Promise<void> {
 }
 
 const dialogOpen = (page: Page) => page.locator('#dialog').isVisible();
-const inBattle = (page: Page) => page.locator('.bui').isVisible();
+/** The battle screen. The game paints an inert copy of it, too faint to see, while the first map with fights loads. */
+const battle = (page: Page) => page.locator('.bui:not([inert])');
+const inBattle = (page: Page) => battle(page).isVisible();
 const button = (page: Page, text: string) => page.locator('#screens .s-btn', { hasText: text });
 const heading = (page: Page) => page.locator('#screens .s-heading');
 
@@ -129,7 +131,7 @@ test('new game, starter, walk, battle, save, reload, continue, Way Chart and Tas
     if (await page.locator('#toast').textContent() === 'Mosswick') await walkNorthTo(page, 'Fernway Route');
     else await walk(page, i % 2 ? 'ArrowDown' : 'ArrowUp', 3);
   }
-  await expect(page.locator('.bui')).toBeVisible({ timeout: 10_000 });
+  await expect(battle(page)).toBeVisible({ timeout: 10_000 });
 
   // Fight with the first move until the battle is over (won, lost, or the foe got away).
   for (const until = Date.now() + 90_000; Date.now() < until && (await inBattle(page));) {
@@ -143,7 +145,7 @@ test('new game, starter, walk, battle, save, reload, continue, Way Chart and Tas
     }
     await page.waitForTimeout(350);
   }
-  await expect(page.locator('.bui')).toHaveCount(0, { timeout: 15000 });
+  await expect(battle(page)).toHaveCount(0, { timeout: 15000 });
   // Read on through any message after the battle.
   await page.waitForTimeout(800);
   await closeDialog(page);
@@ -214,7 +216,7 @@ test('a finished game: Way Chart, a task under way, and a rematch turned down an
   await page.keyboard.press('Enter');
   await expect(page.locator('#dialog')).toContainText('CARE FOR A REMATCH?');
   await choice('Yes').click();
-  await expect(page.locator('.bui')).toContainText('Keeper Wren wants a battle!', { timeout: 10000 });
+  await expect(battle(page)).toContainText('Keeper Wren wants a battle!', { timeout: 10000 });
 
   expect(problems).toEqual([]);
 });
