@@ -6,6 +6,7 @@ export const MAX_STACK = 99;
 export function itemUse({ heal, revive, catchBonus }: Item): string {
   if (revive) return 'Wakes a fainted creature';
   if (heal) return `Heals ${heal} HP`;
+  if (catchBonus! >= 2) return 'Catches twice as often';
   return catchBonus! > 1 ? 'Catches wild creatures more often' : 'Catches a wild creature';
 }
 

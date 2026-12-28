@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCreature, ITEMS, player, resetPlayer, SPECIES, typeMultiplier, type Player } from './creature';
+import { QUESTS } from './quests';
 import {
   BADGES, canWalk, loseBattle, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, tileAt, warpAt,
   isOutdoors, TOWNS, travelSpot, visit, type GameMap,
@@ -81,6 +82,15 @@ describe('map data', () => {
     expect(MAPS.shop.npcs.find((n) => n.role === 'clerk')!.stock).toEqual(['snare', 'tonic', 'bigTonic']);
     expect(MAPS.driftquayShop.npcs.find((n) => n.role === 'clerk')!.stock)
       .toEqual(['snare', 'tonic', 'bigTonic', 'braidSnare', 'wakeSalts']);
+  });
+
+  // The Kilnscar shop will sell them, from phase B2 on.
+  it.each(['rivetedSnare', 'kettleTonic'])('has %s in the game, but nowhere to get it yet', (item) => {
+    expect(ITEMS).toHaveProperty(item);
+    expect(maps.flatMap(([, map]) => map.npcs.flatMap((n) => n.stock ?? []))).not.toContain(item);
+    for (const { reward } of Object.values(QUESTS)) expect(reward.items).not.toHaveProperty(item);
+    resetPlayer();
+    expect(player.bag).not.toHaveProperty(item);
   });
 
   it.each(maps)('%s is a rectangle of known tiles that fills the screen', (_, map) => {

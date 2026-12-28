@@ -233,7 +233,7 @@ describe('data', () => {
       for (const [, move] of species.learnset) expect(MOVES[move], move).toBeDefined();
     }
     for (const { name } of [...Object.values(SPECIES), ...Object.values(MOVES), ...Object.values(ITEMS)]) {
-      expect(name.length, name).toBeLessThanOrEqual(12);
+      expect(name.length, name).toBeLessThanOrEqual(14); // Bracken Clutch, the longest seen to fit on a phone
     }
   });
 
@@ -516,7 +516,86 @@ describe('Wake Salts and the Braid Snare', () => {
       bigTonic: 'Heals 50 HP',
       braidSnare: 'Catches wild creatures more often',
       wakeSalts: 'Wakes a fainted creature',
+      rivetedSnare: 'Catches twice as often',
+      kettleTonic: 'Heals 100 HP',
     });
+  });
+});
+
+describe('the Riveted Snare and the Kettle Tonic', () => {
+  it('cost 90 (catch bonus 2) and 100 (heals 100 HP)', () => {
+    expect(ITEMS.rivetedSnare).toEqual({ name: 'Riveted Snare', price: 90, catchBonus: 2 });
+    expect(ITEMS.kettleTonic).toEqual({ name: 'Kettle Tonic', price: 100, heal: 100 });
+  });
+
+  it('are the best of their kind, and no cheaper for what they do than the ones before', () => {
+    const better = (key: 'catchBonus' | 'heal', ids: string[]) => {
+      for (let i = 1; i < ids.length; i++) {
+        const [less, more] = [ITEMS[ids[i - 1]], ITEMS[ids[i]]];
+        expect(more[key]!, more.name).toBeGreaterThan(less[key]!);
+        expect(more.price / more[key]!, more.name).toBeGreaterThanOrEqual(less.price / less[key]!);
+      }
+    };
+    better('catchBonus', ['snare', 'braidSnare', 'rivetedSnare']);
+    better('heal', ['tonic', 'bigTonic', 'kettleTonic']);
+  });
+
+  it('gives the Riveted Snare twice the catch chance of a Snare, never above certainty', () => {
+    const full = createCreature('kindlet', 5); // catch rate 120
+    expect(catchChance(full, ITEMS.rivetedSnare.catchBonus!)).toBeCloseTo((120 / 255 / 3) * 2);
+    const weak = createCreature('kindlet', 5);
+    weak.hp = 1;
+    expect(catchChance(weak, ITEMS.snare.catchBonus!)).toBeLessThan(0.5);
+    const easy = createCreature('pipwing', 4); // catch rate 200
+    easy.hp = 1;
+    expect(catchChance(easy, ITEMS.rivetedSnare.catchBonus!)).toBe(1);
+  });
+
+  it('catches with a Riveted Snare what a Braid Snare lets go, and uses it up', () => {
+    for (const [item, outcome] of [['braidSnare', null], ['rivetedSnare', 'caught']] as const) {
+      const player = newPlayer('brinny');
+      player.bag = { [item]: 1 };
+      const battle = startBattle(player, createCreature('kindlet', 5));
+      takeTurn(battle, { kind: 'item', item, index: 0 }, () => 0.27); // between the two chances
+      expect(battle.outcome, item).toBe(outcome);
+      expect(player.bag[item], item).toBe(0);
+    }
+  });
+
+  it('keeps a Riveted Snare from a Keeper\'s critter, and does not use it up', () => {
+    const player = newPlayer('brinny');
+    player.bag = { rivetedSnare: 1 };
+    const { foe, keeper } = keeperTeam(keeperOn('route', 'Keeper Wren'));
+    const battle = startBattle(player, foe, keeper);
+    takeTurn(battle, { kind: 'item', item: 'rivetedSnare', index: 0 }, () => 0);
+    expect(battle.outcome).toBeNull();
+    expect(player.bag.rivetedSnare).toBe(1);
+  });
+
+  it('heals 100 HP with a Kettle Tonic, or as much as is missing', () => {
+    for (const [hurt, gained] of [[120, 100], [60, 60]]) {
+      const player = newPlayer('mossop');
+      const other = createCreature('mosshorn', 60);
+      player.party.push(other);
+      expect(other.maxHp).toBeGreaterThan(121);
+      other.hp = other.maxHp - hurt;
+      player.bag = { kettleTonic: 1 };
+      const log = takeTurn(startBattle(player, createCreature('pipwing', 4)), { kind: 'item', item: 'kettleTonic', index: 1 }, high);
+      expect(log[0].text).toBe(`Mosshorn drinks a Kettle Tonic and gets ${gained} HP back.`);
+      expect(other.hp).toBe(other.maxHp - hurt + gained);
+      expect(player.bag.kettleTonic).toBe(0);
+    }
+  });
+
+  it('leaves a Kettle Tonic useless on a fainted or a healthy creature', () => {
+    for (const hp of [0, 99999]) {
+      const player = newPlayer('mossop', 'brinny');
+      player.party[1].hp = Math.min(hp, player.party[1].maxHp);
+      player.bag = { kettleTonic: 1 };
+      const log = takeTurn(startBattle(player, createCreature('pipwing', 4)), { kind: 'item', item: 'kettleTonic', index: 1 }, high);
+      expect(log.map((e) => e.text)).toEqual(['It would have no effect.']);
+      expect(player.bag.kettleTonic).toBe(1);
+    }
   });
 });
 

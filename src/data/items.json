@@ -3,5 +3,7 @@
   "tonic": { "name": "Tonic", "price": 20, "heal": 20 },
   "bigTonic": { "name": "Big Tonic", "price": 50, "heal": 50 },
   "braidSnare": { "name": "Braid Snare", "price": 40, "catchBonus": 1.5 },
-  "wakeSalts": { "name": "Wake Salts", "price": 120, "revive": 0.5 }
+  "wakeSalts": { "name": "Wake Salts", "price": 120, "revive": 0.5 },
+  "rivetedSnare": { "name": "Riveted Snare", "price": 90, "catchBonus": 2 },
+  "kettleTonic": { "name": "Kettle Tonic", "price": 100, "heal": 100 }
 }
