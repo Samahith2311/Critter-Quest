@@ -171,7 +171,7 @@
     "name": "Swivane", "type": "gale", "base": { "hp": 46, "atk": 54, "def": 42, "spd": 64 },
     "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "vaneSpin"], [9, "frondLash"], [15, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
     "catchRate": 150, "xpYield": 105, "evolves": { "level": 26, "into": "vanemast" },
-    "entry": "It hops on one leg and turns to face the wind. Storms make it dizzy.",
+    "entry": "Its tail always points where the wind is going. Storms make it dizzy.",
     "habitat": "Said to perch on the windy ridges of Heather Climb."
   },
   "vanemast": {
