@@ -290,3 +290,52 @@ Play-test: a full run from New Game to the ending on a laptop and a phone, then 
 - **Mossop is the hardest start.** Two halls of three resist Moss. The answers are Tidecap and Beckling; E1 measures it, and a Moss hall (decision 1) would remove it.
 - **The Field Guide and the gallery** grow from 18 creatures to 27. A4 checks how fast both open on a phone.
 - **Six places on the Way Chart** may not fit a short, wide phone. B2 shrinks the route labels first.
+
+### Names (proposed)
+
+#### Online check (2026-12-28)
+
+Every name below was searched as bare words. As in Expansion 1, a clean search does not prove that no game uses a name.
+
+Dropped, with the replacement now in the lists:
+
+| Dropped name | Clash | Replacement |
+| --- | --- | --- |
+| Hearthcombe (town) | one letter group away from Heathercombe, a real valley in Devon | Kilnscar |
+| Bellows Badge | the Fellowship of the Bellows gave out real lapel badges in the 1940s | Anvil Badge |
+| Keeper Linnet | characters in Ultima Underworld, The Lord of the Rings Online and Fields of Mistria | Keeper Brindle |
+| Keeper Dunstan | the smith of Burthorpe in RuneScape | Keeper Fallow |
+| Keeper Rill | a character in Magic: The Gathering | Keeper Heddle |
+| Keeper Garrow, Keeper Hesper, Keeper Lorne, Keeper Thrift (tried as replacements) | Hearthstone and Atomfall; Harry Potter; Guild Wars 2 and others; reads as a thrift shop | not used |
+| Roadmender Jory | Jory Cassel in A Song of Ice and Fire (known, not from the search) | Roadmender Hask |
+| Wenna | a vendor in World of Warcraft | Senara |
+| Heather Swipe | reads as a person's name | Thistle Rake |
+| Lichen Grip | the results are all about a skin disease | Bracken Clutch |
+| Bellowick and Bellowarden | no clash online, but too close to our own Billowyrm | Huffkin and Huffurnace |
+
+Minor overlaps that are kept: Huffkin (a Kentish bread roll; near the Puffkins toys), Vanemast (seems to be a form of an Estonian word for "parent"), Anvil Badge (a part of a software kit called Anvil), Kilnscar (near Kilmond Scar, a hill in County Durham), Hask (a hair care brand), Senara (a Cornish saint and a West African language), Tibb (an Arabic word for medicine), Ingle (a surname; also an old word for a hearth fire, which suits a smith), Brindle (a minor character in The Green Ember), Fallow (part of a monster's name in Abiotic Factor), Vane Spin (near "spin vanes", an archery part), and ordinary words such as Clinker, Tansy, Heddle and Crucible Pour.
+
+#### Lists
+
+| Creature | Type | Grows into | Look |
+| --- | --- | --- | --- |
+| Huffkin | Ember | Huffurnace | a squat walking bellows: pleated leather sides, a brass nozzle for a nose, embers in its breath |
+| Beckling | Brine | Cataroar | a pebble-backed stream pup with water always running down its back; grown, its mane is a falling sheet of water |
+| Cairnip | Moss | Cairngrove | three mossy stones stacked on stubby legs; grown, a tall cairn with a small tree on top and root arms |
+| Swivane | Gale | Vanemast | a one-legged weathervane bird with an arrow for a tail; grown, a tall mast of turning vanes |
+| Crooklume (rare) | Moss | none | a fern curled like a shepherd's crook, in a cloak of leaves, with a light hanging from the curl |
+
+| Type | Steady | Sure | Mighty |
+| --- | --- | --- | --- |
+| Ember | Tong Pinch | Rivet Volley | Crucible Pour |
+| Brine | Pebble Skim | Sluice Surge | Weir Break |
+| Moss | Thistle Rake | Bracken Clutch | Cairn Topple |
+| Gale | Vane Spin | Crag Whistle | Summit Shear |
+
+- **Items:** Riveted Snare (better catching than the Braid Snare), Kettle Tonic (heals 100 HP).
+- **Places:** Heather Climb (Route 3), Kilnscar (Town 3), Kilnscar Trial Hall, Kilnscar Rest House, Kilnscar Shop.
+- **Badge:** Anvil Badge.
+- **Leader:** Leader Ingle.
+- **Keepers:** Brindle, Fallow and Heddle (Heather Climb); Clinker and Tansy (third hall).
+- **Other people:** Roadmender Hask (the road gate), Senara (flock bells), Old Marl (creature kinds), Tibb (boat hook).
+- **Tasks:** The Strayed Bells, The Upland Pages, A Hook for Hollis.
