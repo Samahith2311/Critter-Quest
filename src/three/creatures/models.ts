@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { beckling, brinemaw, brinny, bulwhelk, cataroar, glimbuoy, tidecap } from './brine';
 import { bonfang, flintling, flintmail, huffkin, huffurnace, kindlet, lanterlo } from './ember';
-import { billowyrm, galecrest, pipwing, whiffet } from './gale';
-import { mosshorn, mossop, rushstilt, sedgit } from './moss';
+import { billowyrm, galecrest, pipwing, swivane, vanemast, whiffet } from './gale';
+import { cairngrove, cairnip, crooklume, mosshorn, mossop, rushstilt, sedgit } from './moss';
 import { Kit } from './parts';
 
 /**
@@ -17,7 +17,7 @@ import { Kit } from './parts';
 const BUILDERS: Record<string, (kit: Kit) => THREE.Group> = {
   kindlet, bonfang, brinny, brinemaw, mossop, mosshorn, pipwing, galecrest, lanterlo,
   tidecap, bulwhelk, sedgit, rushstilt, whiffet, billowyrm, flintling, flintmail, glimbuoy,
-  huffkin, huffurnace, beckling, cataroar,
+  huffkin, huffurnace, beckling, cataroar, cairnip, cairngrove, swivane, vanemast, crooklume,
 };
 
 /** Stands the model on y = 0 (unless it floats) and centres it on x and z. */

@@ -27,6 +27,11 @@ export const CRIES: Record<string, { wave: OscillatorType; notes: number[]; step
   huffurnace: { wave: 'sawtooth', notes: [43, 57, 50, 38], step: 0.14, warble: 8 }, // a great slow bellows
   beckling: { wave: 'sine', notes: [86, 91, 84, 91, 88], step: 0.05, warble: 12 }, // a babbling yap
   cataroar: { wave: 'sine', notes: [55, 64, 60, 48, 52], step: 0.13, warble: 20 }, // a roar with water in it
+  cairnip: { wave: 'square', notes: [65, 65, 60], step: 0.07 }, // two knocks and a grumble
+  cairngrove: { wave: 'square', notes: [48, 48, 41, 45, 36], step: 0.12, warble: 4 }, // stones settling
+  swivane: { wave: 'sine', notes: [88, 83, 88, 83, 90], step: 0.05, warble: 26 }, // a squeaky hinge
+  vanemast: { wave: 'sine', notes: [76, 71, 78, 71, 64], step: 0.11, warble: 15 }, // wind through the rigging
+  crooklume: { wave: 'triangle', notes: [79, 83, 86, 81, 74], step: 0.09, warble: 4 }, // a soft evening call
 };
 
 /**

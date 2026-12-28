@@ -125,6 +125,121 @@ export function whiffet(k: Kit): THREE.Group {
   return g;
 }
 
+const COPPER = 0xc9794a;
+const COPPER_DARK = 0x8f5233;
+const VERDIGRIS = 0x67bfa6;
+
+/** A flat arrow lying along -z: a rod and a broad thin head, as on a weathervane. */
+function arrow(k: Kit, parent: THREE.Object3D, length: number, size: number): void {
+  k.bar(parent, COPPER, [0, 0, 0], [0, 0, -length], 0.035, 0.03);
+  k.cone(parent, COPPER, [0, 0, -length], size, size * 1.5, { rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1], seg: 4 });
+}
+
+/** A copper seam running over a round part from front to back, where its two pressed halves meet. */
+function seam(k: Kit, parent: THREE.Object3D, pos: V3, [, ry, rz]: V3): void {
+  k.torus(parent, COPPER, pos, 1, 0.07, Math.PI * 2, { rot: [0, Math.PI / 2, 0], scale: [rz, ry, 0.35], seg: 14 });
+}
+
+/** A copper breastplate with an eight-pointed gold compass rose on it. */
+function breastplate(k: Kit, parent: THREE.Object3D, [x, y, z]: V3, [rx, ry, rz]: V3): void {
+  k.ball(parent, COPPER, [x, y, z], [rx, ry, rz]);
+  for (let i = 0; i < 4; i++) {
+    k.ball(parent, GOLD, [x, y, z + rz], [0.035, ry * (i % 2 ? 0.52 : 0.68), 0.03], { rot: [0, 0, (i * Math.PI) / 4], seg: 4 });
+  }
+}
+
+/** Swivane: a weathervane bird of blue enamel and copper, balanced on one pole leg with a compass cross and an arrow tail. */
+export function swivane(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  // one foot, one leg, and the four compass arms
+  k.cyl(g, COPPER_DARK, [0, 0.05, 0], 0.2, 0.27, 0.1);
+  k.ball(g, VERDIGRIS, [0, 0.11, 0], [0.15, 0.06, 0.15], { seg: 7 });
+  k.bar(g, COPPER, [0, 0.1, 0], [0, 0.66, 0], 0.05, 0.045);
+  k.bar(g, COPPER_DARK, [-0.36, 0.36, 0], [0.36, 0.36, 0], 0.025, 0.025);
+  k.bar(g, COPPER_DARK, [0, 0.36, -0.36], [0, 0.36, 0.36], 0.025, 0.025);
+  for (const [x, z] of [[-0.38, 0], [0.38, 0], [0, -0.38], [0, 0.38]]) k.ball(g, GOLD, [x, 0.36, z], 0.065, { seg: 6 });
+
+  k.ball(g, SKY, [0, 0.82, -0.04], [0.33, 0.27, 0.4]);
+  seam(k, g, [0, 0.82, -0.04], [0.33, 0.27, 0.4]);
+  breastplate(k, g, [0, 0.78, 0.12], [0.22, 0.19, 0.27]);
+  for (const s of [-1, 1]) {
+    // cut from sheet metal: three thin blades to a wing, held out from the body
+    const wing = k.group(g, s < 0 ? 'wingL' : 'wingR', [s * 0.3, 0.9, -0.04]);
+    for (const [i, color] of [[0, SKY_DARK], [1, FLUFF], [2, VERDIGRIS]]) {
+      k.cone(wing, color, [0, 0.02 - i * 0.08, -i * 0.04], 0.09, 0.36 - i * 0.07, { quat: aim(s, 0.35 - i * 0.3, -0.5), scale: [1, 1, 0.25], seg: 4 });
+    }
+    k.ball(wing, GOLD, [0, 0, 0.02], 0.05, { seg: 6 });
+  }
+  const tail = k.group(g, 'tail', [0, 0.86, -0.38], [0.18, 0, 0]);
+  arrow(k, tail, 0.3, 0.23);
+
+  const head = k.group(g, 'head', [0, 1.2, 0.12]);
+  const skull: V3 = [0.37, 0.32, 0.33];
+  const face = { parent: head, radii: skull };
+  k.ball(head, SKY, [0, 0, 0], skull);
+  seam(k, head, [0, 0, 0], skull);
+  k.cone(head, COPPER, [0, -0.04, 0.3], 0.075, 0.2, { rot: [Math.PI / 2, 0, 0], seg: 4 });
+  k.eyes(face, 0.17, 0.06, 0.095);
+  k.cheeks(face, 0.28, -0.07, 0.055);
+  // a comb of flat copper points
+  for (const [name, z, h, tilt] of [['crestA', 0.12, 0.17, 0.25], ['crestB', -0.02, 0.22, -0.1], ['crestC', -0.16, 0.17, -0.5]] as const) {
+    k.cone(head, COPPER, [0, 0.27 - Math.abs(z) * 0.3, z], 0.1, h, { name, rot: [tilt, 0, 0], scale: [0.3, 1, 1], seg: 4 });
+  }
+  return g;
+}
+
+/** Vanemast: swivane grown into a tall mast on three struts, with two wheels of turning vanes, sail wings and a long double arrow. */
+export function vanemast(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const a of [0, 2.1, -2.1]) {
+    const [x, z] = [Math.sin(a) * 0.4, Math.cos(a) * 0.4];
+    k.bar(g, COPPER_DARK, [0, 0.36, 0], [x, 0.05, z], 0.05, 0.045);
+    k.ball(g, VERDIGRIS, [x, 0.045, z], [0.1, 0.045, 0.1], { seg: 7 });
+  }
+  k.bar(g, COPPER, [0, 0.24, 0], [0, 1.3, 0], 0.075, 0.06);
+  // two wheels of vanes, the lower one wider
+  for (const [tier, y, reach, size] of [[0, 0.46, 0.5, 0.19], [1, 0.8, 0.36, 0.15]]) {
+    const wheel = k.group(g, `finWheel${tier}`, [0, y, 0], [0, tier * 0.785 + 0.4, 0]);
+    k.ball(wheel, GOLD, [0, 0, 0], 0.11, { seg: 7 });
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const [x, z] = [Math.sin(a), Math.cos(a)];
+      k.bar(wheel, COPPER_DARK, [0, 0, 0], [x * reach, 0, z * reach], 0.026, 0.022);
+      k.ball(wheel, i % 2 ? FLUFF : SKY, [x * reach, 0, z * reach], [size, size * 0.8, 0.03], { rot: [0, a + Math.PI / 2, 0.35], seg: 7 });
+    }
+  }
+
+  k.ball(g, SKY, [0, 1.2, -0.06], [0.28, 0.26, 0.38]);
+  seam(k, g, [0, 1.2, -0.06], [0.28, 0.26, 0.38]);
+  breastplate(k, g, [0, 1.17, 0.1], [0.2, 0.19, 0.25]);
+  for (const s of [-1, 1]) {
+    // sails on a yard, longest at the top
+    const wing = k.group(g, s < 0 ? 'wingL' : 'wingR', [s * 0.22, 1.32, -0.06]);
+    k.bar(wing, COPPER, [0, 0, 0], [s * 0.72, 0.2, -0.04], 0.035, 0.02);
+    for (const [i, color] of [[0, FLUFF], [1, SKY], [2, FLUFF], [3, SKY_DARK]]) {
+      const x = 0.12 + i * 0.17;
+      k.cone(wing, color, [s * x, x * 0.28, -0.03], 0.13, 0.34 + i * 0.05, { rot: [Math.PI, 0, s * 0.18], scale: [1, 1, 0.22], seg: 5 });
+    }
+  }
+  const tail = k.group(g, 'tail', [0, 1.22, -0.38], [0.22, 0, 0]);
+  arrow(k, tail, 0.42, 0.24);
+  k.cone(tail, VERDIGRIS, [0, 0, -0.14], 0.15, 0.22, { rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1], seg: 4 });
+
+  const head = k.group(g, 'head', [0, 1.6, 0.12]);
+  const skull: V3 = [0.31, 0.27, 0.28];
+  const face = { parent: head, radii: skull };
+  k.ball(head, SKY, [0, 0, 0], skull);
+  seam(k, head, [0, 0, 0], skull);
+  k.cone(head, COPPER, [0, -0.03, 0.25], 0.07, 0.26, { rot: [Math.PI / 2, 0, 0], seg: 4 });
+  k.eyes(face, 0.14, 0.05, 0.08);
+  k.cheeks(face, 0.23, -0.06, 0.045);
+  for (const [name, z, h, tilt] of [['crestA', 0.12, 0.22, 0.2], ['crestB', 0, 0.3, -0.15], ['crestC', -0.13, 0.26, -0.5], ['crestD', -0.22, 0.2, -0.9]] as const) {
+    k.cone(head, name === 'crestB' ? GOLD : COPPER, [0, 0.23 - Math.abs(z) * 0.35, z], 0.095, h, { name, rot: [tilt, 0, 0], scale: [0.3, 1, 1], seg: 4 });
+  }
+  g.scale.setScalar(0.94);
+  return g;
+}
+
 /** Billowyrm: whiffet grown into a long wyrm that ripples in an S, with sails, horns and streaming ribbons. */
 export function billowyrm(k: Kit): THREE.Group {
   const g = new THREE.Group();

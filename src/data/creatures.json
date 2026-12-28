@@ -152,5 +152,40 @@
     "catchRate": 65, "xpYield": 215,
     "entry": "Its mane is a falling sheet of water. You hear it before you see it.",
     "habitat": "Grows from a smaller critter."
+  },
+  "cairnip": {
+    "name": "Cairnip", "type": "moss", "base": { "hp": 62, "atk": 50, "def": 62, "spd": 32 },
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "thistleRake"], [9, "foamSlap"], [15, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
+    "catchRate": 150, "xpYield": 110, "evolves": { "level": 26, "into": "cairngrove" },
+    "entry": "Three stones held together by moss. Walkers take it for a trail mark.",
+    "habitat": "Said to sit among the trail stones of Heather Climb."
+  },
+  "cairngrove": {
+    "name": "Cairngrove", "type": "moss", "base": { "hp": 88, "atk": 72, "def": 90, "spd": 36 },
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "thistleRake"], [9, "foamSlap"], [15, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
+    "catchRate": 60, "xpYield": 220,
+    "entry": "A pine took root on its crown. Its root arms set fallen stones upright.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "swivane": {
+    "name": "Swivane", "type": "gale", "base": { "hp": 46, "atk": 54, "def": 42, "spd": 64 },
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "vaneSpin"], [9, "frondLash"], [15, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
+    "catchRate": 150, "xpYield": 105, "evolves": { "level": 26, "into": "vanemast" },
+    "entry": "It hops on one leg and turns to face the wind. Storms make it dizzy.",
+    "habitat": "Said to perch on the windy ridges of Heather Climb."
+  },
+  "vanemast": {
+    "name": "Vanemast", "type": "gale", "base": { "hp": 68, "atk": 80, "def": 58, "spd": 80 },
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "vaneSpin"], [9, "frondLash"], [15, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
+    "catchRate": 65, "xpYield": 215,
+    "entry": "When all its vanes turn at once, shepherds bring their flocks in.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "crooklume": {
+    "name": "Crooklume", "type": "moss", "base": { "hp": 74, "atk": 72, "def": 70, "spd": 62 },
+    "learnset": [[1, "burrToss"], [3, "coalNip"], [5, "thistleRake"], [7, "frondLash"], [12, "sootPuff"], [18, "rootClamp"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
+    "catchRate": 45, "xpYield": 220,
+    "entry": "A fern that learned to walk. Its light leads lost lambs home at dusk.",
+    "habitat": "Rarely glimpsed at dusk on Heather Climb."
   }
 }

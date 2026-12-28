@@ -234,8 +234,8 @@ describe('Field Guide screen', () => {
 
   it('lists every creature once and counts them', () => {
     const guide = mount(new GuideScreen(fakeHost(), vi.fn()));
-    expect(tiles(guide.root)).toHaveLength(22);
-    expect(note(guide.root)).toBe('Seen 0 · Caught 0 of 22');
+    expect(tiles(guide.root)).toHaveLength(27);
+    expect(note(guide.root)).toBe('Seen 0 · Caught 0 of 27');
   });
 
   it.each([[1280, 3], [335, 2]])('in a game area %i wide, the down arrow goes one row of %i on', (width, columns) => {

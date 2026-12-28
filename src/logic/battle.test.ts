@@ -160,8 +160,8 @@ const newPlayer = (...ids: string[]): Player => ({
 });
 
 describe('data', () => {
-  it('has 22 creatures, 4 types and 40 moves', () => {
-    expect(Object.keys(SPECIES)).toHaveLength(22);
+  it('has 27 creatures, 4 types and 40 moves', () => {
+    expect(Object.keys(SPECIES)).toHaveLength(27);
     expect(Object.keys(TYPES)).toHaveLength(4);
     const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
     expect(typed).toHaveLength(40);
@@ -261,10 +261,9 @@ describe('data', () => {
     });
   });
 
-  it('leaves no move unlearnable, but for two steady moves, which wait for the creatures of phase A4', () => {
+  it('leaves no move unlearnable', () => {
     const taught = new Set(Object.values(SPECIES).flatMap((s) => s.learnset.map(([, move]) => move)));
-    const steady = ['moss', 'gale'].map((type) => idOf(FORGE_MOVES[type][0]));
-    expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual(steady);
+    expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual([]);
   });
 
   it('puts the new powers through the damage formula', () => {

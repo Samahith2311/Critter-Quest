@@ -90,7 +90,7 @@ const near = (color: THREE.Color, hex: number, tolerance = 0.1): boolean => {
 
 describe('procedural creature models', () => {
   it('has a model for every creature in creatures.json', () => {
-    expect(IDS.length).toBe(22);
+    expect(IDS.length).toBe(27);
     for (const id of IDS) expect(built.get(id)).toBeInstanceOf(THREE.Group);
   });
 
