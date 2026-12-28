@@ -234,7 +234,7 @@ Play-test: CONTINUE with your own save; team, badges, tasks and rematches are un
 
 | Tier | Power | Accuracy | Uses | Learned |
 | --- | --- | --- | --- | --- |
-| Steady | 55 | 100 | 18 | by the nine new creatures, at 10 |
+| Steady | 55 | 100 | 18 | by the nine new creatures, at 5, in place of the light move |
 | Sure | 70 | 100 | 6 | by every creature, at 27 |
 | Mighty | 120 | 70 | 3 | by every creature, at 36 |
 
@@ -242,7 +242,7 @@ A creature already past the level in a save does not get the move, as in Expansi
 Tests: 40 typed moves, ten per type; every look differs; damage with the new powers; catch chance with the new bonus, capped at 1.
 Play-test: with `npm run dev`, use the console hooks to add the items and moves, and try each in a battle.
 
-**A3. Creatures, first half.** The Ember and Brine lines (4 species): stats, learnsets, models, cries, Field Guide text and habitat hints. First forms total about 200 to 210 in base stats and grown forms 280 to 290, level with the Marram Path lines, so older teams stay useful.
+**A3. Creatures, first half (done).** The Ember and Brine lines (4 species), not in the wild yet: stats, learnsets, models, cries, Field Guide text and habitat hints. First forms total about 200 to 210 in base stats and grown forms 280 to 290, level with the Marram Path lines, so older teams stay useful.
 Tests: 22 species, 10 lines, growth at 26, different silhouettes and cries, every model freed.
 Play-test: see each at `/?gallery`, in both quality settings.
 
