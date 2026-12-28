@@ -39,7 +39,7 @@ const GEOMETRY = {
   // Aimed shapes point along z, which `lookAt` turns to the target.
   jaw: new THREE.TorusGeometry(0.42, 0.1, 5, 8, Math.PI).rotateX(-Math.PI / 2), // half a ring lying flat, open in front
   rivet: new THREE.CylinderGeometry(0.15, 0.07, 0.36, 6).rotateX(Math.PI / 2),
-  pebble: new THREE.IcosahedronGeometry(0.24, 0).scale(1, 0.45, 1),
+  pebble: new THREE.IcosahedronGeometry(0.28, 0).scale(1, 1, 0.45), // like the ring, laid level by a low shot
   wave: new THREE.TorusGeometry(0.7, 0.14, 5, 12, Math.PI), // an upright arch
   plank: new THREE.BoxGeometry(1.1, 0.16, 0.28),
   stone: new THREE.DodecahedronGeometry(0.34, 0),
@@ -125,7 +125,7 @@ export const LOOKS: Record<string, Look> = {
   sluiceSurge: { shot: 'wave', size: 1.1, shade: 'base', ms: 380, arc: 0, count: 4, gap: 90, low: true, aim: true, trail: 'bubbles', impact: 'splash' },
   weirBreak: { shot: 'plank', size: 1.3, shade: 'dark', ms: 460, arc: 0, count: 5, gap: 70, above: true, trail: 'bubbles', impact: 'flood' },
   // Moss, from the moor: three thorns in a row, bracken closing in all round, and a tumbling cairn.
-  thistleRake: { shot: 'dart', size: 1, shade: 'dark', ms: 270, arc: 0.4, count: 3, form: 'abreast', aim: true, trail: 'leaves', impact: 'burst' },
+  thistleRake: { shot: 'dart', size: 1.5,shade: 'dark', ms: 270, arc: 0.4, count: 3, form: 'abreast', aim: true, trail: 'leaves', impact: 'burst' },
   brackenClutch: { shot: 'blade', size: 1.4, shade: 'dark', ms: 360, arc: 0.6, count: 6, form: 'around', aim: true, trail: 'leaves', impact: 'roots' },
   cairnTopple: { shot: 'stone', size: 1.3, shade: 'dark', ms: 500, arc: 0, count: 4, gap: 120, above: true, trail: 'none', impact: 'rubble' },
   // Gale, from the peaks: a whirling weathervane, a note that widens as it travels, and blades of wind from above.
@@ -344,7 +344,7 @@ export class Effects {
           const p = this.particle(GEOMETRY.ball, 0x4a4048, new THREE.Vector3(at.x + rand(-0.8, 0.8), ground.y, at.z + rand(-0.8, 0.8)), 1, rand(0.7, 1.1));
           this.add(p, { velocity: new THREE.Vector3(0, rand(1, 2), 0), life: rand(0.8, 1.2), grow: 1 });
         }
-        for (const [color, size] of [[c.base, 2.6], [c.light, 1.8], [0xffd34a, 1]]) this.ring(ground, color, size * power);
+        for (const [color, size] of [[c.base, 2.2], [c.light, 1.5], [0xffd34a, 0.8]]) this.ring(ground, color, size * power);
         return;
       case 'flood': // the water rushes outward along the ground, carrying broken planks
         for (let i = 0; i < 30 * power; i++) {
@@ -357,8 +357,8 @@ export class Effects {
           const p = this.particle(GEOMETRY.plank, c.dark, at, 1, 0.7);
           this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * 2, rand(2, 3.5), Math.sin(angle) * 2), gravity: 8, life: 0.9, spin: new THREE.Vector3(rand(-6, 6), rand(-6, 6), 0) });
         }
-        this.ring(ground, c.light, 1.6 * power);
-        this.ring(ground, c.base, 2.8 * power);
+        this.ring(ground, c.light, 1.4 * power);
+        this.ring(ground, c.base, 2.2 * power);
         return;
       case 'rubble': // stones bounce off in a cloud of dust
         for (let i = 0; i < 14 * power; i++) {
@@ -369,7 +369,7 @@ export class Effects {
         this.dust(ground, 0xb9b3a2, 12);
         return this.burst(at, type, 0.5 * power, big);
       case 'echo': // the note rings on in a stack of circles
-        for (let i = 0; i < 4; i++) this.ring(new THREE.Vector3(at.x, ground.y + i * 0.45, at.z), i % 2 ? c.base : c.light, (2.4 - i * 0.45) * power);
+        for (let i = 0; i < 4; i++) this.ring(new THREE.Vector3(at.x, ground.y + i * 0.45, at.z), i % 2 ? c.base : c.light, (2.1 - i * 0.4) * power);
         return this.burst(at, type, 0.7 * power, big);
       case 'shear': // long streaks fly straight out from the cut
         for (let i = 0; i < 20 * power; i++) {
@@ -378,7 +378,7 @@ export class Effects {
           p.rotation.y = -angle; // the streak is long along x
           this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(4, 6.5), 0, Math.sin(angle) * rand(4, 6.5)), life: rand(0.4, 0.6) });
         }
-        this.ring(at, c.light, 2.6 * power);
+        this.ring(at, c.light, 2.2 * power);
         return this.burst(at, type, 0.6 * power, big);
     }
   }
