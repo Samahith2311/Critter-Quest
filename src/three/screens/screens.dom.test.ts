@@ -144,6 +144,14 @@ describe('Way Chart', () => {
     expect(host.enterWorld).toHaveBeenCalledWith(travelSpot('driftquay'));
   });
 
+  it('names all three roads, which cannot be picked, with Heather Climb above Driftquay', () => {
+    player.visited = ['town', 'driftquay'];
+    const chart = mount(new WayChartScreen(fakeHost(), { map: 'climb', x: 1, y: 19, facing: 'right' }, vi.fn()));
+    expect([...chart.root.querySelector('.s-chart')!.children].map((place) => place.textContent))
+      .toEqual(['★ Heather Climb', 'Driftquay', 'Marram Path', 'Fernway', 'Mosswick']);
+    expect(towns(chart.root).map((b) => b.dataset.town)).toEqual(['driftquay', 'town']);
+  });
+
   it('cannot travel from inside a building', () => {
     player.visited = ['town', 'driftquay'];
     const host = fakeHost();

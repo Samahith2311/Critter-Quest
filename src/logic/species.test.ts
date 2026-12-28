@@ -123,13 +123,13 @@ describe('Field Guide habitats', () => {
   it('says where to look, matching where each creature really is', () => {
     const onFernway = new Set(MAPS.route.wild!.map((w) => w.species));
     const onMarram = new Set(MAPS.marram?.wild!.map((w) => w.species));
-    const anywhere = new Set(Object.values(MAPS).flatMap((map) => map.wild ?? []).map((w) => w.species));
+    const onClimb = new Set(MAPS.climb?.wild!.map((w) => w.species));
     for (const [id, { habitat }] of all) {
       if (onFernway.has(id)) expect(habitat, id).toContain('Fernway Route');
       else if (grownInto.has(id)) expect(habitat, id).toBe('Grows from a smaller critter.');
       else if (['huffkin', 'beckling', 'cairnip', 'swivane', 'crooklume'].includes(id)) {
         expect(habitat, id).toContain('Heather Climb');
-        expect(anywhere.has(id), `${id} waits for the road of phase B1`).toBe(false);
+        expect(onClimb.has(id), `${id} is on Heather Climb`).toBe(true);
       } else {
         expect(habitat, id).toContain('Marram Path');
         expect(onMarram.has(id), `${id} is on Marram Path`).toBe(true);

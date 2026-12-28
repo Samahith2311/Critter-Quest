@@ -34,9 +34,9 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has two towns and two routes, with their Rest Houses, shops and Trial Halls', () => {
+  it('has two towns and three routes, with their Rest Houses, shops and Trial Halls', () => {
     expect(Object.keys(MAPS).sort()).toEqual(
-      ['driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town'],
+      ['climb', 'driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town'],
     );
     expect(MAPS.town.warps.some((w) => w.to === 'hall')).toBe(true);
     expect(MAPS.driftquay.warps.some((w) => w.to === 'driftquayHall')).toBe(true);
@@ -98,7 +98,7 @@ describe('map data', () => {
     expect(map.rows[0].length).toBeGreaterThanOrEqual(10);
     for (const row of map.rows) {
       expect(row).toHaveLength(map.rows[0].length);
-      expect(row).toMatch(/^[.,;TWRHDSFBPMK]+$/);
+      expect(row).toMatch(/^[.,;TWRHDSFBPMKG]+$/);
     }
   });
 
@@ -129,7 +129,7 @@ describe('map data', () => {
     }
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
-        if (tile === 'S') expect(map.signs.some((s) => s.x === x && s.y === y), `sign ${x},${y}`).toBe(true);
+        if (tile === 'S' || tile === 'G') expect(map.signs.some((s) => s.x === x && s.y === y), `sign ${x},${y}`).toBe(true);
         if (tile === 'D') expect([...map.warps, ...map.signs].some((t) => t.x === x && t.y === y), `door ${x},${y}`).toBe(true);
       });
     });
@@ -142,7 +142,7 @@ describe('map data', () => {
 
 describe('fast travel', () => {
   it('works from the open sky only', () => {
-    expect(Object.keys(MAPS).filter(isOutdoors).sort()).toEqual(['driftquay', 'marram', 'route', 'town']);
+    expect(Object.keys(MAPS).filter(isOutdoors).sort()).toEqual(['climb', 'driftquay', 'marram', 'route', 'town']);
   });
 
   it.each(TOWNS)('sets the player down on a free tile outside the $name Rest House door', ({ id, restHouse }) => {
@@ -161,7 +161,7 @@ describe('first visits', () => {
   it('puts a town on the Way Chart the first time the player is in it, and once only', () => {
     resetPlayer();
     const who = structuredClone(player);
-    for (const map of ['route', 'marram']) visit(who, map);
+    for (const map of ['route', 'marram', 'climb']) visit(who, map);
     expect(who.visited).toEqual(['town']);
     for (const map of ['driftquay', 'driftquayRest', 'driftquay', 'rest']) visit(who, map);
     expect(who.visited).toEqual(['town', 'driftquay']);
@@ -206,6 +206,33 @@ describe('the road north of Fernway', () => {
   });
 });
 
+describe('the road east of Driftquay', () => {
+  const through = (badges: string[]) => reachable(mapFor('driftquay', badges), 7, 15).has('15,7');
+
+  it('is closed without the Anchor Badge and open with it', () => {
+    expect(warpAt(MAPS.driftquay, 15, 7)!.to).toBe('climb');
+    for (const badges of [[], ['gale']]) expect(through(badges), `badges ${badges}`).toBe(false);
+    for (const badges of [['anchor'], ['gale', 'anchor']]) expect(through(badges), `badges ${badges}`).toBe(true);
+  });
+
+  it('is buried under a rockfall until then', () => {
+    expect(tileAt(mapFor('driftquay', ['gale']), 15, 7)).toBe('K');
+    expect(tileAt(mapFor('driftquay', ['gale', 'anchor']), 15, 7)).toBe(',');
+    expect(tileAt(MAPS.driftquay, 15, 7), 'the stored map is untouched').toBe(',');
+  });
+
+  it('has Roadmender Hask say why before, and wave the player on after', () => {
+    const before = npcAt(mapFor('driftquay', ['gale']), 14, 7)!;
+    for (const part of ['ROCKFALL', 'ANCHOR BADGE', 'LEADER ORIEL', 'TRIAL HALL']) expect(before.text).toContain(part);
+    const map = mapFor('driftquay', ['gale', 'anchor']);
+    expect(npcAt(map, 14, 7)).toBeUndefined();
+    const { x, y, text } = map.npcs.find((n) => n.gate)!;
+    expect(text).toContain('HEATHER CLIMB');
+    expect(text, 'warns that the road stops short').toMatch(/KILNSCAR.*SHUT/);
+    for (const below of [1, 2]) expect(tileAt(map, x, y + below), 'no roof hides them').not.toBe('R');
+  });
+});
+
 /** The lowest level in the second Trial Hall. */
 const SECOND_HALL_LEVEL = 17;
 
@@ -227,6 +254,56 @@ describe('Marram Path', () => {
     const levels = [...wild!.flatMap((w) => [w.min, w.max]), ...npcs.flatMap((n) => n.keeper?.team.map(([, at]) => at) ?? [])];
     expect(Math.min(...levels)).toBeGreaterThan(fernwayTop);
     expect(Math.max(...levels)).toBeLessThan(SECOND_HALL_LEVEL);
+  });
+});
+
+describe('Heather Climb', () => {
+  const { wild, npcs, signs, warps, rows, encounterRate } = MAPS.climb
+    ?? { wild: [], npcs: [], signs: [], warps: [], rows: [], encounterRate: 0 };
+  const keepers = npcs.flatMap((n) => (n.keeper ? [n.keeper] : []));
+
+  it('has the five creatures of its Field Guide hints, adding up to 100, with Crooklume rare', () => {
+    expect(Object.fromEntries(wild!.map((w) => [w.species, w.weight])))
+      .toEqual({ beckling: 28, cairnip: 25, swivane: 24, huffkin: 20, crooklume: 3 });
+    expect(wild!.reduce((sum, w) => sum + w.weight, 0)).toBe(100);
+    expect(encounterRate).toBe(MAPS.marram.encounterRate);
+  });
+
+  it('keeps every wild creature and every Keeper between levels 20 and 23', () => {
+    const levels = [...wild!.flatMap((w) => [w.min, w.max]), ...keepers.flatMap((k) => k.team.map(([, at]) => at))];
+    expect([Math.min(...levels), Math.max(...levels)]).toEqual([20, 23]);
+  });
+
+  it('has Keepers Brindle, Fallow and Heddle, for more than the Marram Path Keepers and less than their rematches', () => {
+    expect(keepers.map((k) => k.name)).toEqual(['Keeper Brindle', 'Keeper Fallow', 'Keeper Heddle']);
+    const marram = MAPS.marram.npcs.flatMap((n) => (n.keeper ? [n.keeper] : []));
+    keepers.forEach(({ prize, team }, i) => {
+      expect(prize).toBeGreaterThan(marram[i].prize);
+      expect(prize).toBeLessThan(marram[i].rematch!.prize);
+      expect(team).toHaveLength(marram[i].team.length);
+    });
+  });
+
+  it('offers no rematch yet', () => {
+    for (const { name, rematch } of keepers) expect(rematch, name).toBeUndefined();
+  });
+
+  it('has a road from Driftquay to the gate that stays out of the heather', () => {
+    const [way] = MAPS.driftquay.warps.filter((w) => w.to === 'climb');
+    const noHeather = { ...MAPS.climb, rows: rows.map((row) => row.replaceAll(';', 'T')) };
+    const seen = reachable(noHeather, way.tx, way.ty);
+    for (const x of [7, 8]) expect(seen.has(`${x},1`), `below the gate at ${x}`).toBe(true);
+  });
+
+  it("ends at Kilnscar's gate: shut, with a notice on it, and no way through", () => {
+    expect(rows[0].slice(7, 9)).toBe('GG');
+    for (const x of [7, 8]) {
+      expect(canWalk(MAPS.climb, x, 0)).toBe(false);
+      expect(signAt(MAPS.climb, x, 0)!.text).toMatch(/KILNSCAR.*SHUT/);
+    }
+    expect(new Set(warps.map((w) => w.to))).toEqual(new Set(['driftquay']));
+    expect(signs.length).toBeGreaterThan(2); // and a signpost before it
+    expect(npcs.some((n) => !n.keeper && /GATE.*SHUT/.test(n.text)), 'someone beside it says so too').toBe(true);
   });
 });
 

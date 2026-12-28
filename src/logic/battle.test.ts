@@ -72,8 +72,8 @@ describe('rematches', () => {
     return battle;
   };
 
-  it('has the approved team and prize for all ten Keepers and Leaders', () => {
-    const table = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])))
+  it('has the approved team and prize for the ten Keepers and Leaders of the first two towns', () => {
+    const table = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper?.rematch ? [npc.keeper] : [])))
       .map(({ id, rematch: again }) => [id, `${again!.team.map(([s, l]) => `${s} ${l}`).join(', ')} = ${again!.prize}`]);
     expect(Object.fromEntries(table)).toEqual({
       'route-wren': 'galecrest 24, mosshorn 24 = 200',

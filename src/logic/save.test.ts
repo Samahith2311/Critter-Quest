@@ -327,7 +327,7 @@ describe('the last Rest House used', () => {
 });
 
 describe('positions on the Phase B maps', () => {
-  it.each(['marram', 'driftquay', 'driftquayRest', 'driftquayShop'])('keeps a place on %s', (map) => {
+  it.each(['marram', 'driftquay', 'driftquayRest', 'driftquayShop', 'climb'])('keeps a place on %s', (map) => {
     const way = Object.values(MAPS).flatMap((from) => from.warps).find((warp) => warp.to === map)!;
     const there: Location = { map, x: way.tx, y: way.ty, facing: 'up' };
     const store = memory();
@@ -420,6 +420,58 @@ describe('saves from before Driftquay changed', () => {
   });
 });
 
+/** Driftquay as it was before the road east opened. */
+const DRIFTQUAY_BEFORE_EAST = [
+  'WWWWWWWWWWWWWWWW', 'WWWWWWWWWWWWWWWW', 'WW............WW', 'W...RRRRRR.....W', 'W...RRRRRR.....W', 'W...HHDHHH.....W',
+  'W.....,.S......W', 'W,,,,,,,,,,,,,,W', 'W......,,......W', 'W.RRRR.,,.RRRRRW', 'W.RRRR.,,.RRRRRW', 'W.HDHH.,,.HHDHHW',
+  'W..,...,,...,..W', 'W..,,,,,,,,,,..W', 'K......,,.....SK', 'K......,,......K', 'KKKKKKK,,KKKKKKK',
+];
+
+describe('saves from before the road east opened', () => {
+  const load = (map: string, x: number, y: number, badges: string[]) => reload((s) => {
+    s.where = { map, x, y, facing: 'right' };
+    s.player.badges = badges;
+  })!.where;
+
+  it('knows every tile that changed: the ground itself, and where Roadmender Hask now stands', () => {
+    const { rows, npcs } = MAPS.driftquay;
+    const ground = rows.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === DRIFTQUAY_BEFORE_EAST[y][x] ? [] : [`${x},${y}`])));
+    expect(rows).toHaveLength(DRIFTQUAY_BEFORE_EAST.length);
+    expect(ground.sort()).toEqual(['12,6', '15,5', '15,6', '15,7', '15,8', '15,9']);
+    const hask = npcs.find((n) => n.gate?.badge === 'anchor')!;
+    expect([`${hask.x},${hask.y}`, `${hask.gate!.x},${hask.gate!.y}`]).toEqual(['14,7', '14,6']);
+  });
+
+  it.each([
+    // saved tile, where it loads without the Anchor Badge, where it loads with it
+    ['12,6', '12,12', '14,7'], // the new signpost
+    ['15,7', '12,12', '14,7'], // the road itself: rock, or a way out
+    ['14,7', '12,12', '14,7'], // Hask at work
+    ['14,6', '14,6', '14,7'], // Hask stepped aside
+    ['14,8', '14,8', '14,8'],
+    ['13,7', '13,7', '13,7'],
+  ])('repairs a save on %s', (tile, closed, opened) => {
+    const [x, y] = tile.split(',').map(Number);
+    for (const [badges, expected] of [[['gale'], closed], [['gale', 'anchor'], opened]] as const) {
+      const where = load('driftquay', x, y, [...badges]);
+      expect(`${where.x},${where.y}`, `badges ${badges}`).toBe(expected);
+    }
+  });
+
+  it.each(['driftquay', 'climb'])('stands every save on %s on a free tile, moved only if its own is taken', (map) => {
+    for (const badges of [['gale'], ['gale', 'anchor']]) {
+      const here = mapFor(map, badges);
+      const free = (x: number, y: number) => canWalk(here, x, y) && !warpAt(here, x, y);
+      here.rows.forEach((row, y) => [...row].forEach((_, x) => {
+        const where = load(map, x, y, badges);
+        expect(where.map, `${x},${y}`).toBe(map);
+        expect(free(where.x, where.y), `${x},${y} loads at ${where.x},${where.y} with ${badges}`).toBe(true);
+        if (free(x, y)) expect(where, `${x},${y}`).toMatchObject({ x, y });
+      }));
+    }
+  });
+});
+
 describe('saves standing where a new person now stands', () => {
   const ways = Object.values(MAPS).flatMap((from) => from.warps)
     .filter((warp) => warp.to === 'driftquay').map((warp) => `${warp.tx},${warp.ty}`);
@@ -490,29 +542,33 @@ describe('saves from before the Way Chart, rematches and side quests', () => {
 });
 
 // Two saves made by the version 2 game just before Expansion 2, progress earned by its own rules and written from its
-// own menu. They stand on the two Driftquay tiles where the road east will have its guard. Never regenerate them.
+// own menu. The first stands beside the road east in Driftquay, the second where Hask now blocks it, so that one is
+// moved to the nearest way into town, the shop's door step. Never regenerate them.
 describe('version 2 saves from the finished two-town game', () => {
-  const SAVES = [['both badges', v2Finished], ['only the Gale Badge', v2BeforeOriel]] as const;
+  const SAVES = [
+    ['both badges', v2Finished, v2Finished.where],
+    ['only the Gale Badge', v2BeforeOriel, { ...v2BeforeOriel.where, x: 12, y: 12 }],
+  ] as const;
 
-  it.each(SAVES)('migrates one with %s: nothing is lost, and nothing has been told yet', (_, fixture) => {
+  it.each(SAVES)('migrates one with %s: nothing is lost, and nothing has been told yet', (_, fixture, stands) => {
     const loaded = readSave(holding(fixture))!;
     expect(fixture.version).toBe(2);
-    expect(loaded).toEqual({ player: { ...fixture.player, told: [] }, where: fixture.where });
+    expect(loaded).toEqual({ player: { ...fixture.player, told: [] }, where: stands });
 
     const store = memory();
     saveGame(store, loaded.player, loaded.where);
-    expect(JSON.parse(store.data[SAVE_KEY])).toEqual({ version: 3, player: { ...fixture.player, told: [] }, where: fixture.where });
+    expect(JSON.parse(store.data[SAVE_KEY])).toEqual({ version: 3, player: { ...fixture.player, told: [] }, where: stands });
     expect(readSave(store)).toEqual(loaded);
   });
 
-  it.each(SAVES)('keeps the rest of one with %s when an optional field is damaged, before and after migration', (_, fixture) => {
+  it.each(SAVES)('keeps the rest of one with %s when an optional field is damaged, before and after migration', (_, fixture, stands) => {
     const whole = { ...fixture.player, told: [] };
     const defaults = { visited: ['town', 'driftquay'], rematched: [], quests: {}, floats: [], told: [] }; // it stands in Driftquay
     for (const version of [2, 3]) {
       for (const [field, value] of Object.entries(defaults)) {
         for (const damage of ['broken', 7, true, null, undefined]) {
           const loaded = readSave(holding({ ...fixture, version, player: { ...whole, [field]: damage } }));
-          expect(loaded, `version ${version}, ${field}: ${damage}`).toEqual({ player: { ...whole, [field]: value }, where: fixture.where });
+          expect(loaded, `version ${version}, ${field}: ${damage}`).toEqual({ player: { ...whole, [field]: value }, where: stands });
         }
       }
     }

@@ -101,6 +101,7 @@ export type SongName = keyof typeof SONGS;
 export const MAP_SONGS: Record<string, SongName> = {
   town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
   marram: 'marram', driftquay: 'driftquay', driftquayRest: 'driftquay', driftquayShop: 'driftquay', driftquayHall: 'quayHall',
+  climb: 'marram', // until phase E2 writes it a song of its own
 };
 
 const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

@@ -4,9 +4,9 @@ import { isOutdoors, TOWNS, townOf, travelSpot, type Location } from '../../logi
 import type { Host } from './manager';
 import { button, el, Nav, panel, type Screen } from './ui';
 
-/** The road from north to south, as it is drawn: top to bottom, or right to left on a short wide screen. */
-const ROAD = ['driftquay', 'marram', 'route', 'town'];
-const ROUTE_NAMES: Record<string, string> = { marram: 'Marram Path', route: 'Fernway' };
+/** The road from its far end back to Mosswick, as it is drawn: top to bottom, or right to left on a short wide screen. */
+const ROAD = ['climb', 'driftquay', 'marram', 'route', 'town'];
+const ROUTE_NAMES: Record<string, string> = { climb: 'Heather Climb', marram: 'Marram Path', route: 'Fernway' };
 
 /** The Way Chart: where you are on the road, and the visited towns you can travel to from outdoors. */
 export class WayChartScreen implements Screen {

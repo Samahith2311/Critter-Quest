@@ -44,6 +44,12 @@ describe('map drawing', () => {
     expect(THEMES.driftquayHall.wall).not.toBe(THEMES.hall.wall);
   });
 
+  it('has a look written down for every map, and a moor of its own for Heather Climb', () => {
+    for (const id of Object.keys(MAPS)) expect(THEMES, id).toHaveProperty(id);
+    expect(THEMES.climb).toMatchObject({ title: 'Heather Climb', outdoors: true, pines: true });
+    for (const id of ['town', 'route', 'marram', 'driftquay']) expect(THEMES.climb.ground, id).not.toBe(THEMES[id].ground);
+  });
+
   it('dresses Woodcutter Osk as a woodcutter, on either side of the road', () => {
     for (const badges of [[], ['gale']]) {
       const npcs = mapFor('route', badges).npcs;

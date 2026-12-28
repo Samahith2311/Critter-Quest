@@ -14,6 +14,7 @@ export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' }
 /** Someone guarding a road, dressed for their `trade`: once the player holds `badge` they stand here instead, and say this. */
 export interface Gate {
   badge: string; trade: 'woodcutter' | 'roadmender'; x: number; y: number; facing: Direction; text: string;
+  rubble?: { x: number; y: number }[]; // road tiles buried under rock until then
 }
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */
 export interface Npc extends Sign {
@@ -60,15 +61,20 @@ export const warpAt = (map: GameMap, x: number, y: number) => at(map.warps, x, y
 export const signAt = (map: GameMap, x: number, y: number) => at(map.signs, x, y);
 export const npcAt = (map: GameMap, x: number, y: number) => at(map.npcs, x, y);
 
-/** The map as this player finds it: anyone guarding a road has stepped aside if the player holds their badge. */
+/**
+ * The map as this player finds it: anyone guarding a road has stepped aside, and cleared it, if the player holds their
+ * badge.
+ */
 export function mapFor(id: string, badges: string[]): GameMap {
   const map = MAPS[id];
+  const buried = map.npcs.flatMap(({ gate }) => (gate?.rubble && !badges.includes(gate.badge) ? gate.rubble : []));
+  const rows = map.rows.map((row, y) => [...row].map((tile, x) => (at(buried, x, y) ? 'K' : tile)).join(''));
   const npcs = map.npcs.map((npc) => {
     if (!npc.gate || !badges.includes(npc.gate.badge)) return npc;
     const { x, y, facing, text } = npc.gate;
     return { ...npc, x, y, facing, text };
   });
-  return { ...map, npcs };
+  return { ...map, rows, npcs };
 }
 
 /** The towns on the Way Chart, in the order the road meets them, with the maps that belong to each. */

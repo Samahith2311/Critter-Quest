@@ -208,11 +208,11 @@
       "WW............WW",
       "W...RRRRRR.....W",
       "W...RRRRRR.....W",
-      "W...HHDHHH.....W",
-      "W.....,.S......W",
-      "W,,,,,,,,,,,,,,W",
-      "W......,,......W",
-      "W.RRRR.,,.RRRRRW",
+      "W...HHDHHH.....K",
+      "W.....,.S...S..K",
+      "W,,,,,,,,,,,,,,,",
+      "W......,,......K",
+      "W.RRRR.,,.RRRRRK",
       "W.RRRR.,,.RRRRRW",
       "W.HDHH.,,.HHDHHW",
       "W..,...,,...,..W",
@@ -227,13 +227,16 @@
       { "x": 8, "y": 16, "to": "marram", "tx": 8, "ty": 1, "facing": "down" },
       { "x": 3, "y": 11, "to": "driftquayRest", "tx": 4, "ty": 7, "facing": "up" },
       { "x": 12, "y": 11, "to": "driftquayShop", "tx": 4, "ty": 7, "facing": "up" },
-      { "x": 6, "y": 5, "to": "driftquayHall", "tx": 5, "ty": 10, "facing": "up" }
+      { "x": 6, "y": 5, "to": "driftquayHall", "tx": 5, "ty": 10, "facing": "up" },
+      { "x": 15, "y": 7, "to": "climb", "tx": 1, "ty": 19, "facing": "right" }
     ],
     "signs": [
       { "x": 8, "y": 6, "text": "DRIFTQUAY TRIAL HALL. THE DOOR IS OPEN. LEADER ORIEL AWAITS." },
-      { "x": 14, "y": 14, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." }
+      { "x": 14, "y": 14, "text": "DRIFTQUAY. WHERE THE ROAD MEETS THE SEA." },
+      { "x": 12, "y": 6, "text": "EAST: HEATHER CLIMB. ROADMENDER AT WORK." }
     ],
     "npcs": [
+      { "x": 14, "y": 7, "facing": "left", "text": "HOLD THERE! A ROCKFALL HAS BLOCKED THE ROAD EAST. I AM CLEARING IT FOR TAMERS WITH THE ANCHOR BADGE. LEADER ORIEL AWARDS IT AT THE TRIAL HALL HERE IN DRIFTQUAY.", "gate": { "badge": "anchor", "trade": "roadmender", "x": 14, "y": 6, "facing": "down", "text": "THE ANCHOR BADGE! THE ROCKS ARE CLEARED AND THE ROAD IS YOURS. HEATHER CLIMB LEADS UP TO KILNSCAR, BUT THE TOWN GATE IS STILL SHUT.", "rubble": [{ "x": 15, "y": 7 }] } },
       { "x": 12, "y": 3, "facing": "down", "quest": "floats", "text": "THE SEA GIVES AND THE SEA TAKES." },
       { "x": 2, "y": 3, "facing": "down", "quest": "ledger", "text": "A GOOD LEDGER OUTLASTS ITS WRITER." },
       { "x": 13, "y": 14, "facing": "up", "quest": "note", "text": "THE BOATS WILL NOT MIND THEMSELVES." },
@@ -311,6 +314,55 @@
       { "x": 5, "y": 1, "facing": "down", "text": "I AM ORIEL, AND THIS IS MY HALL. THE TIDE WAITS FOR NOBODY. SHOW ME YOUR BEST TEAM!", "keeper": { "id": "quay-oriel", "name": "Leader Oriel", "team": [["brinemaw", 20], ["glimbuoy", 21], ["bulwhelk", 22]], "prize": 600, "badge": "anchor", "rematch": { "team": [["glimbuoy", 30], ["brinemaw", 31], ["bulwhelk", 32]], "prize": 1000 },"after": "THE ANCHOR BADGE IS YOURS. DRIFTQUAY WILL REMEMBER THIS TIDE." } },
       { "x": 8, "y": 7, "facing": "left", "text": "I'M SKERRY. THE DOORS ARE OPEN AND I AM FIRST IN LINE. LET US BATTLE!", "keeper": { "id": "quay-skerry", "name": "Keeper Skerry", "team": [["brinemaw", 17], ["tidecap", 17]], "prize": 240, "rematch": { "team": [["brinemaw", 28], ["bulwhelk", 28]], "prize": 450 }, "after": "WELL SWUM! NELL IS FURTHER IN, AND LEADER ORIEL BEYOND." } },
       { "x": 3, "y": 4, "facing": "right", "text": "I'M NELL. THIS HALL RUNS ON BRINE. DID YOU BRING A MOSS CRITTER FROM THE REEDS?", "keeper": { "id": "quay-nell", "name": "Keeper Nell", "team": [["tidecap", 17], ["bulwhelk", 18]], "prize": 270, "rematch": { "team": [["bulwhelk", 29], ["brinemaw", 29]], "prize": 480 }, "after": "YOU READ THE WATER WELL. THE LEADER IS HARDER STILL." } }
+    ]
+  },
+  "climb": {
+    "rows": [
+      "KKKKKKKGGKKKKKKK",
+      "KK.....,,S....KK",
+      "K.;;;..,,..;;;.K",
+      "K.;;;..,,..;;;.K",
+      "K......,,,,,,..T",
+      "TKK........,,..T",
+      "WWWWWWWWWWW,,WWW",
+      "T..........,,..T",
+      "T.;;;;..,,,,,..T",
+      "T.;;;;..,,.....K",
+      "K.;;;;..,,.;;;.K",
+      "K.......,,.;;;.K",
+      "KKKKKK..,,.;;;.K",
+      "T....,,,,,....KK",
+      "T....,,....KKKKK",
+      "WWWWW,,WWWWWWWWW",
+      "T....,,...K....T",
+      "T.;;;,,.;;;;...T",
+      "T.;;;,,.;;;;.K.T",
+      ",,,,,,,.;;;;...T",
+      "T.S............T",
+      "TTTTTTTTTTTTTTTT"
+    ],
+    "encounterRate": 0.12,
+    "wild": [
+      { "species": "beckling", "weight": 28, "min": 20, "max": 23 },
+      { "species": "cairnip", "weight": 25, "min": 20, "max": 23 },
+      { "species": "swivane", "weight": 24, "min": 20, "max": 23 },
+      { "species": "huffkin", "weight": 20, "min": 20, "max": 23 },
+      { "species": "crooklume", "weight": 3, "min": 22, "max": 23 }
+    ],
+    "warps": [
+      { "x": 0, "y": 19, "to": "driftquay", "tx": 14, "ty": 7, "facing": "left" }
+    ],
+    "signs": [
+      { "x": 2, "y": 20, "text": "HEATHER CLIMB. WEST: DRIFTQUAY. NORTH: KILNSCAR, GATE SHUT." },
+      { "x": 9, "y": 1, "text": "KILNSCAR LIES BEYOND THIS GATE. IT IS SHUT FOR NOW." },
+      { "x": 7, "y": 0, "text": "KILNSCAR. THIS GATE IS SHUT FOR NOW. THE ROAD ENDS HERE." },
+      { "x": 8, "y": 0, "text": "KILNSCAR. THIS GATE IS SHUT FOR NOW. THE ROAD ENDS HERE." }
+    ],
+    "npcs": [
+      { "x": 7, "y": 16, "facing": "left", "text": "THE CLIMB STARTS HERE, AND SO DO I. LET US SEE YOUR TEAM!", "keeper": { "id": "climb-brindle", "name": "Keeper Brindle", "team": [["huffkin", 20], ["beckling", 21]], "prize": 280, "after": "GOOD LEGS AND A GOOD TEAM. BECKLINGS PLAY WHEREVER THE STREAMS RUN." } },
+      { "x": 10, "y": 11, "facing": "left", "text": "I SAT DOWN BY A PILE OF STONES, AND IT LOOKED AT ME. BATTLE ME WHILE I CALM DOWN!", "keeper": { "id": "climb-fallow", "name": "Keeper Fallow", "team": [["cairnip", 21], ["swivane", 22]], "prize": 300, "after": "WELL FOUGHT. LOOK TWICE AT THE STONES UP HERE." } },
+      { "x": 10, "y": 5, "facing": "right", "text": "THE WIND TURNS HERE, AND SO DOES MANY A TAMER. SHOW ME YOU WILL NOT!", "keeper": { "id": "climb-heddle", "name": "Keeper Heddle", "team": [["swivane", 22], ["beckling", 22], ["cairnip", 23]], "prize": 340, "after": "NOTHING TURNS YOU BACK. A LIGHT MOVES IN THE HEATHER AT DUSK. FEW EVER CATCH IT." } },
+      { "x": 6, "y": 1, "facing": "right", "text": "KILNSCAR'S GATE IS SHUT. NO BADGE OPENS IT YET. REST IN DRIFTQUAY, TRAIN IN THE HEATHER, AND COME BACK ANOTHER DAY." }
     ]
   }
 }

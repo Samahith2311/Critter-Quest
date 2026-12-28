@@ -74,6 +74,13 @@ export const THEMES: Record<string, AreaTheme> = {
     ground: 0xa9c4c8, groundAlt: 0x94b3b9, path: 0xa9c4c8, tallGrass: 0xa9c4c8, water: 0x2f9fc8,
     wall: 0x2f6f8a, roof: 0x3d6fcf, trim: 0xbfe0e4, mat: 0x2f7fa8, prop: 'pillar',
   },
+  climb: { // a high moor: purple heather over olive turf, dark pines, grey stones
+    title: 'Heather Climb', outdoors: true, skyTop: 0x8aaee0, skyBottom: 0xf1ebf4, sun: 0xffeed6,
+    ground: 0x8f9c58, groundAlt: 0x848f50, path: 0xbfa98a, tallGrass: 0x75507e, water: 0x4a9cc4,
+    wall: 0x7b7f8a, roof: 0x5c5f69, trim: 0x6e4527, mat: 0x7a58b8, prop: 'pillar',
+    blades: [0x9a58ac, 0xc98ad2], leaves: [0x24563e, 0x33704c], pines: true,
+    flowers: [0xb678c4, 0xd9b2de, 0xa8a39a, 0x8d8f96], skirt: 0x5f6b3e,
+  },
 };
 
 export const themeFor = (mapId: string): AreaTheme => THEMES[mapId] ?? THEMES.town;
