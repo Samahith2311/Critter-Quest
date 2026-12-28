@@ -260,7 +260,7 @@ export class Effects {
         start.copy(to).addScaledVector(out, 2.6);
         end.addScaledVector(out, 0.35);
       } else if (look.form === 'abreast') {
-        const lane = (i - (count - 1) / 2) * 0.55;
+        const lane = (i - (count - 1) / 2) * 0.9;
         start.addScaledVector(across, lane);
         end.addScaledVector(across, lane);
       } else if (count > 1) end.add(new THREE.Vector3(rand(-0.3, 0.3), rand(-0.2, 0.3), rand(-0.3, 0.3)));
