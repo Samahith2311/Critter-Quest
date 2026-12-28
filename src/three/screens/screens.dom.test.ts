@@ -51,16 +51,10 @@ describe('continue, with a finished save from the two-town game', () => {
     return host.enterWorld.mock.calls[0][0];
   };
   beforeEach(() => localStorage.setItem(SAVE_KEY, JSON.stringify(v2Finished)));
-  afterEach(() => void (NEWS.eastRoad.on = false));
 
-  it('goes straight to where it was saved, with no message while there is no road east', () => {
-    expect(load()).toEqual(v2Finished.where);
-    expect(player).toMatchObject(v2Finished.player);
-  });
-
-  it('will bring the message once the road is there, and not again after the next save', () => {
-    NEWS.eastRoad.on = true;
+  it('goes to where it was saved with everything it had, and the news that the road east is open, until the next save', () => {
     expect(load()).toEqual({ ...v2Finished.where, message: NEWS.eastRoad.text });
+    expect(player).toMatchObject(v2Finished.player);
     expect(load()).toHaveProperty('message'); // closed without saving, so the save still has not told it
     saveGame(localStorage, player, v2Finished.where as Location);
     expect(load()).toEqual(v2Finished.where);
@@ -115,6 +109,15 @@ describe('ending credits', () => {
     expect(text).toContain(`${TOWNS.length} towns, 2 routes, 2 Trial Halls and ${Object.keys(BADGES).length} badges`);
     expect(text).toContain(`Caught 1 of ${Object.keys(SPECIES).length}`);
     for (const part of ['Anchor Badge', 'Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
+  });
+
+  it('tells whoever has just won the Anchor Badge of the road east at once, so that no later load does', () => {
+    player.party = [createCreature('kindlet', 30)];
+    player.badges = ['gale', 'anchor'];
+    const host = fakeHost();
+    rows(mount(new EndingScreen(host, where)).root)[0].click();
+    expect(host.enterWorld).toHaveBeenCalledWith({ ...where, message: NEWS.eastRoad.text });
+    expect(player.told).toEqual(['eastRoad']);
   });
 });
 

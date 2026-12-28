@@ -1,5 +1,6 @@
 import { playConfirm, playMusic } from '../../audio/sound';
 import { player, SPECIES } from '../../logic/creature';
+import { newsFor } from '../../logic/news';
 import type { Location } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
 import type { Host } from './manager';
@@ -33,7 +34,7 @@ export class EndingScreen implements Screen {
     this.nav = new Nav({
       onPick: () => {
         playConfirm();
-        host.enterWorld(from);
+        host.enterWorld({ ...from, message: newsFor(player) }); // the badge just won has opened the road east
       },
     });
     this.nav.set([keep], 0);
