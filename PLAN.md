@@ -177,3 +177,116 @@ No franchise clash found for the rest. Minor overlaps that are kept: Tidecap (a 
 - **Keepers:** Ebba, Isla and Corm (Marram Path); Skerry and Nell (second hall).
 - **Other people:** Woodcutter Osk (the road gate), Hollis (floats), Old Pennock (creature kinds), Mab (sealed note).
 - **Screens:** Badges, Way Chart, Tasks.
+
+## Expansion 2 (proposed 2026-12-28, not approved yet)
+
+Targets: 3 towns, 3 routes, 3 Trial Halls, 27 creatures (3 starters, 9 new), 4 types, 40 moves (12 new), 7 items (2 new). Every rule in `CLAUDE.md` still applies.
+
+Each phase ends with `npm test`, `npm run build`, `npm run test:e2e`, play-test steps and a wait for the user's OK. Work on `main` and commit after every change. Only the user pushes. If the site deploys on every push, pushing between phases puts a half-built expansion live, so push after phase E3.
+
+Baseline before any change (commit `6c6c1d0`): 442 tests pass. In the build now in `dist`, the game script is 147 kB and three.js 570 kB, before compression.
+
+### Setting
+
+East of Driftquay the road leaves the sea and climbs. **Heather Climb** is a purple moor of heather, scree and cold streams. At the top, in an old quarry, stands **Kilnscar**, a forge town of dark stone, warm windows and smoking chimneys. Its Trial Hall is a foundry with channels of glowing metal in the floor. **Leader Ingle**, the town's smith, leads it and awards the **Anvil Badge**.
+
+### What the current code forces
+
+- **Moss does not help against Ember.** In `types.json` Moss does half damage to Ember, and Ember does double to Moss. Only Brine does double to Ember. The Driftquay hint cannot simply be repeated; see decision 1.
+- **New creatures and moves are not data only.** `models.ts` throws for a creature without a model, and the tests want a cry, a silhouette and a look of its own for each. A move without a look silently gets the plain one.
+- **New maps fail silently.** A map without a theme looks like Mosswick, one without a song plays Mosswick's, and an outdoor map not listed in `arena.ts` fights on the meadow. A badge without an emblem breaks the Badges screen. Tests must require every one of these.
+- **One constant does two jobs.** `FINAL_BADGE` starts the ending and also opens the rematches. Moving the ending would take rematches away from saves that have them, so the two must be split.
+- **Every badge but the last says "The road north of Fernway will open for you."** The Anchor Badge needs its own words.
+- **Every road guard is dressed as a woodcutter,** because the outfit is chosen by the gate.
+- **Side quests are written around three ids and Marram Path.** Pick-ups, counted kinds, deliveries and their hints need a map and a kind in the data. Also, a person who gives a quest is never asked about a delivery, so nothing can be delivered to Hollis today.
+- **New creatures must grow later than level 18.** The new grass holds levels 20-23, where a creature that grows at 18 would never be met in its first form.
+- **The glow under water is a fixed blue,** so channels of molten metal need a colour in the theme.
+
+### Decisions (proposed)
+
+1. **Third hall type:** Ember, with Brine as the answer. Heather Climb's most common creature is Brine, and Marram Path already has Tidecap, so every starter can bring an answer. A villager by the hall says so. The type chart does not change. The other choice is a Moss hall, which Ember and Gale answer: then each starter has one easy hall (Brine at Gale, Moss at Brine, Ember at Moss), but the forge theme goes.
+2. **Ending:** it moves to the Anvil Badge. Leader Oriel then gets a short celebration in the world, as Fenn does, with the words "The road east of Driftquay will open for you."
+3. **Road gate:** Roadmender Hask stands on the road at the east edge of Driftquay, clearing a rockfall, and steps aside for the Anchor Badge. It is the gate Osk uses, with a new outfit.
+4. **Old saves that finished the game:** they keep the Anchor Badge, every rematch still on offer and all their progress. Hask has already stepped aside. The ending they saw is not undone; the new one plays when they win the Anvil Badge. The first time such a save is loaded, one message says that the road east of Driftquay is open.
+5. **Rematches:** the first ten stay tied to the Anchor Badge, which also gives players a way to train for the new road. The six new ones open with the Anvil Badge.
+6. **Growth:** the four new lines grow at level 26.
+7. **Items:** Riveted Snare (`catchBonus` 2, 90 coins) and Kettle Tonic (heals 100 HP, 100 coins), sold only in Kilnscar. Both fit the item rules that exist.
+
+### Saves
+
+Version 3 arrives first, in phase A1, before any content changes.
+
+- **Why a new version:** the fields already fit, since `badges`, `visited`, `rematched` and `quests` are lists. But a version 2 game that opens a newer save would drop the creatures, moves and badges it does not know without a word, for example in a tab left open during an update. With version 3 it refuses the save and leaves it alone.
+- **Migration:** a version 2 save loads as it is. Version 1 still loads. A save older than version 3 with the Anchor Badge brings the one message of decision 4; once saved again it is version 3 and the message is gone. No new field is needed.
+- **`floats` keeps its name** and holds the ids of all things picked up, so old quest progress stays.
+- **Fixtures first:** before any code changes, play the current game to two states with the dev hooks, save from its own menu, and keep the files in `src/logic/fixtures/`. Never regenerate them.
+  - `save-v2-finished.json`: both badges, a grown team above level 30 with some uses spent, creatures in storage, some rematches won and some open, one quest done, one half done, one not begun. It stands in Driftquay at (14, 8), where Hask will stand after the Anchor Badge.
+  - `save-v2-before-oriel.json`: the Gale Badge only, a quest under way, in Driftquay at (14, 7), where Hask will block the road.
+- **Tests:** both fixtures and the four older ones keep everything they had; a save standing on a tile that Hask takes moves to the nearest way in; the message comes once; version 4 is refused.
+
+### Phases
+
+**A1. Save version 3.** Capture the two fixtures and commit them alone. Then add version 3, the message, and the split of `FINAL_BADGE` into the ending badge and the rematch badge, both still the Anchor Badge. No new content. The message is written here but switched on in B1, when the road exists.
+Tests: those under Saves, except the tiles Hask takes (B1). The ending and the rematches behave as before.
+Play-test: CONTINUE with your own save; team, badges, tasks and rematches are unchanged. Save, reload and check again.
+
+**A2. Moves and items.** 12 moves, three per type, each with its own shot, trail and landing:
+
+| Tier | Power | Accuracy | Uses | Learned |
+| --- | --- | --- | --- | --- |
+| Steady | 55 | 100 | 18 | by the nine new creatures, at 10 |
+| Sure | 70 | 100 | 6 | by every creature, at 27 |
+| Mighty | 120 | 60 | 3 | by every creature, at 36 |
+
+A creature already past the level in a save does not get the move, as in Expansion 1. Rematch teams of level 27 and up will carry the Sure moves; phase E1 measures that. The Steady moves have no learner until A3, so their "every move can be learned" test arrives there. Add the two items; no shop sells them yet.
+Tests: 40 typed moves, ten per type; every look differs; damage with the new powers; catch chance with the new bonus, capped at 1.
+Play-test: with `npm run dev`, use the console hooks to add the items and moves, and try each in a battle.
+
+**A3. Creatures, first half.** The Ember and Brine lines (4 species): stats, learnsets, models, cries, Field Guide text and habitat hints. First forms total about 200 to 210 in base stats and grown forms 280 to 290, level with the Marram Path lines, so older teams stay useful.
+Tests: 22 species, 10 lines, growth at 26, different silhouettes and cries, every model freed.
+Play-test: see each at `/?gallery`, in both quality settings.
+
+**A4. Creatures, second half.** The Moss and Gale lines and the rare Moss creature (5 species). Let the gallery's keys reach all 27.
+Tests: 27 species, 12 lines, the rare one as strong and as hard to catch as the other two rare ones.
+Play-test: the gallery again, then scroll the whole Field Guide on a laptop and a phone.
+
+**B1. Heather Climb.** Open the east end of Driftquay's cross street behind Hask, and give Hask an outfit. Add the route: it enters at the west edge, low, and climbs north. Wild levels 20-23, the rare one 23-24: Beckling 28%, Cairnip 25%, Swivane 24%, Huffkin 20%, Crooklume 3%. Keepers Brindle, Fallow and Heddle, levels 21-24. Moorland theme: heather for tall grass, dark pines, grey scree. The top of the road is closed by fallen rock until B2. Existing songs and the meadow arena for now. Switch on the message for old saves. The Way Chart gets the road.
+Tests: the gate before and after the Anchor Badge, ways both ways, everything reachable, the wild table and habitat hints, Hask's two tiles in old saves, and that every map has its own entry for theme, song and arena.
+Play-test: without the Anchor Badge the road is closed; with it, walk up, battle, catch, and lose once. Check the frame rate after several map changes in both quality settings.
+
+**B2. Kilnscar.** Clear the rockfall. Add the town, its Rest House, and its shop with all seven items. Dark stone houses, warm windows and chimney smoke, within the draw calls Driftquay uses today. The hall door stays shut, with Clinker and Tansy beside it, who only talk. The Way Chart shows six places in portrait and landscape.
+Tests: ways, reachability, shop stock, visiting and travelling to the third town, waking in the Kilnscar Rest House after a loss, a save and load on each new map.
+Play-test: walk there, shop, rest, lose a battle, travel between all three towns, and open the Way Chart on a phone both ways round.
+
+**C. Third Trial Hall.** The foundry hall, with molten channels made from the water tile and a new theme colour. Keepers Clinker and Tansy (levels 25-26) move inside. Leader Ingle fields three Ember creatures at levels 28-30. Add the Anvil Badge with its emblem, the third card on the Badges screen, the ending on the Anvil Badge, the Oriel celebration, and the villager's hint, checked against the type chart.
+Tests: the Anvil Badge starts the ending and the other two do not; each badge has its own words; the finished fixture keeps its rematches; the hint is true; the hall fields only Ember.
+Play-test: beat Oriel in one save and see the celebration; beat Ingle and see the ending; reload and check three badges.
+
+**D1. Rematches.** One rematch each for Brindle, Fallow and Heddle (levels 32-34), Clinker and Tansy (34-35) and Ingle (36-38), open with the Anvil Badge. The first ten do not change.
+Tests: which rematches open with which badge; the finished fixture still has its own open and gets the new six only after the Anvil Badge.
+Play-test: take one old and one new rematch; lose one and check that it stays on offer.
+
+**D2. Tasks.** Give each quest a kind (find, catch, deliver), a map and a town in `quests.json`, with the three old quests unchanged in play. Then add three in Kilnscar:
+- Senara, "The Strayed Bells": find four flock bells on Heather Climb, with a bell model of their own (250 coins, 3 Riveted Snares);
+- Old Marl, "The Upland Pages": catch four kinds of creature from Heather Climb (450 coins, 2 Kettle Tonics);
+- Tibb, "A Hook for Hollis": carry a forged boat hook to Hollis in Driftquay (350 coins, 2 Wake Salts). Hollis takes the hook first, then talks about the floats as usual.
+
+Tests: the old quest tests pass without a change to what they expect; each new quest from start to finish; Hollis in every mix of the two quests; the half-done quest in the finished fixture.
+Play-test: finish all three; save and reload in the middle of one; read the Tasks screen with six cards on a phone.
+
+**E1. Balance.** Data only where possible. Extend `balance.test.ts`: at most 14 wild wins on Heather Climb to bring one creature from level 22 to 29; a lone Brine starter of level 30 beats Leader Ingle more often than not; a level 28 pair of any starter's grown form and a grown Beckling does too; the Fenn and Oriel numbers stay within their present limits. Check the older rematches with the Sure moves, and list coins earned against prices.
+Play-test: from the Anchor Badge to the Anvil Badge with each starter.
+
+**E2. Music and battle look.** Songs of our own for Heather Climb, Kilnscar and the foundry hall, as variations of the ones we have, and a moorland arena with no more draw calls than the meadow.
+Tests: song data, a song per map, the arena table, everything freed.
+Play-test: listen on each map and through each crossfade; compare frame rates in both quality settings.
+
+**E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay.
+Tests: the full suite; the text on screen matches the data.
+Play-test: a full run from New Game to the ending on a laptop and a phone, then your old save.
+
+### Risks
+
+- **Mossop is the hardest start.** Two halls of three resist Moss. The answers are Tidecap and Beckling; E1 measures it, and a Moss hall (decision 1) would remove it.
+- **The Field Guide and the gallery** grow from 18 creatures to 27. A4 checks how fast both open on a phone.
+- **Six places on the Way Chart** may not fit a short, wide phone. B2 shrinks the route labels first.
