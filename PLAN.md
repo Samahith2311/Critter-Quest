@@ -230,15 +230,15 @@ Version 3 arrives first, in phase A1, before any content changes.
 Tests: those under Saves, except the tiles Hask takes (B1). The ending and the rematches behave as before.
 Play-test: CONTINUE with your own save; team, badges, tasks and rematches are unchanged. Save, reload and check again.
 
-**A2. Moves and items.** 12 moves, three per type, each with its own shot, trail and landing:
+**A2. Moves and items (done).** 12 moves, three per type, each with its own shot, trail and landing, and a short description (`about`) for all 41 moves, shown under the numbers in the move menu:
 
 | Tier | Power | Accuracy | Uses | Learned |
 | --- | --- | --- | --- | --- |
 | Steady | 55 | 100 | 18 | by the nine new creatures, at 10 |
 | Sure | 70 | 100 | 6 | by every creature, at 27 |
-| Mighty | 120 | 60 | 3 | by every creature, at 36 |
+| Mighty | 120 | 70 | 3 | by every creature, at 36 |
 
-A creature already past the level in a save does not get the move, as in Expansion 1. Rematch teams of level 27 and up will carry the Sure moves; phase E1 measures that. The Steady moves have no learner until A3, so their "every move can be learned" test arrives there. Add the two items; no shop sells them yet.
+A creature already past the level in a save does not get the move, as in Expansion 1. Rematch teams of level 27 and up will carry the Sure moves; phase E1 measures that. The Steady moves have no learner until A3, so their "every move can be learned" test arrives there. The Mighty moves miss 30% of the time, like the older finishers (the first plan said 40%). A stronger move of a type is no longer always less accurate; instead it must cost accuracy or uses. The two items are in the game, but no shop or quest gives them until B2.
 Tests: 40 typed moves, ten per type; every look differs; damage with the new powers; catch chance with the new bonus, capped at 1.
 Play-test: with `npm run dev`, use the console hooks to add the items and moves, and try each in a battle.
 
