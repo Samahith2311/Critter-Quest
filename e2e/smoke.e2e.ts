@@ -101,8 +101,8 @@ test('says so when the game cannot be loaded, and tries again on the next press'
   await expect(page.locator('#play')).toHaveText('COULD NOT LOAD. TRY AGAIN');
   await page.unroute('**/game-*.js');
   await page.locator('#play').click(); // loads the page afresh
-  await expect(page.locator('#play')).toHaveText('PLAY');
-  await play(page);
+  await expect(page.locator('#critters img')).toHaveCount(3); // the script is here, and has focused the button
+  await page.keyboard.press('Enter');
   await expect(button(page, 'New Game')).toBeVisible();
 });
 

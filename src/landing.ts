@@ -27,21 +27,24 @@ const play = byId<HTMLButtonElement>('play');
 play.focus();
 
 /** The button already says LOADING… (see index.html). The landing page stays up until the game is here. */
-const begin = () => void import('./game').then(({ startGame }) => {
-  byId('landing').hidden = true;
-  byId('stage').hidden = false;
-  document.body.classList.add('playing');
-  input.clear(); // impatient presses while it loaded must not pick something on the title screen
-  startGame();
-}, () => {
-  play.textContent = 'COULD NOT LOAD. TRY AGAIN';
-  play.removeAttribute('aria-busy');
-  play.addEventListener('click', () => location.reload(), { once: true });
-});
+const begin = () => {
+  unlockAudio(); // the listeners above miss a press that came before them, and Enter on the button
+  void import('./game').then(({ startGame }) => {
+    byId('landing').hidden = true;
+    byId('stage').hidden = false;
+    document.body.classList.add('playing');
+    input.clear(); // impatient presses while it loaded must not pick something on the title screen
+    startGame();
+  }, () => {
+    play.textContent = 'COULD NOT LOAD. TRY AGAIN';
+    play.removeAttribute('aria-busy');
+    play.addEventListener('click', () => location.reload(), { once: true });
+  });
+};
 
-if (play.getAttribute('aria-busy') === 'true') {
-  unlockAudio(); // that press came before the listeners above
-  begin();
-} else {
-  play.addEventListener('click', begin, { once: true }); // a second click must not start a second game
-}
+// Enter presses the button, as it would on any page: the game's own keys (bindInput) would swallow it.
+play.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') e.stopPropagation();
+});
+if (play.getAttribute('aria-busy') === 'true') begin();
+else play.addEventListener('click', begin, { once: true }); // a second click must not start a second game
