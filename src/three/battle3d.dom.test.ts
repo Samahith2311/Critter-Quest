@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCreature, player, resetPlayer } from '../logic/creature';
+import { createCreature, MOVES, player, resetPlayer } from '../logic/creature';
 import { buildArena } from './arena';
 import { Battle3D } from './battle3d';
 import type { Gfx } from './gfx';
@@ -32,6 +32,18 @@ afterEach(() => {
   vi.mocked(buildArena).mockClear();
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
+});
+
+describe('the move menu', () => {
+  it('says what the highlighted move does, under its numbers', () => {
+    const { battle } = game();
+    player.party[0].moves = ['cairnTopple'];
+    player.party[0].uses = { cairnTopple: 2 };
+    battle.start({ foe: createCreature('pipwing', 3), from: { map: 'route', x: 7, y: 18, facing: 'up' } });
+    battle['showMoves']();
+    const lines = [...document.querySelectorAll('.bui-info div')].map((line) => line.textContent);
+    expect(lines).toEqual(['Type: moss', 'Power: 120', 'Accuracy: 70%', 'Uses: 2/3', MOVES.cairnTopple.about]);
+  });
 });
 
 describe('warming up the battle arena', () => {

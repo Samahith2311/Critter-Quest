@@ -1,126 +1,126 @@
 {
   "kindlet": {
     "name": "Kindlet", "type": "ember", "base": { "hp": 45, "atk": 55, "def": 40, "spd": 60 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
     "catchRate": 120, "xpYield": 90, "evolves": { "level": 12, "into": "bonfang" },
     "entry": "A pup with a warm coal in its chest. It naps beside ovens.",
     "habitat": "Seen now and then on Fernway Route."
   },
   "bonfang": {
     "name": "Bonfang", "type": "ember", "base": { "hp": 65, "atk": 78, "def": 56, "spd": 76 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
     "catchRate": 60, "xpYield": 195,
     "entry": "Its fangs glow like stoked coals when it is ready to run.",
     "habitat": "Grows from a smaller critter."
   },
   "brinny": {
     "name": "Brinny", "type": "brine", "base": { "hp": 52, "atk": 46, "def": 55, "spd": 44 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
     "catchRate": 120, "xpYield": 90, "evolves": { "level": 12, "into": "brinemaw" },
     "entry": "It carries a pinch of the sea wherever it goes.",
     "habitat": "Seen now and then on Fernway Route."
   },
   "brinemaw": {
     "name": "Brinemaw", "type": "brine", "base": { "hp": 76, "atk": 66, "def": 76, "spd": 58 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [7, "foamSlap"], [12, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
     "catchRate": 60, "xpYield": 195,
     "entry": "Wide jaws sift the tide. It hums low before a storm.",
     "habitat": "Grows from a smaller critter."
   },
   "mossop": {
     "name": "Mossop", "type": "moss", "base": { "hp": 55, "atk": 48, "def": 50, "spd": 42 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [7, "foamSlap"], [12, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [7, "foamSlap"], [12, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
     "catchRate": 120, "xpYield": 90, "evolves": { "level": 12, "into": "mosshorn" },
     "entry": "The sprout on its head leans toward the nearest puddle.",
     "habitat": "Seen now and then on Fernway Route."
   },
   "mosshorn": {
     "name": "Mosshorn", "type": "moss", "base": { "hp": 80, "atk": 70, "def": 72, "spd": 55 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [7, "foamSlap"], [12, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [7, "foamSlap"], [12, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
     "catchRate": 60, "xpYield": 195,
     "entry": "Old moss on its horns shows which way it likes to sleep.",
     "habitat": "Grows from a smaller critter."
   },
   "pipwing": {
     "name": "Pipwing", "type": "gale", "base": { "hp": 40, "atk": 44, "def": 38, "spd": 68 },
-    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "dustWhirl"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "dustWhirl"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
     "catchRate": 200, "xpYield": 75, "evolves": { "level": 11, "into": "galecrest" },
     "entry": "A quick little flier that chirps at anyone on the path.",
     "habitat": "Common on Fernway Route."
   },
   "galecrest": {
     "name": "Galecrest", "type": "gale", "base": { "hp": 62, "atk": 68, "def": 54, "spd": 90 },
-    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "dustWhirl"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "learnset": [[1, "draftPeck"], [3, "burrToss"], [5, "dustWhirl"], [7, "breezeKick"], [12, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
     "catchRate": 90, "xpYield": 180,
     "entry": "It rides high winds for days and rarely lands.",
     "habitat": "Grows from a smaller critter."
   },
   "lanterlo": {
     "name": "Lanterlo", "type": "ember", "base": { "hp": 58, "atk": 62, "def": 60, "spd": 66 },
-    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "breezeKick"], [18, "kilnRush"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "cinderFlick"], [7, "sootPuff"], [12, "breezeKick"], [18, "kilnRush"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
     "catchRate": 45, "xpYield": 210,
     "entry": "A rare drifting light. Few Keepers have seen it twice.",
     "habitat": "Rarely glimpsed on Fernway Route."
   },
   "tidecap": {
     "name": "Tidecap", "type": "brine", "base": { "hp": 50, "atk": 45, "def": 70, "spd": 30 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
     "catchRate": 160, "xpYield": 100, "evolves": { "level": 18, "into": "bulwhelk" },
     "entry": "It clamps to a rock at low tide and naps under its own roof.",
     "habitat": "Said to cling to rocks along Marram Path."
   },
   "bulwhelk": {
     "name": "Bulwhelk", "type": "brine", "base": { "hp": 75, "atk": 68, "def": 100, "spd": 38 },
-    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [30, "floodCrest"]],
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "sprayJab"], [9, "foamSlap"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
     "catchRate": 65, "xpYield": 210,
     "entry": "Its shell turns whole waves aside. Small critters shelter behind it.",
     "habitat": "Grows from a smaller critter."
   },
   "sedgit": {
     "name": "Sedgit", "type": "moss", "base": { "hp": 45, "atk": 52, "def": 42, "spd": 62 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
     "catchRate": 150, "xpYield": 100, "evolves": { "level": 18, "into": "rushstilt" },
     "entry": "A bundle of reeds that got up and walked. It rustles when shy.",
     "habitat": "Said to wade the reed beds of Marram Path."
   },
   "rushstilt": {
     "name": "Rushstilt", "type": "moss", "base": { "hp": 66, "atk": 76, "def": 58, "spd": 84 },
-    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [30, "canopyFall"]],
+    "learnset": [[1, "burrToss"], [3, "saltSpit"], [5, "podPop"], [8, "frondLash"], [14, "rootClamp"], [20, "elderBloom"], [24, "briarCoil"], [27, "brackenClutch"], [30, "canopyFall"], [36, "cairnTopple"]],
     "catchRate": 65, "xpYield": 210,
     "entry": "It strides over deep water on four long legs without a splash.",
     "habitat": "Grows from a smaller critter."
   },
   "whiffet": {
     "name": "Whiffet", "type": "gale", "base": { "hp": 52, "atk": 50, "def": 40, "spd": 56 },
-    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
     "catchRate": 170, "xpYield": 90, "evolves": { "level": 18, "into": "billowyrm" },
     "entry": "It fills with air and bobs along. Fishers read the wind by it.",
     "habitat": "Said to drift on the breeze over Marram Path."
   },
   "billowyrm": {
     "name": "Billowyrm", "type": "gale", "base": { "hp": 84, "atk": 72, "def": 56, "spd": 70 },
-    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [30, "roaringGyre"]],
+    "learnset": [[1, "draftPeck"], [3, "saltSpit"], [5, "dustWhirl"], [8, "breezeKick"], [14, "squallDive"], [20, "cycloneBeak"], [24, "updraftRam"], [27, "cragWhistle"], [30, "roaringGyre"], [36, "summitShear"]],
     "catchRate": 70, "xpYield": 205,
     "entry": "It swallows a gale and ripples across the sky like a banner.",
     "habitat": "Grows from a smaller critter."
   },
   "flintling": {
     "name": "Flintling", "type": "ember", "base": { "hp": 48, "atk": 58, "def": 62, "spd": 34 },
-    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
     "catchRate": 140, "xpYield": 105, "evolves": { "level": 18, "into": "flintmail" },
     "entry": "It tunnels all day. The stones on its back click out sparks.",
     "habitat": "Said to dig in the banks of Marram Path."
   },
   "flintmail": {
     "name": "Flintmail", "type": "ember", "base": { "hp": 68, "atk": 84, "def": 92, "spd": 40 },
-    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [30, "forgeBurst"]],
+    "learnset": [[1, "coalNip"], [3, "burrToss"], [5, "cinderFlick"], [9, "sootPuff"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
     "catchRate": 60, "xpYield": 220,
     "entry": "Plates of struck stone cover it. At night its digging glitters.",
     "habitat": "Grows from a smaller critter."
   },
   "glimbuoy": {
     "name": "Glimbuoy", "type": "brine", "base": { "hp": 66, "atk": 60, "def": 68, "spd": 56 },
-    "learnset": [[1, "saltSpit"], [3, "draftPeck"], [5, "sprayJab"], [7, "foamSlap"], [12, "breezeKick"], [18, "undertow"], [24, "reefGrind"], [30, "floodCrest"]],
+    "learnset": [[1, "saltSpit"], [3, "draftPeck"], [5, "sprayJab"], [7, "foamSlap"], [12, "breezeKick"], [18, "undertow"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
     "catchRate": 45, "xpYield": 210,
     "entry": "A glass float that woke up. Its light is said to guide boats home.",
     "habitat": "Rarely glimpsed bobbing off Marram Path."

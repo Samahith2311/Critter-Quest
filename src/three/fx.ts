@@ -36,12 +36,27 @@ const GEOMETRY = {
   ball: new THREE.IcosahedronGeometry(0.3, 1),
   ring: new THREE.TorusGeometry(1, 0.06, 6, 24),
   puff: new THREE.IcosahedronGeometry(0.08, 0),
+  // Aimed shapes point along z, which `lookAt` turns to the target.
+  jaw: new THREE.TorusGeometry(0.42, 0.1, 5, 8, Math.PI).rotateX(-Math.PI / 2), // half a ring lying flat, open in front
+  rivet: new THREE.CylinderGeometry(0.15, 0.07, 0.36, 6).rotateX(Math.PI / 2),
+  pebble: new THREE.IcosahedronGeometry(0.24, 0).scale(1, 0.45, 1),
+  wave: new THREE.TorusGeometry(0.7, 0.14, 5, 12, Math.PI), // an upright arch
+  plank: new THREE.BoxGeometry(1.1, 0.16, 0.28),
+  stone: new THREE.DodecahedronGeometry(0.34, 0),
+  vane: new THREE.ExtrudeGeometry(
+    new THREE.Shape(Array.from({ length: 8 }, (_, i) => {
+      const [angle, reach] = [(i / 8) * Math.PI * 2, i % 2 ? 0.12 : 0.55];
+      return new THREE.Vector2(Math.cos(angle) * reach, Math.sin(angle) * reach);
+    })),
+    { depth: 0.06, bevelEnabled: false },
+  ),
+  crescent: new THREE.TorusGeometry(0.6, 0.06, 4, 12, Math.PI).rotateX(Math.PI / 2), // its curved edge leads
 };
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 type Shade = 'base' | 'light' | 'dark';
 type Trail = 'sparks' | 'smoke' | 'bubbles' | 'leaves' | 'wind' | 'none';
-type Impact = 'burst' | 'puff' | 'splash' | 'roots' | 'petals' | 'cyclone' | 'pillar';
+type Impact = 'burst' | 'puff' | 'splash' | 'roots' | 'petals' | 'cyclone' | 'pillar' | 'melt' | 'flood' | 'rubble' | 'echo' | 'shear';
 
 /** How one move looks: the shot (its shape, size, colour, flight), what it leaves behind, and how it lands. */
 interface Look {
@@ -50,10 +65,15 @@ interface Look {
   shade: Shade;
   ms: number;
   arc: number; // how high the shot curves, in units
-  count?: number; // a volley, 110 ms apart
+  count?: number; // a volley, one shot after another
+  gap?: number; // ms between the shots of a volley; 110 when left out
+  form?: 'around' | 'abreast'; // the shots fly together: in from all round the target, or side by side
   above?: boolean; // drops onto the target from overhead
   low?: boolean; // runs along the ground
   aim?: boolean; // points along its path instead of tumbling
+  flat?: boolean; // spins level, like a disc
+  skips?: number; // how many hops the arc is cut into, each lower than the last
+  swell?: number; // how many times its size it has grown to by the end
   trail: Trail;
   impact: Impact;
 }
@@ -96,6 +116,22 @@ export const LOOKS: Record<string, Look> = {
   dustWhirl: { shot: 'puff', size: 2.5, shade: 'base', ms: 240, arc: 0.3, count: 3, trail: 'wind', impact: 'puff' },
   updraftRam: { shot: 'dart', size: 1.7, shade: 'light', ms: 300, arc: -0.8, aim: true, trail: 'wind', impact: 'pillar' },
   roaringGyre: { shot: 'ring', size: 1.6, shade: 'dark', ms: 540, arc: 0, count: 3, trail: 'wind', impact: 'cyclone' },
+  // Steady, sure and mighty moves. Ember, from the forge: tongs that snap shut, a row of rivets, and a pour of molten metal.
+  tongPinch: { shot: 'jaw', size: 1.2, shade: 'light', ms: 300, arc: 0, count: 2, form: 'around', aim: true, trail: 'sparks', impact: 'burst' },
+  rivetVolley: { shot: 'rivet', size: 1.2, shade: 'light', ms: 170, arc: 0, count: 5, gap: 80, aim: true, trail: 'sparks', impact: 'burst' },
+  cruciblePour: { shot: 'drop', size: 3, shade: 'light', ms: 420, arc: 0, count: 7, gap: 55, above: true, trail: 'sparks', impact: 'melt' },
+  // Brine, from the river: a pebble skipping over the water, arches of water let out of a gate, and a falling weir.
+  pebbleSkim: { shot: 'pebble', size: 1.2, shade: 'dark', ms: 540, arc: 1, low: true, skips: 3, trail: 'bubbles', impact: 'splash' },
+  sluiceSurge: { shot: 'wave', size: 1.1, shade: 'base', ms: 380, arc: 0, count: 4, gap: 90, low: true, aim: true, trail: 'bubbles', impact: 'splash' },
+  weirBreak: { shot: 'plank', size: 1.3, shade: 'dark', ms: 460, arc: 0, count: 5, gap: 70, above: true, trail: 'bubbles', impact: 'flood' },
+  // Moss, from the moor: three thorns in a row, bracken closing in all round, and a tumbling cairn.
+  thistleRake: { shot: 'dart', size: 1, shade: 'dark', ms: 270, arc: 0.4, count: 3, form: 'abreast', aim: true, trail: 'leaves', impact: 'burst' },
+  brackenClutch: { shot: 'blade', size: 1.4, shade: 'dark', ms: 360, arc: 0.6, count: 6, form: 'around', aim: true, trail: 'leaves', impact: 'roots' },
+  cairnTopple: { shot: 'stone', size: 1.3, shade: 'dark', ms: 500, arc: 0, count: 4, gap: 120, above: true, trail: 'none', impact: 'rubble' },
+  // Gale, from the peaks: a whirling weathervane, a note that widens as it travels, and blades of wind from above.
+  vaneSpin: { shot: 'vane', size: 1.3, shade: 'base', ms: 360, arc: 0.2, flat: true, trail: 'wind', impact: 'burst' },
+  cragWhistle: { shot: 'ring', size: 0.25, shade: 'light', ms: 380, arc: 0, count: 4, aim: true, swell: 3.5, trail: 'none', impact: 'echo' },
+  summitShear: { shot: 'crescent', size: 1.8, shade: 'light', ms: 340, arc: 0, count: 3, gap: 130, above: true, aim: true, trail: 'wind', impact: 'shear' },
   plain: { shot: 'cube', size: 2, shade: 'base', ms: 260, arc: 0.6, trail: 'none', impact: 'burst' },
 };
 
@@ -211,21 +247,33 @@ export class Effects {
   shoot(move: string, type: TypeId | null, from: THREE.Vector3, to: THREE.Vector3, onHit: () => void): void {
     const look = LOOKS[move] ?? LOOKS.plain;
     const count = look.count ?? 1;
+    const ahead = to.clone().sub(from).setY(0).normalize();
+    const across = new THREE.Vector3(-ahead.z, 0, ahead.x);
     for (let i = 0; i < count; i++) {
       const start = from.clone();
       const end = to.clone();
       if (look.above) start.set(to.x - 0.6, to.y + 5, to.z + 0.4);
       if (look.low) start.y = end.y = 0.45;
-      if (count > 1) end.add(new THREE.Vector3(rand(-0.3, 0.3), rand(-0.2, 0.3), rand(-0.3, 0.3)));
+      if (look.form === 'around') {
+        const angle = (i / count) * Math.PI * 2; // the first comes from the side, so a pair pinches
+        const out = across.clone().multiplyScalar(Math.cos(angle)).addScaledVector(ahead, Math.sin(angle));
+        start.copy(to).addScaledVector(out, 2.6);
+        end.addScaledVector(out, 0.35);
+      } else if (look.form === 'abreast') {
+        const lane = (i - (count - 1) / 2) * 0.55;
+        start.addScaledVector(across, lane);
+        end.addScaledVector(across, lane);
+      } else if (count > 1) end.add(new THREE.Vector3(rand(-0.3, 0.3), rand(-0.2, 0.3), rand(-0.3, 0.3)));
       let mesh: THREE.Mesh | undefined;
       if (look.shot !== 'none') {
         mesh = new THREE.Mesh(GEOMETRY[look.shot], material(tone(type)[look.shade]));
         mesh.scale.setScalar(look.size);
-        if (look.low) mesh.rotation.x = Math.PI / 2;
+        if (look.low || look.flat) mesh.rotation.x = Math.PI / 2;
         mesh.visible = false;
         this.group.add(mesh);
       }
-      this.shots.push({ mesh, look, from: start, to: end, time: -i * 110, type, onHit: i === count - 1 ? onHit : undefined, trail: 0 });
+      const time = look.form ? 0 : -i * (look.gap ?? 110);
+      this.shots.push({ mesh, look, from: start, to: end, time, type, onHit: i === count - 1 ? onHit : undefined, trail: 0 });
     }
   }
 
@@ -286,6 +334,52 @@ export class Effects {
         }
         this.ring(ground, 0xffd34a, 2.2 * power);
         return this.burst(at, type, power, big);
+      case 'melt': // glowing metal spatters up while the pool spreads and steams
+        for (let i = 0; i < 20 * power; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const p = this.particle(GEOMETRY.drop, [0xffd34a, c.light, c.base][i % 3], ground, 1, rand(1.6, 3));
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(0.6, 2), rand(2.5, 5), Math.sin(angle) * rand(0.6, 2)), gravity: 9, life: rand(0.6, 0.9) });
+        }
+        for (let i = 0; i < 8; i++) {
+          const p = this.particle(GEOMETRY.ball, 0x4a4048, new THREE.Vector3(at.x + rand(-0.8, 0.8), ground.y, at.z + rand(-0.8, 0.8)), 1, rand(0.7, 1.1));
+          this.add(p, { velocity: new THREE.Vector3(0, rand(1, 2), 0), life: rand(0.8, 1.2), grow: 1 });
+        }
+        for (const [color, size] of [[c.base, 2.6], [c.light, 1.8], [0xffd34a, 1]]) this.ring(ground, color, size * power);
+        return;
+      case 'flood': // the water rushes outward along the ground, carrying broken planks
+        for (let i = 0; i < 30 * power; i++) {
+          const angle = (i / 30) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.drop, [c.light, 0xffffff, c.base][i % 3], ground, 1, big * 1.6);
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(2.5, 4), rand(1, 2.4), Math.sin(angle) * rand(2.5, 4)), gravity: 5, life: rand(0.7, 1) });
+        }
+        for (let i = 0; i < 5; i++) {
+          const angle = (i / 5) * Math.PI * 2 + rand(0, 1);
+          const p = this.particle(GEOMETRY.plank, c.dark, at, 1, 0.7);
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * 2, rand(2, 3.5), Math.sin(angle) * 2), gravity: 8, life: 0.9, spin: new THREE.Vector3(rand(-6, 6), rand(-6, 6), 0) });
+        }
+        this.ring(ground, c.light, 1.6 * power);
+        this.ring(ground, c.base, 2.8 * power);
+        return;
+      case 'rubble': // stones bounce off in a cloud of dust
+        for (let i = 0; i < 14 * power; i++) {
+          const angle = (i / 14) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.stone, [c.dark, 0x8a8f86, c.base][i % 3], at, 1, rand(0.5, 1));
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(1.2, 2.6), rand(2, 4.5), Math.sin(angle) * rand(1.2, 2.6)), gravity: 10, life: rand(0.8, 1.1), spin: new THREE.Vector3(rand(-7, 7), rand(-7, 7), 0) });
+        }
+        this.dust(ground, 0xb9b3a2, 12);
+        return this.burst(at, type, 0.5 * power, big);
+      case 'echo': // the note rings on in a stack of circles
+        for (let i = 0; i < 4; i++) this.ring(new THREE.Vector3(at.x, ground.y + i * 0.45, at.z), i % 2 ? c.base : c.light, (2.4 - i * 0.45) * power);
+        return this.burst(at, type, 0.7 * power, big);
+      case 'shear': // long streaks fly straight out from the cut
+        for (let i = 0; i < 20 * power; i++) {
+          const angle = (i / 20) * Math.PI * 2;
+          const p = this.particle(GEOMETRY.streak, i % 2 ? c.light : 0xffffff, new THREE.Vector3(at.x, at.y + rand(-0.3, 0.4), at.z), 1, big * 1.6);
+          p.rotation.y = -angle; // the streak is long along x
+          this.add(p, { velocity: new THREE.Vector3(Math.cos(angle) * rand(4, 6.5), 0, Math.sin(angle) * rand(4, 6.5)), life: rand(0.4, 0.6) });
+        }
+        this.ring(at, c.light, 2.6 * power);
+        return this.burst(at, type, 0.6 * power, big);
     }
   }
 
@@ -327,16 +421,19 @@ export class Effects {
       const { look } = shot;
       const k = Math.min(1, shot.time / look.ms);
       at.lerpVectors(shot.from, shot.to, look.above ? k * k : k);
-      at.y += Math.sin(k * Math.PI) * look.arc;
+      if (look.skips) at.y += Math.abs(Math.sin(k * Math.PI * look.skips)) * look.arc * (1 - k * 0.7);
+      else at.y += Math.sin(k * Math.PI) * look.arc;
       if (shot.mesh) {
         shot.mesh.visible = true;
         shot.mesh.position.copy(at);
-        if (look.aim) shot.mesh.lookAt(shot.to);
-        if (!look.aim && !look.low) {
+        if (look.swell) shot.mesh.scale.setScalar(look.size * (1 + (look.swell - 1) * k));
+        if (look.aim) {
+          shot.mesh.lookAt(shot.to);
+        } else if (look.low || look.flat) {
+          shot.mesh.rotation.z += dt * 12;
+        } else {
           shot.mesh.rotation.x += dt * 9;
           shot.mesh.rotation.y += dt * 11;
-        } else if (look.low) {
-          shot.mesh.rotation.z += dt * 12;
         }
       }
       shot.trail -= dt;

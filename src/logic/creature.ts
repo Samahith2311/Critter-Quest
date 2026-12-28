@@ -16,7 +16,7 @@ export interface Species {
   habitat: string; // Field Guide hint for a creature not met yet
 }
 /** The fallback move has no type (always neutral) and never runs out. */
-export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number }
+export interface Move { name: string; type?: TypeId; power: number; accuracy: number; uses?: number; about: string }
 /** An item catches (`catchBonus`), heals a standing creature (`heal` HP) or wakes a fainted one (`revive`, a share of its HP). */
 export interface Item { name: string; price: number; heal?: number; catchBonus?: number; revive?: number }
 

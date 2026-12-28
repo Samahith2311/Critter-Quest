@@ -160,11 +160,11 @@ const newPlayer = (...ids: string[]): Player => ({
 });
 
 describe('data', () => {
-  it('has 18 creatures, 4 types and 28 moves', () => {
+  it('has 18 creatures, 4 types and 40 moves', () => {
     expect(Object.keys(SPECIES)).toHaveLength(18);
     expect(Object.keys(TYPES)).toHaveLength(4);
     const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
-    expect(typed).toHaveLength(28);
+    expect(typed).toHaveLength(40);
     for (const [id, move] of typed) {
       expect(TYPES[move.type!], id).toBeDefined();
       expect(move.uses, id).toBeGreaterThan(0);
@@ -186,25 +186,69 @@ describe('data', () => {
 
   it('gives each type a light, a heavy and a finisher move among its new ones', () => {
     for (const [type, names] of Object.entries(NEW_MOVES)) {
-      names.forEach((name, tier) => expect(MOVES[idOf(name)], name).toEqual({ name, type, ...TIERS[tier] }));
+      names.forEach((name, tier) => expect(MOVES[idOf(name)], name).toMatchObject({ name, type, ...TIERS[tier] }));
     }
   });
 
-  it('makes a stronger move of a type no more accurate and no longer lasting', () => {
+  const FORGE_MOVES: Record<string, [string, string, string]> = {
+    ember: ['Tong Pinch', 'Rivet Volley', 'Crucible Pour'],
+    brine: ['Pebble Skim', 'Sluice Surge', 'Weir Break'],
+    moss: ['Thistle Rake', 'Bracken Clutch', 'Cairn Topple'],
+    gale: ['Vane Spin', 'Crag Whistle', 'Summit Shear'],
+  };
+  const FORGE_TIERS = [{ power: 55, accuracy: 100, uses: 18 }, { power: 70, accuracy: 100, uses: 6 }, { power: 120, accuracy: 70, uses: 3 }];
+
+  it('gives each type a steady, a sure and a mighty move from Expansion 2', () => {
+    for (const [type, names] of Object.entries(FORGE_MOVES)) {
+      names.forEach((name, tier) => expect(MOVES[idOf(name)], name).toMatchObject({ name, type, ...FORGE_TIERS[tier] }));
+    }
+  });
+
+  // The steady and sure moves never miss, but run out sooner than the moves around them. So the rule is no longer that
+  // every stronger move is less accurate, but that no move beats another of its type in every way.
+  it('makes a stronger move of a type pay for it, in accuracy or in uses', () => {
     for (const type of Object.keys(TYPES)) {
-      const moves = Object.values(MOVES).filter((m) => m.type === type).sort((a, b) => a.power - b.power);
-      expect(moves, type).toHaveLength(7);
-      for (let i = 1; i < moves.length; i++) {
-        expect(moves[i].accuracy, moves[i].name).toBeLessThanOrEqual(moves[i - 1].accuracy);
-        expect(moves[i].uses!, moves[i].name).toBeLessThanOrEqual(moves[i - 1].uses!);
+      const moves = Object.values(MOVES).filter((m) => m.type === type);
+      expect(moves, type).toHaveLength(10);
+      for (const strong of moves) {
+        for (const weak of moves.filter((m) => m.power < strong.power)) {
+          expect(strong.accuracy < weak.accuracy || strong.uses! < weak.uses!, `${strong.name} over ${weak.name}`).toBe(true);
+        }
       }
     }
   });
 
-  it('teaches every creature the heavy and finisher moves of its type at 24 and 30', () => {
+  it('describes every move in a short sentence of its own', () => {
+    for (const { name, about } of Object.values(MOVES)) {
+      expect(about, name).toMatch(/^[A-Z].{8,46}\.$/);
+    }
+    expect(new Set(Object.values(MOVES).map((m) => m.about)).size).toBe(Object.keys(MOVES).length);
+  });
+
+  it('misses 30% of the time with each of the finishers, old and new', () => {
+    for (const type of Object.keys(TYPES)) {
+      for (const move of [NEW_MOVES[type][2], FORGE_MOVES[type][2]].map(idOf)) {
+        const used = (roll: number) => {
+          const player = newPlayer('kindlet');
+          player.party[0].moves = [move];
+          player.party[0].uses = { [move]: 1 };
+          const foe = createCreature('mossop', 8);
+          const log = takeTurn(startBattle(player, foe), { kind: 'move', move }, () => roll);
+          expect(player.party[0].uses[move], move).toBe(0); // a miss spends the use as well
+          return log[1].text;
+        };
+        expect(used(0.29), move).toBe('It misses!');
+        expect(used(0.31), move).not.toBe('It misses!');
+      }
+    }
+  });
+
+  it('teaches every creature the four strongest moves of its type at 24, 27, 30 and 36', () => {
     for (const id of Object.keys(SPECIES)) {
       const [, heavy, finisher] = NEW_MOVES[SPECIES[id].type];
-      expect(SPECIES[id].learnset.slice(-2), id).toEqual([[24, idOf(heavy)], [30, idOf(finisher)]]);
+      const [, sure, mighty] = FORGE_MOVES[SPECIES[id].type];
+      expect(SPECIES[id].learnset.slice(-4), id)
+        .toEqual([[24, idOf(heavy)], [27, idOf(sure)], [30, idOf(finisher)], [36, idOf(mighty)]]);
     }
   });
 
@@ -216,15 +260,17 @@ describe('data', () => {
     }
   });
 
-  it('leaves no move unlearnable', () => {
+  it('leaves no move unlearnable, but for the steady moves, which wait for the creatures of phases A3 and A4', () => {
     const taught = new Set(Object.values(SPECIES).flatMap((s) => s.learnset.map(([, move]) => move)));
-    expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual([]);
+    const steady = Object.values(FORGE_MOVES).map(([name]) => idOf(name));
+    expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual(steady);
   });
 
   it('puts the new powers through the damage formula', () => {
     // Level 30, Attack 50 into Defense 40, same type, strong against, top roll.
     const hit = (power: number) => damage(30, 1, power, 50, 40, 1.5, 2, 255);
     expect([hit(40), hit(75), hit(100)]).toEqual([48, 84, 111]);
+    expect([hit(55), hit(70), hit(120)]).toEqual([63, 79, 132]);
   });
 
   it('only refers to things that exist, with names that fit the menus', () => {

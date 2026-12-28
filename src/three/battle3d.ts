@@ -582,7 +582,7 @@ export class Battle3D {
         const left = move.uses ? `${mine.uses[id]}/${move.uses}` : '';
         return {
           label: move.name, sub: left, type: move.type ?? null, disabled: !usable.includes(id),
-          detail: [`Type: ${move.type ?? 'plain'}`, `Power: ${move.power}`, `Accuracy: ${move.accuracy}%`, `Uses: ${left || 'no limit'}`],
+          detail: [`Type: ${move.type ?? 'plain'}`, `Power: ${move.power}`, `Accuracy: ${move.accuracy}%`, `Uses: ${left || 'no limit'}`, move.about],
         };
       }),
       onPick: (i) => {
