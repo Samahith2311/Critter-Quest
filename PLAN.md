@@ -178,7 +178,7 @@ No franchise clash found for the rest. Minor overlaps that are kept: Tidecap (a 
 - **Other people:** Woodcutter Osk (the road gate), Hollis (floats), Old Pennock (creature kinds), Mab (sealed note).
 - **Screens:** Badges, Way Chart, Tasks.
 
-## Expansion 2 (proposed 2026-12-28, not approved yet)
+## Expansion 2 (approved 2026-12-28)
 
 Targets: 3 towns, 3 routes, 3 Trial Halls, 27 creatures (3 starters, 9 new), 4 types, 40 moves (12 new), 7 items (2 new). Every rule in `CLAUDE.md` still applies.
 
@@ -202,7 +202,7 @@ East of Driftquay the road leaves the sea and climbs. **Heather Climb** is a pur
 - **New creatures must grow later than level 18.** The new grass holds levels 20-23, where a creature that grows at 18 would never be met in its first form.
 - **The glow under water is a fixed blue,** so channels of molten metal need a colour in the theme.
 
-### Decisions (proposed)
+### Decisions (approved)
 
 1. **Third hall type:** Ember, with Brine as the answer. Heather Climb's most common creature is Brine, and Marram Path already has Tidecap, so every starter can bring an answer. A villager by the hall says so. The type chart does not change. The other choice is a Moss hall, which Ember and Gale answer: then each starter has one easy hall (Brine at Gale, Moss at Brine, Ember at Moss), but the forge theme goes.
 2. **Ending:** it moves to the Anvil Badge. Leader Oriel then gets a short celebration in the world, as Fenn does, with the words "The road east of Driftquay will open for you."
@@ -217,7 +217,7 @@ East of Driftquay the road leaves the sea and climbs. **Heather Climb** is a pur
 Version 3 arrives first, in phase A1, before any content changes.
 
 - **Why a new version:** the fields already fit, since `badges`, `visited`, `rematched` and `quests` are lists. But a version 2 game that opens a newer save would drop the creatures, moves and badges it does not know without a word, for example in a tab left open during an update. With version 3 it refuses the save and leaves it alone.
-- **Migration:** a version 2 save loads as it is. Version 1 still loads. A save older than version 3 with the Anchor Badge brings the one message of decision 4; once saved again it is version 3 and the message is gone. No new field is needed.
+- **Migration:** a version 2 save loads as it is. Version 1 still loads. One field is new: `told`, the ids of the one-time messages already shown (`news.ts`), empty when missing or damaged. A save with the Anchor Badge that has not been told brings the one message of decision 4; saving again keeps the mark. The first plan went by the version number alone, but then a game saved between A1 and B1 would already be version 3 and never get the message.
 - **`floats` keeps its name** and holds the ids of all things picked up, so old quest progress stays.
 - **Fixtures first:** before any code changes, play the current game to two states with the dev hooks, save from its own menu, and keep the files in `src/logic/fixtures/`. Never regenerate them.
   - `save-v2-finished.json`: both badges, a grown team above level 30 with some uses spent, creatures in storage, some rematches won and some open, one quest done, one half done, one not begun. It stands in Driftquay at (14, 8), where Hask will stand after the Anchor Badge.
@@ -226,7 +226,7 @@ Version 3 arrives first, in phase A1, before any content changes.
 
 ### Phases
 
-**A1. Save version 3.** Capture the two fixtures and commit them alone. Then add version 3, the message, and the split of `FINAL_BADGE` into the ending badge and the rematch badge, both still the Anchor Badge. No new content. The message is written here but switched on in B1, when the road exists.
+**A1. Save version 3 (done).** Captured the two fixtures and committed them alone. Then added version 3, the message, and the split of `FINAL_BADGE` into `ENDING_BADGE` and `REMATCH_BADGE`, both still the Anchor Badge. No new content. The message is written but off until B1, when the road exists.
 Tests: those under Saves, except the tiles Hask takes (B1). The ending and the rematches behave as before.
 Play-test: CONTINUE with your own save; team, badges, tasks and rematches are unchanged. Save, reload and check again.
 
@@ -250,7 +250,7 @@ Play-test: see each at `/?gallery`, in both quality settings.
 Tests: 27 species, 12 lines, the rare one as strong and as hard to catch as the other two rare ones.
 Play-test: the gallery again, then scroll the whole Field Guide on a laptop and a phone.
 
-**B1. Heather Climb.** Open the east end of Driftquay's cross street behind Hask, and give Hask an outfit. Add the route: it enters at the west edge, low, and climbs north. Wild levels 20-23, the rare one 23-24: Beckling 28%, Cairnip 25%, Swivane 24%, Huffkin 20%, Crooklume 3%. Keepers Brindle, Fallow and Heddle, levels 21-24. Moorland theme: heather for tall grass, dark pines, grey scree. The top of the road is closed by fallen rock until B2. Existing songs and the meadow arena for now. Switch on the message for old saves. The Way Chart gets the road.
+**B1. Heather Climb.** Open the east end of Driftquay's cross street behind Hask, and give Hask an outfit. Add the route: it enters at the west edge, low, and climbs north. Wild levels 20-23, the rare one 23-24: Beckling 28%, Cairnip 25%, Swivane 24%, Huffkin 20%, Crooklume 3%. Keepers Brindle, Fallow and Heddle, levels 21-24. Moorland theme: heather for tall grass, dark pines, grey scree. The top of the road is closed by fallen rock until B2. Existing songs and the meadow arena for now. Switch on the message for old saves (`on` in `news.ts`), and mark it as told for a player who wins the Anchor Badge from then on, who hears of the road at once. The Way Chart gets the road.
 Tests: the gate before and after the Anchor Badge, ways both ways, everything reachable, the wild table and habitat hints, Hask's two tiles in old saves, and that every map has its own entry for theme, song and arena.
 Play-test: without the Anchor Badge the road is closed; with it, walk up, battle, catch, and lose once. Check the frame rate after several map changes in both quality settings.
 
@@ -291,7 +291,7 @@ Play-test: a full run from New Game to the ending on a laptop and a phone, then 
 - **The Field Guide and the gallery** grow from 18 creatures to 27. A4 checks how fast both open on a phone.
 - **Six places on the Way Chart** may not fit a short, wide phone. B2 shrinks the route labels first.
 
-### Names (proposed)
+### Names (approved)
 
 #### Online check (2026-12-28)
 
