@@ -79,7 +79,7 @@ export const THEMES: Record<string, AreaTheme> = {
     ground: 0x8f9c58, groundAlt: 0x848f50, path: 0xbfa98a, tallGrass: 0x75507e, water: 0x4a9cc4,
     wall: 0x7b7f8a, roof: 0x5c5f69, trim: 0x6e4527, mat: 0x7a58b8, prop: 'pillar',
     blades: [0x9a58ac, 0xc98ad2], leaves: [0x24563e, 0x33704c], pines: true,
-    flowers: [0xb678c4, 0xd9b2de, 0xa8a39a, 0x8d8f96], skirt: 0x5f6b3e,
+    flowers: [0xb678c4, 0xd9b2de, 0xa8a39a, 0x8d8f96], skirt: 0x7a8850,
   },
 };
 
