@@ -35,6 +35,9 @@ function creatureRow(c: Creature, lead = false, compact = false): HTMLButtonElem
   return row;
 }
 
+/** The Field Guide stands three tiles across, or two where three would cut the longest names (as in screens.css). */
+const guideColumns = (): number => ((document.getElementById('screens')?.clientWidth ?? window.innerWidth) <= 480 ? 2 : 3);
+
 /** The menu has ten entries: on a narrow or short game area they stand in two columns (as in screens.css). */
 const compactMenu = (): boolean => {
   const area = document.getElementById('screens');
@@ -326,7 +329,9 @@ export class GuideScreen implements Screen {
     });
     body.append(grid, this.detail, el('p', 's-hint', 'Arrows: look · X: back'));
     this.nav = new Nav({
-      columns: 3,
+      get columns() {
+        return guideColumns();
+      },
       onPick: () => playBlip(),
       onBack: () => {
         playBlip();

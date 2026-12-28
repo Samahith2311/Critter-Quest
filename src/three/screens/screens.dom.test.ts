@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { input } from '../../input';
 import { createCreature, player, resetPlayer, SPECIES } from '../../logic/creature';
 import v2Finished from '../../logic/fixtures/save-v2-finished.json';
 import { NEWS } from '../../logic/news';
@@ -235,6 +236,19 @@ describe('Field Guide screen', () => {
     const guide = mount(new GuideScreen(fakeHost(), vi.fn()));
     expect(tiles(guide.root)).toHaveLength(22);
     expect(note(guide.root)).toBe('Seen 0 · Caught 0 of 22');
+  });
+
+  it.each([[1280, 3], [335, 2]])('in a game area %i wide, the down arrow goes one row of %i on', (width, columns) => {
+    const area = document.createElement('div');
+    area.id = 'screens';
+    Object.defineProperty(area, 'clientWidth', { value: width });
+    const guide = new GuideScreen(fakeHost(), vi.fn());
+    area.append(guide.root);
+    document.body.replaceChildren(area);
+    input.press('ArrowDown', 'down');
+    guide.update();
+    input.releaseAll();
+    expect(tiles(guide.root).findIndex((tile) => tile.classList.contains('sel'))).toBe(columns);
   });
 
   it('hints where an unmet creature lives, and reads out the entry once it is caught', () => {
