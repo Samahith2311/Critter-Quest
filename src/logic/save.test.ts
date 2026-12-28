@@ -529,6 +529,50 @@ describe('version 2 saves from the finished two-town game', () => {
   });
 });
 
+describe('saves with the moves and items of Expansion 2', () => {
+  /** The finished save, whose Bonfang has learned Crucible Pour since and whose bag holds the two new items. */
+  const later = (change: (player: any) => void = () => undefined) => {
+    const saved = structuredClone({ ...v2Finished, version: 3 }) as any;
+    const [lead] = saved.player.party;
+    lead.moves[0] = 'cruciblePour';
+    lead.uses = { pyreCrash: 8, slagHurl: 10, forgeBurst: 1, cruciblePour: 2 };
+    Object.assign(saved.player.bag, { rivetedSnare: 4, kettleTonic: 1 });
+    change(saved.player);
+    return readSave(holding(saved))?.player;
+  };
+
+  it('keeps them', () => {
+    const player = later()!;
+    expect(player.party[0].moves).toEqual(['cruciblePour', 'pyreCrash', 'slagHurl', 'forgeBurst']);
+    expect(player.party[0].uses.cruciblePour).toBe(2);
+    expect(player.bag).toEqual({ ...v2Finished.player.bag, rivetedSnare: 4, kettleTonic: 1 });
+  });
+
+  it('drops an unknown move or item and keeps the new ones beside it', () => {
+    const player = later((p) => {
+      p.party[0].moves[3] = 'moonBeam';
+      p.party[0].uses.moonBeam = 'lots'; // nothing about an unknown move is looked at
+      Object.assign(p.bag, { goldSnare: -5, toString: 1 });
+    })!;
+    expect(player.party[0].moves).toEqual(['cruciblePour', 'pyreCrash', 'slagHurl']);
+    expect(player.party[0].uses).toEqual({ cruciblePour: 2, pyreCrash: 8, slagHurl: 10 });
+    expect(player.bag).toEqual({ ...v2Finished.player.bag, rivetedSnare: 4, kettleTonic: 1 });
+    expect(player.party).toHaveLength(v2Finished.player.party.length);
+    expect(player.storage).toHaveLength(v2Finished.player.storage.length);
+    expect(player.money).toBe(v2Finished.player.money);
+  });
+
+  it('brings too many uses of a new move down to its three', () => {
+    expect(later((p) => (p.party[0].uses.cruciblePour = 40))!.party[0].uses.cruciblePour).toBe(3);
+  });
+
+  it('teaches nothing to a creature already past the level', () => {
+    const { player } = readSave(holding(v2Finished))!;
+    expect(player.party[1]).toMatchObject({ species: 'rushstilt', level: 43 });
+    expect(player.party[1].moves).toEqual(v2Finished.player.party[1].moves);
+  });
+});
+
 describe('the new save fields', () => {
   it('are kept through a save and load', () => {
     expect(reload((s) => Object.assign(s.player, BEGUN))!.player).toMatchObject(BEGUN);
