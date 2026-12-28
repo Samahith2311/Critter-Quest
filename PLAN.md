@@ -246,8 +246,8 @@ Play-test: with `npm run dev`, use the console hooks to add the items and moves,
 Tests: 22 species, 10 lines, growth at 26, different silhouettes and cries, every model freed.
 Play-test: see each at `/?gallery`, in both quality settings.
 
-**A4. Creatures, second half.** The Moss and Gale lines and the rare Moss creature (5 species). Let the gallery's keys reach all 27.
-Tests: 27 species, 12 lines, the rare one as strong and as hard to catch as the other two rare ones.
+**A4. Creatures, second half (done).** The Moss and Gale lines and the rare Moss creature (5 species), not in the wild yet. The gallery's Left and Right keys reach all 27.
+Tests: 27 species, 12 lines, the rare one as hard to catch as the other two rare ones, and as strong as the evolved creatures without leading them in total or in any one stat.
 Play-test: the gallery again, then scroll the whole Field Guide on a laptop and a phone.
 
 **B1. Heather Climb.** Open the east end of Driftquay's cross street behind Hask, and give Hask an outfit. Add the route: it enters at the west edge, low, and climbs north. Wild levels 20-23, the rare one 23-24: Beckling 28%, Cairnip 25%, Swivane 24%, Huffkin 20%, Crooklume 3%. Keepers Brindle, Fallow and Heddle, levels 21-24. Moorland theme: heather for tall grass, dark pines, grey scree. The top of the road is closed by fallen rock until B2. Existing songs and the meadow arena for now. Switch on the message for old saves (`on` in `news.ts`), and mark it as told for a player who wins the Anchor Badge from then on, who hears of the road at once. The Way Chart gets the road.
@@ -281,7 +281,7 @@ Play-test: from the Anchor Badge to the Anvil Badge with each starter.
 Tests: song data, a song per map, the arena table, everything freed.
 Play-test: listen on each map and through each crossfade; compare frame rates in both quality settings.
 
-**E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay.
+**E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay. Fix the overlap on the smallest phones: at 320x568, with a battle menu open, the message box covers part of the player's HP panel.
 Tests: the full suite; the text on screen matches the data.
 Play-test: a full run from New Game to the ending on a laptop and a phone, then your old save.
 

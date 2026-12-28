@@ -8,7 +8,7 @@ Pick a starter in Mosswick, catch creatures on Fernway Route, and win the Gale B
 
 - **2 towns:** Mosswick and Driftquay, each with a Rest House, a shop and a Trial Hall.
 - **2 routes:** Fernway Route (wild creatures of levels 3 to 7) and Marram Path (levels 12 to 16).
-- **22 creatures** (3 are starters), of **4 types:** Ember, Brine, Moss and Gale. Ten of them grow into a stronger form. The newest four, Huffkin, Huffurnace, Beckling and Cataroar, are in the Field Guide but not in the wild yet.
+- **27 creatures** (3 are starters), of **4 types:** Ember, Brine, Moss and Gale. Twelve of them grow into a stronger form. The newest nine, from Huffkin to Crooklume, are in the Field Guide but not in the wild yet.
 - **40 moves** and **7 items:** Snare, Tonic and Big Tonic in both shops; Braid Snare and Wake Salts in Driftquay only. The Riveted Snare and Kettle Tonic are not for sale yet.
 - **2 badges**, from 2 Trial Hall leaders, and 8 other Keepers to battle.
 - **Way Chart:** from outdoors, travel to the Rest House door of any town you have visited.
