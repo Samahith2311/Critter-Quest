@@ -64,6 +64,7 @@ export interface Player {
   rematched: string[]; // ids of the Keepers whose one rematch has been won
   quests: Record<string, QuestState>; // side quests taken up; see quests.ts
   floats: string[]; // ids of the cork floats picked up
+  told: string[]; // ids of the one-time messages already shown; see news.ts
 }
 
 export type QuestState = 'active' | 'done';
@@ -110,6 +111,7 @@ const freshPlayer = (): Player => ({
   rematched: [],
   quests: {},
   floats: [],
+  told: [],
 });
 
 /** The game in progress; the party is empty until a starter is chosen. Saved by save.ts. */

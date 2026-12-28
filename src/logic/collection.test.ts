@@ -20,6 +20,7 @@ const newPlayer = (...ids: string[]): Player => ({
   rematched: [],
   quests: {},
   floats: [],
+  told: [],
 });
 
 const teach = (creature = createCreature('kindlet', 5), amount = 0) => {

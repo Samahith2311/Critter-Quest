@@ -1,10 +1,15 @@
 import { PARTY_SIZE } from './collection';
 import { FALLBACK_MOVE, FIRST_REST_HOUSE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player, type QuestState } from './creature';
+import { NEWS } from './news';
 import { FLOATS, QUESTS } from './quests';
 import { BADGES, canWalk, isRestHouse, mapFor, MAPS, START, STEP, TOWNS, townOf, warpAt, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
-const VERSION = 2; // bump when the saved shape changes, and read older versions in readSave
+/**
+ * Bump when the saved shape changes, or when an older game would drop something it does not know, and read older
+ * versions in readSave. 1: one badge, yes or no. 2: a list of badges. 3: `told`, and the content of Expansion 2.
+ */
+const VERSION = 3;
 const MAX_LEVEL = 100;
 const MAX_ITEMS = 99;
 
@@ -105,7 +110,7 @@ function badgesFrom(player: Raw, version: number): string[] {
   return player.badge ? ['gale'] : [];
 }
 
-/** For a field added after version 2: a missing or damaged one is empty rather than a reason to refuse the save. */
+/** For a field added since version 2 began: a missing or damaged one is empty rather than a reason to refuse the save. */
 const optionalIds = (value: unknown, exists: (id: string) => boolean): string[] =>
   Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && exists(id)))] : [];
 
@@ -148,6 +153,7 @@ function playerFrom(raw: unknown, version: number, where: unknown): Player {
     rematched: optionalIds(raw.rematched, (id) => keeperIds.has(id)),
     quests: questsFrom(raw.quests),
     floats: optionalIds(raw.floats, (id) => FLOATS.some((float) => float.id === id)),
+    told: optionalIds(raw.told, (id) => known(NEWS, id)),
   };
 }
 

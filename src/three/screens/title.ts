@@ -1,6 +1,7 @@
 import { playConfirm, playCry, playMusic } from '../../audio/sound';
 import { chooseStarter, STARTERS } from '../../logic/collection';
 import { player, resetPlayer, SPECIES } from '../../logic/creature';
+import { newsFor } from '../../logic/news';
 import { browserStore, canSave, loadGame, readSave } from '../../logic/save';
 import { START } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
@@ -58,8 +59,9 @@ export class TitleScreen implements Screen {
   private continueGame(): void {
     const where = loadGame(browserStore(), player);
     playConfirm();
-    if (where) this.host.enterWorld(where);
-    else this.newGame(); // the save went bad after the title was drawn
+    if (!where) return this.newGame(); // the save went bad after the title was drawn
+    const message = newsFor(player);
+    this.host.enterWorld(message ? { ...where, message } : where);
   }
 
   private newGame(): void {

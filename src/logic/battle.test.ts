@@ -156,6 +156,7 @@ const newPlayer = (...ids: string[]): Player => ({
   rematched: [],
   quests: {},
   floats: [],
+  told: [],
 });
 
 describe('data', () => {

@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCreature, player, resetPlayer, SPECIES } from '../../logic/creature';
-import { SAVE_KEY } from '../../logic/save';
+import v2Finished from '../../logic/fixtures/save-v2-finished.json';
+import { NEWS } from '../../logic/news';
+import { SAVE_KEY, saveGame } from '../../logic/save';
 import { sound } from '../../tools';
 import { getQuality } from '../quality';
 import type { Host } from './manager';
@@ -10,8 +12,9 @@ import { BadgesScreen, GuideScreen, PauseMenu, SaveScreen, StorageScreen } from 
 import { SettingsScreen } from './settings';
 import { ShopScreen } from './shop';
 import { TasksScreen } from './tasks';
+import { TitleScreen } from './title';
 import { WayChartScreen } from './waychart';
-import { BADGES, TOWNS, travelSpot } from '../../logic/world';
+import { BADGES, TOWNS, travelSpot, type Location } from '../../logic/world';
 
 /** A host with no 3D behind it: the screens only ask it to show a stage or the frozen world. */
 const fakeHost = () => {
@@ -37,6 +40,30 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe('continue, with a finished save from the two-town game', () => {
+  const load = () => {
+    const host = fakeHost();
+    const title = mount(new TitleScreen(host));
+    rows(title.root).find((b) => b.textContent!.startsWith('Continue'))!.click();
+    return host.enterWorld.mock.calls[0][0];
+  };
+  beforeEach(() => localStorage.setItem(SAVE_KEY, JSON.stringify(v2Finished)));
+  afterEach(() => void (NEWS.eastRoad.on = false));
+
+  it('goes straight to where it was saved, with no message while there is no road east', () => {
+    expect(load()).toEqual(v2Finished.where);
+    expect(player).toMatchObject(v2Finished.player);
+  });
+
+  it('will bring the message once the road is there, and not again after the next save', () => {
+    NEWS.eastRoad.on = true;
+    expect(load()).toEqual({ ...v2Finished.where, message: NEWS.eastRoad.text });
+    expect(load()).toHaveProperty('message'); // closed without saving, so the save still has not told it
+    saveGame(localStorage, player, v2Finished.where as Location);
+    expect(load()).toEqual(v2Finished.where);
+  });
 });
 
 describe('badges screen', () => {
