@@ -106,9 +106,12 @@ export function keeperTeam({ id, name, team, prize, badge }: Keeper): { foe: Cre
   return { foe, keeper: { id, name, rest, prize, badge, leader: !!badge } };
 }
 
-/** A Keeper's one rematch: open once the story is won, to those already beaten and not yet beaten again. */
+/** The badge that opens the rematches. */
+export const REMATCH_BADGE = 'anchor';
+
+/** A Keeper's one rematch: open with that badge, to those already beaten and not yet beaten again. */
 export const rematchOpen = (player: Player, keeper: Keeper): boolean => !!keeper.rematch
-  && player.badges.includes(FINAL_BADGE) && player.beaten.includes(keeper.id) && !player.rematched.includes(keeper.id);
+  && player.badges.includes(REMATCH_BADGE) && player.beaten.includes(keeper.id) && !player.rematched.includes(keeper.id);
 
 /** The stronger team and bigger prize. No badge is at stake the second time. */
 export function rematchTeam(keeper: Keeper): { foe: Creature; keeper: KeeperSide } {
@@ -123,7 +126,7 @@ export function startBattle(player: Player, foe: Creature, keeper?: KeeperSide):
 }
 
 /** The badge that ends the story: winning it rolls the ending and the credits. */
-export const FINAL_BADGE = 'anchor';
+export const ENDING_BADGE = 'anchor';
 
 /** Where play goes when a battle is over: back where it was, to a Rest House after a loss, or to the ending. */
 export function afterBattle({ player, outcome, keeper }: Battle, from: Location): ['world' | 'ending', Arrival] {
@@ -132,7 +135,7 @@ export function afterBattle({ player, outcome, keeper }: Battle, from: Location)
   }
   const badge = outcome === 'won' ? keeper?.badge : undefined;
   if (!badge) return ['world', from];
-  if (badge === FINAL_BADGE) return ['ending', from];
+  if (badge === ENDING_BADGE) return ['ending', from];
   const name = `${BADGES[badge]} Badge`;
   return ['world', { ...from, celebrate: `${name}!`, message: `The ${name} is yours! The road north of Fernway will open for you.` }];
 }

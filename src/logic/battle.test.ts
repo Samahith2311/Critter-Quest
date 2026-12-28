@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  afterBattle, canSwitch, chooseFoeMove, damage, fleeChance, FINAL_BADGE, keeperTeam, rematchOpen, rematchTeam, startBattle,
-  takeTurn, type Battle,
+  afterBattle, canSwitch, chooseFoeMove, damage, ENDING_BADGE, fleeChance, keeperTeam, REMATCH_BADGE, rematchOpen, rematchTeam,
+  startBattle, takeTurn, type Battle,
 } from './battle';
 import { catchChance } from './collection';
 import { itemUse } from './shop';
@@ -27,7 +27,7 @@ describe('what follows a battle', () => {
 
   // Deliberate: the ending and credits moved from the first badge to the second when the second Trial Hall opened.
   it('rolls the ending and credits for the Anchor Badge', () => {
-    expect(FINAL_BADGE).toBe('anchor');
+    expect(ENDING_BADGE).toBe('anchor');
     expect(over('won', oriel())).toEqual(['ending', from]);
   });
 
@@ -90,6 +90,7 @@ describe('rematches', () => {
   });
 
   it('opens only with the Anchor Badge, for a Keeper already beaten and not yet rematched', () => {
+    expect(REMATCH_BADGE).toBe('anchor'); // its own constant: the ending will move on, these ten rematches will not
     expect(rematchOpen(champion('route-wren'), wren())).toBe(true);
     expect(rematchOpen(champion(), wren())).toBe(false);
     expect(rematchOpen(Object.assign(champion('route-wren'), { badges: ['gale'] }), wren())).toBe(false);
