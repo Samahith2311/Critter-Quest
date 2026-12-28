@@ -44,7 +44,7 @@ export async function startGallery(): Promise<void> {
   // the others (a creature's own `root.visible` belongs to its faint and send-out animations).
   const models: CreatureModel[] = [];
   const stands: THREE.Group[] = [];
-  const columns = 6;
+  const columns = 7; // four rows of the 27, which is as many as fit above the panel
   const gap = 3;
   const rows = Math.ceil(CREATURE_IDS.length / columns);
   CREATURE_IDS.forEach((id, i) => {
