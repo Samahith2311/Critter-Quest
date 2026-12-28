@@ -160,8 +160,8 @@ const newPlayer = (...ids: string[]): Player => ({
 });
 
 describe('data', () => {
-  it('has 18 creatures, 4 types and 40 moves', () => {
-    expect(Object.keys(SPECIES)).toHaveLength(18);
+  it('has 22 creatures, 4 types and 40 moves', () => {
+    expect(Object.keys(SPECIES)).toHaveLength(22);
     expect(Object.keys(TYPES)).toHaveLength(4);
     const typed = Object.entries(MOVES).filter(([id]) => id !== FALLBACK_MOVE);
     expect(typed).toHaveLength(40);
@@ -252,17 +252,18 @@ describe('data', () => {
     }
   });
 
-  it('teaches every creature the light move of its type at level 5, so a new starter has it', () => {
-    for (const [id, species] of Object.entries(SPECIES)) {
-      const [light] = NEW_MOVES[species.type];
-      expect(species.learnset.find(([, move]) => move === idOf(light))?.[0], id).toBe(5);
-      expect(createCreature(id, 5).moves, id).toContain(idOf(light));
-    }
+  it('teaches every creature a move of its own type at level 5: the light one, or the steady one from Heather Climb on', () => {
+    const FIRST_EIGHTEEN = 18;
+    Object.entries(SPECIES).forEach(([id, species], i) => {
+      const [name] = (i < FIRST_EIGHTEEN ? NEW_MOVES : FORGE_MOVES)[species.type];
+      expect(species.learnset.find(([level]) => level === 5), id).toEqual([5, idOf(name)]);
+      expect(createCreature(id, 5).moves, id).toContain(idOf(name)); // so a new starter has it
+    });
   });
 
-  it('leaves no move unlearnable, but for the steady moves, which wait for the creatures of phases A3 and A4', () => {
+  it('leaves no move unlearnable, but for two steady moves, which wait for the creatures of phase A4', () => {
     const taught = new Set(Object.values(SPECIES).flatMap((s) => s.learnset.map(([, move]) => move)));
-    const steady = Object.values(FORGE_MOVES).map(([name]) => idOf(name));
+    const steady = ['moss', 'gale'].map((type) => idOf(FORGE_MOVES[type][0]));
     expect(Object.keys(MOVES).filter((id) => id !== FALLBACK_MOVE && !taught.has(id))).toEqual(steady);
   });
 

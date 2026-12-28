@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TYPE_COLOR } from '../../palette';
+import { TYPE_COLOR, shade } from '../../palette';
 import { Kit, aim, glow, type V3 } from './parts';
 
 const ORANGE = TYPE_COLOR.ember.base;
@@ -227,6 +227,121 @@ export function flintling(k: Kit): THREE.Group {
   k.limb(tail, ORANGE, [[0, 0, 0], [0, 0.04, -0.18]], 0.1, 0.07);
   shard(k, tail, FLINT_LIGHT, [0, 0.04, -0.2], 0.1, 0.24, [0, 0.4, -1]);
   g.scale.setScalar(0.9);
+  return g;
+}
+
+const WOOD = 0xb97a45;
+const BRASS = 0xe2b64a;
+const FOLD = shade(ORANGE, -0.35);
+const HOT = 0xff6a2a;
+
+/** A stack of leather folds from `y` upward: wide ones with darker, narrower creases between them. */
+function pleats(k: Kit, parent: THREE.Object3D, y: number, folds: number, step: number, radii: readonly [number, number]): void {
+  const [rx, rz] = radii;
+  for (let i = 0; i < folds; i++) {
+    k.ball(parent, ORANGE, [0, y + i * step, 0], [rx, step * 0.62, rz], { seg: 12 });
+    if (i < folds - 1) k.ball(parent, FOLD, [0, y + (i + 0.5) * step, 0], [rx * 0.9, step * 0.4, rz * 0.9], { seg: 12 });
+  }
+}
+
+/** The brass nozzle that serves as a nose, pointing forward, with embers glowing in its mouth. */
+function nozzle(k: Kit, parent: THREE.Object3D, [x, y, z]: V3, size: number): void {
+  k.cyl(parent, BRASS, [x, y, z + 0.1 * size], 0.07 * size, 0.13 * size, 0.26 * size, { rot: [Math.PI / 2, 0, 0] });
+  k.torus(parent, BRASS, [x, y, z + 0.23 * size], 0.085 * size, 0.028 * size);
+  k.ball(parent, HOT, [x, y, z + 0.225 * size], [0.07 * size, 0.07 * size, 0.03 * size], { seg: 6, extra: glow(HOT, 0.1) });
+}
+
+/** Huffkin: a forge bellows on two feet, with leather folds between its boards, both handles behind and a nozzle nose. */
+export function huffkin(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    k.ball(g, CHAR, [s * 0.25, 0.08, 0.08], [0.17, 0.09, 0.23]);
+    k.ball(g, BRASS, [s * 0.25, 0.08, 0.27], [0.11, 0.07, 0.07]);
+  }
+  k.cyl(g, WOOD, [0, 0.23, 0], 0.54, 0.48, 0.12, { seg: 12 });
+  pleats(k, g, 0.38, 4, 0.16, [0.52, 0.48]);
+
+  // the top board gapes open at the front, and rocks as it breathes
+  const lid = k.group(g, 'crestLid', [0, 0.92, -0.36], [-0.24, 0, 0]);
+  k.cyl(lid, WOOD, [0, 0.06, 0.36], 0.5, 0.56, 0.12, { seg: 12 });
+  for (const a of [-1.2, -0.6, 0, 0.6, 1.2]) k.ball(lid, BRASS, [Math.sin(a) * 0.54, 0.06, 0.36 + Math.cos(a) * 0.54], 0.045, { seg: 5 });
+  k.torus(lid, FOLD, [0, 0.12, 0.36], 0.17, 0.045, Math.PI);
+  k.bar(lid, WOOD, [0, 0.06, -0.1], [0, 0.16, -0.46], 0.1, 0.07);
+  k.ball(lid, BRASS, [0, 0.17, -0.48], 0.095, { seg: 6 });
+  const tail = k.group(g, 'tail', [0, 0.23, -0.44]);
+  k.bar(tail, WOOD, [0, 0, 0], [0, 0.02, -0.34], 0.1, 0.07);
+  k.ball(tail, BRASS, [0, 0.02, -0.37], 0.095, { seg: 6 });
+
+  const head = k.group(g, 'head', [0, 0.6, 0.32]);
+  const skull: V3 = [0.42, 0.31, 0.28];
+  const surf = { parent: head, radii: skull };
+  k.ball(head, CREAM, [0, 0, 0], skull);
+  k.eyes(surf, 0.21, 0.08, 0.095);
+  for (const s of [-1, 1]) k.ball(head, CREAM, [s * 0.28, -0.1, 0.13], [0.14, 0.13, 0.12]); // full of breath
+  k.cheeks({ ...surf, radii: [0.45, 0.31, 0.31] }, 0.32, -0.08, 0.06);
+  nozzle(k, head, [0, -0.03, 0.24], 1);
+  k.smile(surf, 0, -0.18, 0.13);
+
+  spark(k, g, 'flameSpark0', [0.08, 0.72, 0.86], 0.05);
+  spark(k, g, 'flameSpark1', [-0.12, 0.88, 0.94], 0.04);
+  return g;
+}
+
+/** Huffurnace: huffkin grown into a stove on legs, with a fire behind bars in its belly and a pair of bellows on its back. */
+export function huffurnace(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    k.bar(g, CHAR, [s * 0.3, 0.55, -0.02], [s * 0.34, 0.14, 0.02], 0.21, 0.19);
+    k.ball(g, CHAR, [s * 0.36, 0.11, 0.1], [0.24, 0.12, 0.3]);
+    k.ball(g, BRASS, [s * 0.36, 0.11, 0.34], [0.17, 0.09, 0.09]);
+  }
+
+  // the stove, and its door
+  k.ball(g, ORANGE, [0, 0.88, 0], [0.64, 0.58, 0.54], { seg: 12 });
+  for (const y of [0.6, 1.16]) k.torus(g, BRASS, [0, y, 0], 0.565, 0.045, Math.PI * 2, { rot: [Math.PI / 2, 0, 0], scale: [1, 0.86, 1], seg: 14 });
+  k.ball(g, CHAR, [0, 0.86, 0.4], [0.36, 0.33, 0.18]);
+  k.ball(g, YELLOW, [0, 0.86, 0.49], [0.27, 0.25, 0.1], { extra: glow(YELLOW, 0.2) });
+  k.drop(k.group(g, 'flameBelly', [0, 0.66, 0.56]), HOT, [0, 0, 0], 0.12, 0.34, { extra: glow(HOT, 0.1) });
+  k.torus(g, BRASS, [0, 0.86, 0.56], 0.28, 0.045);
+  for (const x of [-0.13, 0, 0.13]) k.box(g, CHAR, [x, 0.86, 0.62], [0.04, 0.5, 0.04]);
+
+  for (const s of [-1, 1]) {
+    k.bar(g, CHAR, [s * 0.56, 1.1, 0.06], [s * 0.78, 0.66, 0.2], 0.16, 0.13);
+    k.ball(g, BRASS, [s * 0.78, 0.66, 0.2], [0.17, 0.09, 0.17], { seg: 8 });
+    k.ball(g, ORANGE, [s * 0.82, 0.5, 0.25], [0.19, 0.17, 0.19]);
+
+    // a bellows standing over each shoulder, its spout in the stove; they pump as it breathes
+    const lung = k.group(g, s < 0 ? 'finBellowsL' : 'finBellowsR', [s * 0.3, 1.14, -0.42], [0, 0, -s * 0.52]);
+    k.bar(lung, BRASS, [0, -0.1, 0], [0, 0.2, 0], 0.07, 0.1);
+    for (const z of [-0.15, 0.15]) k.ball(lung, WOOD, [0, 0.52, z], [0.3, 0.38, 0.045]);
+    for (const [z, r, color] of [[-0.075, 1, ORANGE], [0.075, 1, ORANGE], [0, 0.88, FOLD]] as const) {
+      k.ball(lung, color, [0, 0.52, z], [0.28 * r, 0.36 * r, 0.075]);
+    }
+    for (const z of [-0.15, 0.15]) k.bar(lung, WOOD, [0, 0.84, z], [0, 1.06, z], 0.07, 0.05);
+  }
+
+  const neck = k.group(g, 'neck', [0, 1.4, 0.06]);
+  pleats(k, neck, 0, 2, 0.13, [0.36, 0.34]);
+  const head = k.group(g, 'head', [0, 1.74, 0.14]);
+  const skull: V3 = [0.44, 0.31, 0.35];
+  const surf = { parent: head, radii: skull };
+  k.ball(head, CREAM, [0, 0, 0], skull);
+  k.eyes(surf, 0.2, 0.06, 0.085);
+  for (const s of [-1, 1]) {
+    k.box(head, CHAR, [s * 0.2, 0.2, 0.29], [0.2, 0.05, 0.06], { rot: [0, 0, s * 0.22] }); // set brows
+    k.ball(head, CREAM, [s * 0.29, -0.11, 0.16], [0.15, 0.13, 0.14]);
+  }
+  k.cheeks({ ...surf, radii: [0.47, 0.31, 0.37] }, 0.33, -0.08, 0.055);
+  nozzle(k, head, [0, -0.04, 0.3], 1.35);
+  k.smile(surf, 0, -0.2, 0.18);
+
+  // a board for a cap, with a short chimney through it
+  const cap = k.group(head, 'crestCap', [0, 0.27, -0.02], [-0.1, 0, 0]);
+  k.cyl(cap, WOOD, [0, 0, 0], 0.4, 0.44, 0.1, { seg: 12 });
+  k.cyl(cap, CHAR, [0, 0.16, -0.04], 0.13, 0.15, 0.26);
+  k.torus(cap, BRASS, [0, 0.28, -0.04], 0.135, 0.035, Math.PI * 2, { rot: [Math.PI / 2, 0, 0], seg: 10 });
+  flame(k, cap, 'flameStack', [0, 0.27, -0.04], 0.42);
+  g.scale.setScalar(0.77);
   return g;
 }
 

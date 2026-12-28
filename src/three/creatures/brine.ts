@@ -163,6 +163,110 @@ export function bulwhelk(k: Kit): THREE.Group {
   return g;
 }
 
+const AQUA = 0x63c9cf;
+const AQUA_DEEP = 0x2c93a8;
+const SAND = 0xf3ead2;
+const FOAM = 0xf7fcff;
+const WATER = TYPE_COLOR.brine.light;
+const STONES = [0x8b97a6, 0xb3bcc4, 0x6d7a8a];
+
+/** A river stone: a rounded lump in one of three greys. */
+function stone(k: Kit, parent: THREE.Object3D, i: number, pos: V3, radii: V3): void {
+  k.add(parent, k.geometry('stone', () => new THREE.DodecahedronGeometry(1, 0)), STONES[i % 3], pos, { scale: radii, rot: [i * 0.7, i * 1.3, 0] });
+}
+
+/** Beckling: a stream pup with pebbles down its back, a brook running between them, and a little spout for a tail. */
+export function beckling(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  k.ball(g, AQUA, [0, 0.45, -0.14], [0.37, 0.3, 0.46]);
+  k.ball(g, SAND, [0, 0.38, -0.02], [0.29, 0.25, 0.38]);
+  for (const s of [-1, 1]) {
+    for (const z of [0.16, -0.4]) {
+      k.bar(g, AQUA, [s * 0.2, 0.36, z], [s * 0.22, 0.1, z + 0.02], 0.11, 0.095);
+      k.ball(g, SAND, [s * 0.22, 0.07, z + 0.06], [0.12, 0.075, 0.15]);
+    }
+    // the banks of the brook
+    [[0.12, 0.15], [-0.12, 0.17], [-0.36, 0.14]].forEach(([z, r], i) => stone(k, g, i + (s > 0 ? 1 : 0), [s * 0.21, 0.72 - i * 0.03, z], [r, r * 0.8, r]));
+  }
+  k.ball(g, WATER, [0, 0.76, -0.14], [0.12, 0.06, 0.44], { extra: glow(WATER, 0.45) });
+
+  const head = k.group(g, 'head', [0, 0.88, 0.32]);
+  const skull: V3 = [0.44, 0.36, 0.37];
+  const surf = { parent: head, radii: skull };
+  k.ball(head, AQUA, [0, 0, 0], skull);
+  const muzzle = { parent: head, radii: [0.23, 0.15, 0.17] as V3, center: [0, -0.13, 0.27] as V3 };
+  k.ball(head, SAND, muzzle.center, muzzle.radii);
+  stone(k, head, 2, [0, -0.05, 0.43], [0.075, 0.055, 0.05]); // a pebble for a nose
+  k.eyes(surf, 0.19, 0.07, 0.095);
+  k.cheeks(surf, 0.31, -0.08, 0.06);
+  k.smile(muzzle, 0, -0.05, 0.15);
+  k.ball(head, WATER, [0, 0.33, -0.08], [0.11, 0.07, 0.24], { extra: glow(WATER, 0.45) });
+  stone(k, head, 0, [-0.17, 0.33, 0.0], [0.12, 0.1, 0.12]);
+  stone(k, head, 1, [0.17, 0.33, -0.02], [0.13, 0.11, 0.12]);
+  for (const s of [-1, 1]) {
+    // ears like hanging drops
+    const ear = k.group(head, s < 0 ? 'earL' : 'earR', [s * 0.36, 0.2, -0.04]);
+    k.drop(ear, BLUE, [s * 0.18, -0.42, 0], 0.15, 0.48, { rot: [0, 0, s * 0.42] });
+  }
+
+  const tail = k.group(g, 'tail', [0, 0.58, -0.54]);
+  k.limb(tail, WATER, [[0, 0, 0], [0, 0.2, -0.17], [0, 0.44, -0.16]], 0.1, 0.065, { extra: glow(WATER, 0.45) });
+  for (const [x, z] of [[-1, 0], [1, 0], [0, -1]]) k.drop(tail, WATER, [x * 0.03, 0.45, -0.16 + z * 0.03], 0.075, 0.27, { quat: aim(x, 0.35, z), extra: glow(WATER, 0.45) });
+  k.ball(tail, FOAM, [0, 0.5, -0.16], 0.085, { seg: 6 });
+  return g;
+}
+
+/** Cataroar: beckling grown broad and heavy, with a ledge of rock over its brow and a mane of water falling from it. */
+export function cataroar(k: Kit): THREE.Group {
+  const g = new THREE.Group();
+  k.ball(g, AQUA_DEEP, [0, 0.86, 0.1], [0.5, 0.48, 0.48]);
+  k.ball(g, AQUA_DEEP, [0, 0.8, -0.48], [0.43, 0.41, 0.46]);
+  k.ball(g, SAND, [0, 0.74, 0.22], [0.36, 0.38, 0.4]);
+  for (const s of [-1, 1]) {
+    for (const z of [0.3, -0.62]) {
+      k.bar(g, AQUA_DEEP, [s * 0.31, 0.74, z], [s * 0.35, 0.16, z + 0.04], 0.2, 0.16);
+      k.ball(g, SAND, [s * 0.36, 0.11, z + 0.12], [0.21, 0.12, 0.26]);
+    }
+  }
+  [[-0.2, -0.3, 0.2], [0.2, -0.34, 0.22], [0, -0.52, 0.2], [-0.22, -0.68, 0.17], [0.22, -0.72, 0.16]]
+    .forEach(([x, z, r], i) => stone(k, g, i, [x, 1.16 - Math.abs(z + 0.4) * 0.25, z], [r, r * 0.75, r]));
+
+  const head = k.group(g, 'head', [0, 1.36, 0.5]);
+  const skull: V3 = [0.5, 0.42, 0.42];
+  const surf = { parent: head, radii: skull };
+  k.ball(head, AQUA, [0, 0, 0], skull);
+  const muzzle = { parent: head, radii: [0.32, 0.2, 0.22] as V3, center: [0, -0.15, 0.31] as V3 };
+  k.ball(head, SAND, muzzle.center, muzzle.radii);
+  stone(k, head, 2, [0, -0.03, 0.52], [0.1, 0.07, 0.06]);
+  k.eyes(surf, 0.21, 0.07, 0.085);
+  k.cheeks(surf, 0.35, -0.08, 0.06);
+  k.smile(muzzle, 0, -0.06, 0.26);
+  for (const s of [-1, 1]) k.cone(head, FOAM, [s * 0.13, -0.19, 0.5], 0.03, 0.08, { rot: [Math.PI, 0, 0] });
+
+  // the ledge, then the falls: sheets of water hanging from its edge all round but the face, white where they break
+  stone(k, head, 0, [0, 0.42, 0.06], [0.42, 0.17, 0.4]);
+  stone(k, head, 1, [-0.4, 0.34, -0.04], [0.26, 0.15, 0.28]);
+  stone(k, head, 2, [0.4, 0.34, -0.04], [0.26, 0.15, 0.28]);
+  const sheets = 11;
+  for (let i = 0; i < sheets; i++) {
+    const a = 0.85 + (i / (sheets - 1)) * (Math.PI * 2 - 1.7); // the angle from straight ahead
+    const color = [BLUE, WATER][i % 2];
+    const long = 0.4 + (i % 2) * 0.06;
+    const sheet = k.group(head, `tendrilFall${i}`, [Math.sin(a) * 0.52, 0.32, Math.cos(a) * 0.44 - 0.06], [0, a, 0]);
+    k.ball(sheet, color, [0, -long * 0.93, long * 0.36], [0.25, long, 0.09], { rot: [-0.38, 0, 0], extra: glow(color, 0.5) });
+    k.ball(sheet, FOAM, [0, -long * 1.72, long * 0.7], [0.19, 0.09, 0.11], { seg: 7 });
+  }
+
+  head.scale.setScalar(1.1);
+
+  const tail = k.group(g, 'tail', [0, 0.86, -0.86]);
+  k.limb(tail, AQUA_DEEP, [[0, 0, 0], [0, -0.06, -0.26], [0, 0.16, -0.46]], 0.12, 0.08);
+  stone(k, tail, 1, [0, 0.24, -0.5], [0.15, 0.13, 0.15]);
+  for (const [x, z] of [[-1, 0], [1, 0], [0, -1]]) k.drop(tail, WATER, [x * 0.06, 0.28, -0.5 + z * 0.06], 0.09, 0.32, { quat: aim(x, 0.8, z), extra: glow(WATER, 0.45) });
+  g.scale.setScalar(0.98);
+  return g;
+}
+
 /** Glimbuoy: a living glass float in a knotted net, with a light inside and paddle fins. */
 export function glimbuoy(k: Kit): THREE.Group {
   const g = new THREE.Group();

@@ -8,26 +8,39 @@ const grownInto = new Set(all.flatMap(([, s]) => (s.evolves ? [s.evolves.into] :
 const total = ({ base }: Species): number => base.hp + base.atk + base.def + base.spd;
 
 describe('the roster', () => {
-  it('has the nine new creatures of the plan after the first nine, with their names and types', () => {
-    expect(all).toHaveLength(18);
+  it('has the creatures of both plans after the first nine, with their names and types', () => {
+    expect(all).toHaveLength(22);
     expect(all.slice(9).map(([id, s]) => [id, s.name, s.type])).toEqual([
       ['tidecap', 'Tidecap', 'brine'], ['bulwhelk', 'Bulwhelk', 'brine'],
       ['sedgit', 'Sedgit', 'moss'], ['rushstilt', 'Rushstilt', 'moss'],
       ['whiffet', 'Whiffet', 'gale'], ['billowyrm', 'Billowyrm', 'gale'],
       ['flintling', 'Flintling', 'ember'], ['flintmail', 'Flintmail', 'ember'],
       ['glimbuoy', 'Glimbuoy', 'brine'],
+      ['huffkin', 'Huffkin', 'ember'], ['huffurnace', 'Huffurnace', 'ember'],
+      ['beckling', 'Beckling', 'brine'], ['cataroar', 'Cataroar', 'brine'],
     ]);
   });
 
-  it('has eight evolution pairs, the new four at level 18', () => {
+  it('has ten evolution pairs, those of Marram Path at level 18 and those of Heather Climb at 26', () => {
     expect(all.flatMap(([id, s]) => (s.evolves ? [[id, s.evolves.into, s.evolves.level]] : []))).toEqual([
       ['kindlet', 'bonfang', 12], ['brinny', 'brinemaw', 12], ['mossop', 'mosshorn', 12], ['pipwing', 'galecrest', 11],
       ['tidecap', 'bulwhelk', 18], ['sedgit', 'rushstilt', 18], ['whiffet', 'billowyrm', 18], ['flintling', 'flintmail', 18],
+      ['huffkin', 'huffurnace', 26], ['beckling', 'cataroar', 26],
     ]);
   });
 
+  it('makes the Heather Climb lines as strong as the Marram Path ones, so older teams stay useful', () => {
+    for (const id of ['huffkin', 'beckling']) {
+      expect(total(SPECIES[id]), id).toBeGreaterThanOrEqual(200);
+      expect(total(SPECIES[id]), id).toBeLessThanOrEqual(210);
+      const grown = SPECIES[id].evolves!.into;
+      expect(total(SPECIES[grown]), grown).toBeGreaterThanOrEqual(280);
+      expect(total(SPECIES[grown]), grown).toBeLessThanOrEqual(290);
+    }
+  });
+
   it('keeps every chain sound: one step, same type, and the grown form is stronger, rarer and worth more', () => {
-    expect(grownInto.size).toBe(8); // no creature is grown into twice
+    expect(grownInto.size).toBe(10); // no creature is grown into twice
     for (const [id, species] of all) {
       if (!species.evolves) continue;
       const grown = SPECIES[species.evolves.into];
@@ -41,12 +54,16 @@ describe('the roster', () => {
     }
   });
 
-  it('evolves each new creature when it reaches level 18', () => {
-    for (const id of ['tidecap', 'sedgit', 'whiffet', 'flintling']) {
-      const creature = createCreature(id, 17);
-      gainXp(creature, xpAt(18) - xpAt(17), () => {}, []);
-      expect(creature.species, id).toBe(SPECIES[id].evolves!.into);
-      expect(creature.maxHp, id).toBeGreaterThan(createCreature(id, 18).maxHp);
+  it('evolves each creature when it reaches its level, and not before', () => {
+    for (const [id, { evolves }] of all) {
+      if (!evolves) continue;
+      const { level, into } = evolves;
+      const creature = createCreature(id, level - 1);
+      gainXp(creature, xpAt(level) - xpAt(level - 1) - 1, () => {}, []);
+      expect(creature.species, id).toBe(id);
+      gainXp(creature, 1, () => {}, []);
+      expect(creature.species, id).toBe(into);
+      expect(creature.maxHp, id).toBeGreaterThan(createCreature(id, level).maxHp);
     }
   });
 
@@ -87,10 +104,14 @@ describe('Field Guide habitats', () => {
   it('says where to look, matching where each creature really is', () => {
     const onFernway = new Set(MAPS.route.wild!.map((w) => w.species));
     const onMarram = new Set(MAPS.marram?.wild!.map((w) => w.species));
+    const anywhere = new Set(Object.values(MAPS).flatMap((map) => map.wild ?? []).map((w) => w.species));
     for (const [id, { habitat }] of all) {
       if (onFernway.has(id)) expect(habitat, id).toContain('Fernway Route');
       else if (grownInto.has(id)) expect(habitat, id).toBe('Grows from a smaller critter.');
-      else {
+      else if (['huffkin', 'beckling'].includes(id)) {
+        expect(habitat, id).toContain('Heather Climb');
+        expect(anywhere.has(id), `${id} waits for the road of phase B1`).toBe(false);
+      } else {
         expect(habitat, id).toContain('Marram Path');
         expect(onMarram.has(id), `${id} is on Marram Path`).toBe(true);
       }

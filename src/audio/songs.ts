@@ -23,6 +23,10 @@ export const CRIES: Record<string, { wave: OscillatorType; notes: number[]; step
   flintling: { wave: 'sawtooth', notes: [69, 69, 76], step: 0.04 }, // two taps and a squeak
   flintmail: { wave: 'sawtooth', notes: [52, 59, 50, 45], step: 0.11 }, // a grinding growl
   glimbuoy: { wave: 'triangle', notes: [93, 88, 96, 91], step: 0.1, warble: 3 }, // a ringing glass note
+  huffkin: { wave: 'sawtooth', notes: [60, 74, 67], step: 0.08, warble: 16 }, // a wheeze in and a toot out
+  huffurnace: { wave: 'sawtooth', notes: [43, 57, 50, 38], step: 0.14, warble: 8 }, // a great slow bellows
+  beckling: { wave: 'sine', notes: [86, 91, 84, 91, 88], step: 0.05, warble: 12 }, // a babbling yap
+  cataroar: { wave: 'sine', notes: [55, 64, 60, 48, 52], step: 0.13, warble: 20 }, // a roar with water in it
 };
 
 /**

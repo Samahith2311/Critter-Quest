@@ -233,8 +233,8 @@ describe('Field Guide screen', () => {
 
   it('lists every creature once and counts them', () => {
     const guide = mount(new GuideScreen(fakeHost(), vi.fn()));
-    expect(tiles(guide.root)).toHaveLength(18);
-    expect(note(guide.root)).toBe('Seen 0 · Caught 0 of 18');
+    expect(tiles(guide.root)).toHaveLength(22);
+    expect(note(guide.root)).toBe('Seen 0 · Caught 0 of 22');
   });
 
   it('hints where an unmet creature lives, and reads out the entry once it is caught', () => {

@@ -124,5 +124,33 @@
     "catchRate": 45, "xpYield": 210,
     "entry": "A glass float that woke up. Its light is said to guide boats home.",
     "habitat": "Rarely glimpsed bobbing off Marram Path."
+  },
+  "huffkin": {
+    "name": "Huffkin", "type": "ember", "base": { "hp": 56, "atk": 56, "def": 52, "spd": 42 },
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "tongPinch"], [9, "breezeKick"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
+    "catchRate": 140, "xpYield": 110, "evolves": { "level": 26, "into": "huffurnace" },
+    "entry": "A forge bellows that wandered off. It huffs on embers to keep warm.",
+    "habitat": "Said to puff along the scree of Heather Climb."
+  },
+  "huffurnace": {
+    "name": "Huffurnace", "type": "ember", "base": { "hp": 88, "atk": 82, "def": 72, "spd": 44 },
+    "learnset": [[1, "coalNip"], [3, "draftPeck"], [5, "tongPinch"], [9, "breezeKick"], [15, "kilnRush"], [20, "pyreCrash"], [24, "slagHurl"], [27, "rivetVolley"], [30, "forgeBurst"], [36, "cruciblePour"]],
+    "catchRate": 60, "xpYield": 220,
+    "entry": "The bellows on its back feed the fire in its belly. Smiths envy it.",
+    "habitat": "Grows from a smaller critter."
+  },
+  "beckling": {
+    "name": "Beckling", "type": "brine", "base": { "hp": 48, "atk": 52, "def": 46, "spd": 60 },
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "pebbleSkim"], [9, "frondLash"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
+    "catchRate": 150, "xpYield": 105, "evolves": { "level": 26, "into": "cataroar" },
+    "entry": "A brook runs down its back all year. Its pebbles rattle as it plays.",
+    "habitat": "Said to splash in the cold streams of Heather Climb."
+  },
+  "cataroar": {
+    "name": "Cataroar", "type": "brine", "base": { "hp": 72, "atk": 78, "def": 60, "spd": 76 },
+    "learnset": [[1, "saltSpit"], [3, "burrToss"], [5, "pebbleSkim"], [9, "frondLash"], [15, "undertow"], [20, "breakerSlam"], [24, "reefGrind"], [27, "sluiceSurge"], [30, "floodCrest"], [36, "weirBreak"]],
+    "catchRate": 65, "xpYield": 215,
+    "entry": "Its mane is a falling sheet of water. You hear it before you see it.",
+    "habitat": "Grows from a smaller critter."
   }
 }
