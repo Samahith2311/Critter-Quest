@@ -4,7 +4,7 @@ import { isOutdoors, TOWNS, townOf, travelSpot, type Location } from '../../logi
 import type { Host } from './manager';
 import { button, el, Nav, panel, type Screen } from './ui';
 
-/** The road from its far end back to Mosswick, as it is drawn: top to bottom, or right to left on a short wide screen. */
+/** The road from its far end back to Mosswick, as it is drawn: top to bottom. */
 const ROAD = ['climb', 'driftquay', 'marram', 'route', 'town'];
 const ROUTE_NAMES: Record<string, string> = { climb: 'Heather Climb', marram: 'Marram Path', route: 'Fernway' };
 
@@ -52,7 +52,7 @@ export class WayChartScreen implements Screen {
         playBlip();
         back();
       },
-      // Up or right goes north, down or left goes south and on to Back, whichever way the chart is drawn.
+      // Up or right goes on along the road, down or left goes back toward Mosswick and then to Back.
       onArrow: (direction, cursor) => {
         const step = direction === 'up' || direction === 'right' ? -1 : 1;
         this.nav.select(Math.max(0, Math.min(items.length - 1, cursor + step)));
