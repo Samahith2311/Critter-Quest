@@ -28,20 +28,30 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** Share of fights a lone creature, grown from level 5 and using its hardest hit, wins against a Keeper. */
-function winShare(species: string, level: number, name: string, fights = 200): number {
+/**
+ * Share of fights a team, grown from level 5 and always using its hardest hit, wins against a Keeper. The next creature
+ * comes out only when one faints.
+ */
+function winShare(team: string | string[], level: number, name: string, fights = 200): number {
   const random = seeded(1);
   let wins = 0;
   for (let i = 0; i < fights; i++) {
     resetPlayer();
-    const mine = createCreature(species, 5);
-    const turnedDown: Learning[] = []; // a fifth move is turned down
-    gainXp(mine, xpAt(level) - mine.xp, () => undefined, turnedDown);
-    player.party = [mine];
+    player.party = [team].flat().map((species) => {
+      const grown = createCreature(species, 5);
+      const turnedDown: Learning[] = []; // a fifth move is turned down
+      gainXp(grown, xpAt(level) - grown.xp, () => undefined, turnedDown);
+      return grown;
+    });
     player.bag = {};
     const { foe, keeper: side } = keeperTeam(keeper(name));
     const battle = startBattle(player, foe, side);
     while (!battle.outcome) {
+      if (battle.mustSwitch) {
+        takeTurn(battle, { kind: 'switch', index: player.party.findIndex((c) => c.hp > 0) }, random);
+        continue;
+      }
+      const mine = player.party[battle.active];
       const score = (id: string) => {
         const { power, accuracy, type } = MOVES[id];
         return power * accuracy * (type === SPECIES[mine.species].type ? 1.5 : 1)
@@ -68,5 +78,11 @@ describe('balance', () => {
 
   it.each(['kindlet', 'brinny', 'mossop'])('lets a lone %s of level 13 beat Leader Fenn more often than not', (starter) => {
     expect(winShare(starter, 13, 'Leader Fenn')).toBeGreaterThan(0.5);
+  });
+
+  it.each(['bonfang', 'brinemaw', 'mosshorn'])('lets a %s and a Rushstilt of level 23 beat each Keeper on Heather Climb more often than not', (grown) => {
+    for (const name of ['Keeper Brindle', 'Keeper Fallow', 'Keeper Heddle']) {
+      expect(winShare([grown, 'rushstilt'], 23, name), name).toBeGreaterThan(0.5);
+    }
   });
 });

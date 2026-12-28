@@ -5,8 +5,9 @@ import { expect, test, type Page } from '@playwright/test';
  * Playthroughs of the production build with the keyboard and mouse only (it has no test hooks):
  * - new game, pick a starter, walk to Fernway Route, fight in the tall grass, save, reload, continue, and look at the
  *   Way Chart and the Tasks screen;
- * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch.
- * The prepared save is one the game once wrote (src/logic/fixtures/), moved to stand beside Keeper Wren.
+ * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch;
+ * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there.
+ * The prepared saves are ones the game once wrote (src/logic/fixtures/), moved to stand where each test begins.
  */
 
 /** Holds an arrow key for about `steps` tiles (a step takes 180 ms). */
@@ -193,6 +194,9 @@ test('a finished game: Way Chart, a task under way, and a rematch turned down an
   await page.addInitScript((save) => localStorage.setItem('critter-quest-save', save), championSave());
   await open(page);
   await continueGame(page);
+  await expect(page.locator('#dialog')).toContainText('the road east of Driftquay is open!'); // once, for a save this old
+  await closeDialog(page);
+  await expect(page.locator('#dialog')).toBeHidden();
 
   await page.keyboard.press('KeyX');
   await fromMenu(page, 'Way Chart');
@@ -218,5 +222,39 @@ test('a finished game: Way Chart, a task under way, and a rematch turned down an
   await choice('Yes').click();
   await expect(battle(page)).toContainText('Keeper Wren wants a battle!', { timeout: 10000 });
 
+  expect(problems).toEqual([]);
+});
+
+test('the road east: news of it once, up to Heather Climb, and a save there', async ({ page }) => {
+  const problems = complaints(page);
+  const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8'));
+  save.where = { map: 'driftquay', x: 13, y: 7, facing: 'right' };
+  await page.goto('/');
+  await page.evaluate((text) => localStorage.setItem('critter-quest-save', text), JSON.stringify(save));
+  await play(page);
+  await continueGame(page);
+  await expect(page.locator('#dialog')).toContainText('the road east of Driftquay is open!');
+  await closeDialog(page);
+
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#toast')).toHaveText('Heather Climb', { timeout: 30_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.waitForTimeout(400);
+
+  // On the Way Chart it is a road: the star stands by it, and only the two towns can be picked.
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Way Chart');
+  await expect(page.locator('.s-chart')).toContainText('★ Heather Climb');
+  await expect(page.locator('.s-chart button')).toHaveText(['Driftquay', 'Mosswick']);
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+
+  await page.reload();
+  await play(page);
+  await continueGame(page);
+  await expect(page.locator('#toast')).toHaveText('Heather Climb');
+  await expect(page.locator('#dialog')).toBeHidden(); // told already
   expect(problems).toEqual([]);
 });
