@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCreature, ITEMS, player, resetPlayer, SPECIES, type Player } from './creature';
+import { createCreature, ITEMS, player, resetPlayer, SPECIES, typeMultiplier, type Player } from './creature';
 import {
   BADGES, canWalk, loseBattle, mapFor, MAPS, npcAt, restAt, signAt, START, startsEncounter, STEP, tileAt, warpAt,
   isOutdoors, TOWNS, travelSpot, visit, type GameMap,
@@ -237,6 +237,17 @@ describe('Driftquay', () => {
     const words = [...town.signs, ...town.npcs].map((t) => t.text).join(' ');
     expect(words).not.toMatch(/SHUT|SKERRY|NELL/);
     expect(town.signs.some((s) => s.text.includes('DRIFTQUAY TRIAL HALL'))).toBe(true);
+  });
+
+  it('has someone by the hall say that a Moss critter makes it easier, which is true', () => {
+    const [hint, ...more] = MAPS.driftquay.npcs.filter((n) => /MOSS CRITTER/.test(n.text));
+    expect(more).toEqual([]);
+    expect(Math.abs(hint.x - 6) + Math.abs(hint.y - 6), 'steps from the doorstep').toBeLessThanOrEqual(2);
+    for (const { keeper } of MAPS.driftquayHall.npcs) {
+      for (const [species] of keeper!.team) expect(typeMultiplier('moss', SPECIES[species].type), species).toBe(2);
+    }
+    expect(MAPS.marram.wild!.some((w) => w.species === 'sedgit')).toBe(true); // the one it names, and where
+    expect(SPECIES.sedgit.type).toBe('moss');
   });
 });
 

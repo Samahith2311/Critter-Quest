@@ -238,7 +238,8 @@
       { "x": 2, "y": 3, "facing": "down", "quest": "ledger", "text": "A GOOD LEDGER OUTLASTS ITS WRITER." },
       { "x": 13, "y": 14, "facing": "up", "quest": "note", "text": "THE BOATS WILL NOT MIND THEMSELVES." },
       { "x": 2, "y": 14, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
-      { "x": 11, "y": 15, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." }
+      { "x": 11, "y": 15, "facing": "left", "text": "LOSE A BATTLE AND YOU WAKE IN THE LAST REST HOUSE YOU USED." },
+      { "x": 4, "y": 6, "facing": "right", "text": "THIS TRIAL HALL IS ALL BRINE. A MOSS CRITTER MAKES IT MUCH EASIER, AND SEDGITS HIDE IN THE REEDS ON MARRAM PATH." }
     ]
   },
   "driftquayRest": {
