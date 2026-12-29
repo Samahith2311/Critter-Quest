@@ -6,7 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
  * - new game, pick a starter, walk to Fernway Route, fight in the tall grass, save, reload, continue, and look at the
  *   Way Chart and the Tasks screen;
  * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch;
+ * - continue a version 2 save just as the two-town game wrote it, and save it as version 3 with nothing lost;
  * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there;
+ * - open every battle menu at small phone sizes, where nothing may cover the HP panels;
  * - continue at Kilnscar's gate, walk in, look at the Way Chart at many window sizes, rest and save there, and visit the
  *   shop;
  * - take up a side quest in Kilnscar, find a bell, deliver a hook, and read six cards on the Tasks screen at many sizes;
@@ -231,6 +233,35 @@ test('a finished game: Way Chart, a task under way, and a rematch turned down an
   await choice('Yes').click();
   await expect(battle(page)).toContainText('Keeper Wren wants a battle!', { timeout: 10000 });
 
+  expect(problems).toEqual([]);
+});
+
+test('a version 2 save, exactly as the two-town game wrote it: Continue keeps everything, and saving makes it version 3', async ({ page }) => {
+  const problems = complaints(page);
+  const text = readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8');
+  const old = JSON.parse(text);
+  expect(old.version).toBe(2);
+  await page.goto('/');
+  await page.evaluate((save) => localStorage.setItem('critter-quest-save', save), text);
+  await play(page);
+  await expect(button(page, 'Continue')).toContainText('Bonfang Lv 34 · Driftquay · 10 caught');
+  await continueGame(page);
+  await expect(page.locator('#dialog')).toContainText('the road east of Driftquay is open!');
+  await closeDialog(page);
+  await expect(page.locator('#dialog')).toBeHidden();
+
+  await page.keyboard.press('KeyX');
+  await button(page, 'Team').click();
+  for (const name of ['Bonfang', 'Rushstilt', 'Pipwing', 'Mossop', 'Tidecap']) await expect(page.locator('.s-screen')).toContainText(name);
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Badges');
+  await expect(page.locator('.s-badge:not(.s-unwon) .s-label')).toHaveText(['Gale Badge', 'Anchor Badge']);
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!));
+  expect(saved).toEqual({ version: 3, player: { ...old.player, told: ['eastRoad'] }, where: old.where });
   expect(problems).toEqual([]);
 });
 
@@ -552,6 +583,9 @@ test('Kilnscar: in at the Trial Hall door, Leader Ingle beaten, the ending, thre
       await expect(part, `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   }
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Way Chart');
+  for (const town of ['Mosswick', 'Driftquay', 'Kilnscar']) await expect(page.locator('.s-chart')).toContainText(town);
   await button(page, 'Back').click();
   await fromMenu(page, 'Save');
   await button(page, 'Save game').click();
