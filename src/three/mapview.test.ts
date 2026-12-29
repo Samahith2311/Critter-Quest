@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BADGES, mapFor, MAPS, type GameMap } from '../logic/world';
 import { buildFloat, buildMap, disposeGroup } from './mapview';
 import { outfitOf, Person } from './people';
@@ -109,10 +109,28 @@ describe('map drawing', () => {
     const { group } = buildMap('quarry', quarry, forge);
 
     it('has windows and roofs in the colours its theme asks for, and the usual ones elsewhere', () => {
-      expect(named(group, 'window').map(colorOf)).toEqual([0xffd27a, 0xffd27a, 0xffd27a]);
+      expect(named(group, 'window').map(colorOf)).toEqual([0xffd27a]);
       expect(named(group, 'roof').map(colorOf)).toEqual([0x3a3f4a]);
-      expect(named(plain, 'window').map(colorOf)).toEqual([0x9fd8f5, 0x9fd8f5, 0x9fd8f5]);
+      expect(named(plain, 'window').map(colorOf)).toEqual([0x9fd8f5]);
       expect(named(plain, 'roof').map(colorOf)).toEqual([0xd8473c]);
+    });
+
+    it('draws the walls of every house at once, and the windows too, each on its own tile', () => {
+      const row: GameMap = { rows: ['RR.R', 'HD.H', '....'], encounterRate: 0, warps: [], signs: [{ x: 1, y: 1, text: 'SHUT' }], npcs: [] };
+      const street = buildMap('row', row, forge).group;
+      const seats = (name: string) => {
+        const [mesh, ...more] = named(street, name) as THREE.InstancedMesh[];
+        expect(more, name).toEqual([]);
+        return Array.from({ length: mesh.count }, (_, i) => {
+          const seat = new THREE.Matrix4();
+          mesh.getMatrixAt(i, seat);
+          const { x, z } = new THREE.Vector3().setFromMatrixPosition(seat);
+          return `${x},${Math.floor(z)}`;
+        }).sort();
+      };
+      expect(seats('walls')).toEqual(['0,0', '0,1', '1,0', '3,0', '3,1']);
+      for (const part of ['window', 'window-frame', 'window-sill']) expect(seats(part), part).toEqual(['0,1', '3,1']);
+      expect(named(buildMap('coast', { ...coast, rows: ['....', '....'], signs: [] }, forge).group, 'walls'), 'no houses, no walls').toEqual([]);
     });
 
     it('smokes from the chimneys, in one draw call, and only where the theme says so', () => {
@@ -174,6 +192,15 @@ describe('map drawing', () => {
     disposeGroup(float);
     expect(held.size).toBeGreaterThanOrEqual(4);
     expect(left.size).toBe(0);
+  });
+
+  it.each(Object.keys(MAPS))('builds %s without a complaint from three.js', (id) => {
+    const complaints = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
+    buildMap(id, MAPS[id], themeFor(id)).dispose();
+    for (const complaint of complaints) {
+      expect(complaint).not.toHaveBeenCalled();
+      complaint.mockRestore();
+    }
   });
 
   it.each(Object.keys(MAPS))('frees every geometry and material of %s when it is left', (id) => {

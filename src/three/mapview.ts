@@ -90,49 +90,47 @@ const ROOFS = [0xd8473c, 0x3d6fcf, 0xe8873a, 0x7a58b8];
 const DAYLIGHT: [number, number] = [0x9fd8f5, 0x2a6a9a]; // window glass and its glow
 const PUFFS = 5; // of smoke to a chimney
 
-/** One house. Its door hinges go into `doors` and the top of its chimney into `chimneys`. */
+/** The walls and windows of every house on the map, each kind in one draw call: a town has close to a hundred of them. */
+function facades(map: GameMap, theme: AreaTheme): THREE.InstancedMesh[] {
+  const windows = tilesOf(map, 'H');
+  const walls = [...tilesOf(map, 'R'), ...windows];
+  if (!walls.length) return [];
+  const [glassColor, glow] = theme.windows ?? DAYLIGHT;
+  const row = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, tiles: typeof walls, y: number, z: number, solid = false) => {
+    const mesh = instanced(geometry, material, tiles.map((t) => ({ x: t.x, y, z: t.y + z, color: new THREE.Color(0xffffff) })), solid, solid);
+    mesh.name = name;
+    return mesh;
+  };
+  return [
+    row('walls', new THREE.BoxGeometry(1, WALL_H, 1), lambert(theme.wall), walls, WALL_H / 2, 0, true),
+    row('window-frame', new THREE.PlaneGeometry(0.62, 0.52), lambert(0xfbf8ee), windows, 0.82, 0.506),
+    row('window', new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshLambertMaterial({ color: glassColor, emissive: glow }), windows, 0.82, 0.512),
+    row('window-sill', new THREE.BoxGeometry(0.7, 0.06, 0.1), lambert(theme.trim), windows, 0.54, 0.54),
+  ];
+}
+
+/** One house, apart from its walls and windows. Its door hinges go into `doors` and the top of its chimney into `chimneys`. */
 function house(
   b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number,
   doors: Map<string, THREE.Object3D>, chimneys: THREE.Vector3[],
 ): THREE.Group {
   const group = new THREE.Group();
-  const wall = lambert(theme.wall);
-  const [glassColor, glow] = theme.windows ?? DAYLIGHT;
-  const body = (x: number, z: number, h: number, y: number) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wall);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-  };
   for (const { x, y, tile } of b.tiles) {
-    if (tile !== 'D') {
-      body(x, y, WALL_H, WALL_H / 2);
-      if (tile === 'H') {
-        const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.52), lambert(0xfbf8ee));
-        frame.position.set(x, 0.82, y + 0.506);
-        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshLambertMaterial({ color: glassColor, emissive: glow }));
-        glass.name = 'window';
-        glass.position.set(x, 0.82, y + 0.512);
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.1), lambert(theme.trim));
-        sill.position.set(x, 0.54, y + 0.54);
-        group.add(frame, glass, sill);
-      }
-    } else {
-      // The door tile is open ground under a porch roof; the door itself is set into the wall behind it.
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, 1), wall);
-      lintel.position.set(x, WALL_H - 0.2, y);
-      lintel.castShadow = true;
-      // The door swings on a hinge at its left edge; the world opens it while the hero stands on or walks onto the tile.
-      const hinge = new THREE.Group();
-      hinge.position.set(x - 0.36, 0, y - 0.46);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.0, 0.08), lambert(theme.trim));
-      door.position.set(0.36, 0.5, 0);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), lambert(0xf2c740));
-      knob.position.set(0.56, 0.5, 0.06);
-      hinge.add(door, knob);
-      doors.set(`${x},${y}`, hinge);
-      group.add(lintel, hinge);
-    }
+    if (tile !== 'D') continue;
+    // The door tile is open ground under a porch roof; the door itself is set into the wall behind it.
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, 1), lambert(theme.wall));
+    lintel.position.set(x, WALL_H - 0.2, y);
+    lintel.castShadow = true;
+    // The door swings on a hinge at its left edge; the world opens it while the hero stands on or walks onto the tile.
+    const hinge = new THREE.Group();
+    hinge.position.set(x - 0.36, 0, y - 0.46);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.0, 0.08), lambert(theme.trim));
+    door.position.set(0.36, 0.5, 0);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), lambert(0xf2c740));
+    knob.position.set(0.56, 0.5, 0.06);
+    hinge.add(door, knob);
+    doors.set(`${x},${y}`, hinge);
+    group.add(lintel, hinge);
   }
   // Hip roof over the whole footprint, a little wider than the walls.
   const roofGeometry = new THREE.ConeGeometry(Math.SQRT1_2, 1.15, 4).rotateY(Math.PI / 4);
@@ -291,6 +289,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
 
   // Houses.
   const chimneys: THREE.Vector3[] = [];
+  for (const part of facades(map, theme)) group.add(part);
   findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors, chimneys)));
   if (theme.smoke && chimneys.length) {
     const puffs = chimneys.flatMap(({ x, y, z }) => Array.from({ length: PUFFS }, () => ({ x, y, z, color: jitter(0xb9b4b8, random, 0.12) })));
