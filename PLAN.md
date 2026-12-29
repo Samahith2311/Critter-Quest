@@ -178,7 +178,7 @@ No franchise clash found for the rest. Minor overlaps that are kept: Tidecap (a 
 - **Other people:** Woodcutter Osk (the road gate), Hollis (floats), Old Pennock (creature kinds), Mab (sealed note).
 - **Screens:** Badges, Way Chart, Tasks.
 
-## Expansion 2 (approved 2026-12-28)
+## Expansion 2 (approved 2026-12-28, done 2026-12-29)
 
 Targets: 3 towns, 3 routes, 3 Trial Halls, 27 creatures (3 starters, 9 new), 4 types, 40 moves (12 new), 7 items (2 new). Every rule in `CLAUDE.md` still applies.
 
@@ -331,10 +331,12 @@ Kilnscar uses the moor as well, so nothing is rebuilt between it and Heather Cli
 Tests: song data, a song per map, no bar shared with another song, the arena table, clear platforms, fewer parts than the older arenas, everything freed.
 Play-test: listen on each map and through each crossfade; compare frame rates in both quality settings.
 
-**E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay. Fix the overlap on the smallest phones: at 320x568, with a battle menu open, the message box covers part of the player's HP panel.
+**E3. Words, picture and smoke test (done).** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay. Fix the overlap on the smallest phones: at 320x568, with a battle menu open, the message box covers part of the player's HP panel.
 - **Words:** the tagline and the description are written once, in `src/title.ts`; the page's meta tags and the manifest take the description from there. The credits count the rematches and side quests from the data. The README had said three side quests; it is six.
 - **Phones:** the battle message and menus now start below the HP panels at every phone size from 320x480 up, and moving through a long menu with the pad scrolls it.
-- **Smoke test:** also continues a version 2 save exactly as the two-town game wrote it, and opens every battle menu at eight phone sizes.
+- **Picture:** `public/og-image.png` shows the three towns side by side, each with a starter and its badge, all rendered from our own models.
+- **Smoke test:** also continues a version 2 save exactly as the two-town game wrote it, and opens every battle menu at eight phone sizes. It passed five times in a row.
+- **Speed and size:** 143 to 144 fps on nearly every map and battle in both qualities on the development laptop, with memory flat; the built site is 1.37 MB before compression.
 - **Known and left:** on a laptop, a battle list of six or seven rows (a full team, or every item) covers your own HP panel while it is open.
 
 Tests: the full suite; `src/words.test.ts` holds the README, licence list, model list, landing page and link preview to the data.
