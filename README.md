@@ -2,17 +2,17 @@
 
 A colourful low-poly 3D monster-catching adventure. It runs in desktop and mobile browsers, fills the window, and is built for a laptop first. The menus, dialogue and battle screens are HTML over the 3D canvas, so they work with the keyboard, the mouse and a finger.
 
-Pick a starter in Mosswick, catch creatures on Fernway Route, and win the Gale Badge from Leader Fenn. The road north then opens: cross Marram Path to the coast town of Driftquay and take the Anchor Badge from Leader Oriel to roll the ending. After that there are rematches to fight, side quests to finish, and a road east up Heather Climb to the forge town of Kilnscar.
+Pick a starter in Mosswick, catch creatures on Fernway Route, and win the Gale Badge from Leader Fenn. The road north then opens: cross Marram Path to the coast town of Driftquay and take the Anchor Badge from Leader Oriel. That opens the road east, up Heather Climb to the forge town of Kilnscar, where Leader Ingle holds the Anvil Badge and the ending. There are also rematches to fight and side quests to finish.
 
 ## What is in the game
 
-- **3 towns:** Mosswick, Driftquay and Kilnscar, each with a Rest House, a shop and a Trial Hall. Kilnscar's hall is shut for now.
+- **3 towns:** Mosswick, Driftquay and Kilnscar, each with a Rest House, a shop and a Trial Hall.
 - **3 routes:** Fernway Route (wild creatures of levels 3 to 7), Marram Path (levels 12 to 16) and Heather Climb (levels 20 to 23).
 - **27 creatures** (3 are starters), of **4 types:** Ember, Brine, Moss and Gale. Twelve of them grow into a stronger form.
 - **40 moves** and **7 items:** Snare, Tonic and Big Tonic in every shop; Braid Snare and Wake Salts in Driftquay and Kilnscar; Riveted Snare and Kettle Tonic in Kilnscar only.
-- **2 badges**, from 2 Trial Hall leaders, and 8 other Keepers to battle.
+- **3 badges**, from 3 Trial Hall leaders, and 13 other Keepers to battle.
 - **Way Chart:** from outdoors, travel to the Rest House door of any town you have visited.
-- **Rematches:** after the Anchor Badge, each Keeper and Leader you have beaten offers one rematch with a stronger team and a bigger prize.
+- **Rematches:** after the Anchor Badge, each Keeper and Leader you have beaten as far as Driftquay offers one rematch with a stronger team and a bigger prize.
 - **3 side quests** from people in Driftquay, listed on the Tasks screen.
 
 ## Controls

@@ -8,7 +8,7 @@ Everything you see and hear in this game was made for it:
 - **Pictures:** the favicon, the home-screen icons (`favicon-32.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`), the three starter pictures on the landing page (`starters/`) and the link-preview picture (`og-image.png`) are renders of our own 3D models. `scripts/render-icons.mjs` makes the icons again from the models.
 - **Music, creature cries and sound effects:** generated while you play with the Web Audio API (`src/audio/`). There are no audio files.
 - **Fonts:** none are downloaded; the game uses the fonts already on your device.
-- **Names and text:** all creature, move, item, place, badge, quest and character names and all dialogue are original: 27 creatures, 40 moves, 3 towns, 3 routes and 2 Trial Halls.
+- **Names and text:** all creature, move, item, place, badge, quest and character names and all dialogue are original: 27 creatures, 40 moves, 3 towns, 3 routes and 3 Trial Halls.
 
 ## Third-party assets
 
