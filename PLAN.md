@@ -309,8 +309,26 @@ Known and left:
 Tests: at most 14 wild wins on Heather Climb to bring one creature from level 22 to 29; a lone Brine starter of level 30 beats Leader Ingle; a Rushstilt beside a Kindlet's or Brinny's grown form beats Oriel at level 22; Heddle's rematch stays about as hard as Clinker's. The older limits did not move.
 Play-test: from the Anchor Badge to the Anvil Badge with each starter, then Heddle's rematch.
 
-**E2. Music and battle look.** Songs of our own for Heather Climb, Kilnscar and the foundry hall, as variations of the ones we have, and a moorland arena with no more draw calls than the meadow.
-Tests: song data, a song per map, the arena table, everything freed.
+**E2. Music and battle look (done).** Three new tunes, each unlike the others we have:
+
+| Song | Where | Key and tempo | Character |
+|---|---|---|---|
+| `climb` | Heather Climb | D Mixolydian, six eighths to the bar, 138 | A lilting pipe tune over open fifths, with light drums; 21 seconds to the loop |
+| `kilnscar` | Kilnscar, its Rest House and shop | B flat major, 100 | A sturdy work song with doubled notes like hammer strokes; 19 seconds |
+| `foundry` | Kilnscar Trial Hall | C minor with a D flat, 126 | A pumping bass under short, stabbing notes; 15 seconds |
+
+Two new arenas, built from instanced copies. Draw calls in high quality, with the same two creatures in each:
+
+| Arena | Draw calls |
+|---|---|
+| Meadow | 131 |
+| Coast | 78 |
+| Moor (Heather Climb): heather, scree, a stream, a cairn, pines and fells | 83 |
+| Older hall | 185 |
+| Foundry (Kilnscar Trial Hall): a ring of molten metal, furnaces and anvils | 83 |
+
+Kilnscar uses the moor as well, so nothing is rebuilt between it and Heather Climb; nobody fights there. Both arenas are warmed while the map loads, like the others.
+Tests: song data, a song per map, no bar shared with another song, the arena table, clear platforms, fewer parts than the older arenas, everything freed.
 Play-test: listen on each map and through each crossfade; compare frame rates in both quality settings.
 
 **E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay. Fix the overlap on the smallest phones: at 320x568, with a battle menu open, the message box covers part of the player's HP panel.
