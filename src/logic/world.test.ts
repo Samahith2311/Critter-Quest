@@ -34,13 +34,15 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has three towns and three routes, with their Rest Houses and shops, and the first two Trial Halls', () => {
+  it('has three towns and three routes, and a Rest House, a shop and a Trial Hall in each town', () => {
     expect(Object.keys(MAPS).sort()).toEqual([
-      'climb', 'driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'kilnscar', 'kilnscarRest', 'kilnscarShop',
-      'marram', 'rest', 'route', 'shop', 'town',
+      'climb', 'driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'kilnscar', 'kilnscarHall', 'kilnscarRest',
+      'kilnscarShop', 'marram', 'rest', 'route', 'shop', 'town',
     ]);
-    expect(MAPS.town.warps.some((w) => w.to === 'hall')).toBe(true);
-    expect(MAPS.driftquay.warps.some((w) => w.to === 'driftquayHall')).toBe(true);
+    for (const [town, hall] of [['town', 'hall'], ['driftquay', 'driftquayHall'], ['kilnscar', 'kilnscarHall']]) {
+      expect(MAPS[town].warps.some((w) => w.to === hall), hall).toBe(true);
+      expect(TOWNS.find((t) => t.id === town)!.maps, hall).toContain(hall);
+    }
   });
 
   it('has a way back for every way through', () => {
@@ -52,8 +54,8 @@ describe('map data', () => {
   it('has Keepers with real teams, unique ids and one leader for each badge', () => {
     const keepers = maps.flatMap(([, map]) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
     expect(new Set(keepers.map((k) => k.id)).size).toBe(keepers.length);
-    expect(keepers.flatMap((k) => (k.badge ? [k.badge] : [])).sort()).toEqual(['anchor', 'gale']);
-    expect(Object.entries(BADGES)).toEqual([['gale', 'Gale'], ['anchor', 'Anchor']]);
+    expect(keepers.flatMap((k) => (k.badge ? [k.badge] : [])).sort()).toEqual(['anchor', 'anvil', 'gale']);
+    expect(Object.entries(BADGES)).toEqual([['gale', 'Gale'], ['anchor', 'Anchor'], ['anvil', 'Anvil']]);
     for (const { name, team, prize, after } of keepers) {
       expect(team.length, name).toBeGreaterThan(0);
       expect(team.length, name).toBeLessThanOrEqual(6);
@@ -335,22 +337,29 @@ describe('Kilnscar', () => {
   const town: GameMap = MAPS.kilnscar ?? { rows: [], encounterRate: 0, warps: [], signs: [], npcs: [] };
   const door = { x: 7, y: 3 };
 
-  it('has a Trial Hall with its door shut, and words on the door and a signpost that say so', () => {
+  it('has its Trial Hall open, with nobody left waiting outside it and no word of it being shut', () => {
     expect(tileAt(town, door.x, door.y)).toBe('D');
-    expect(canWalk(town, door.x, door.y)).toBe(false);
-    expect(warpAt(town, door.x, door.y)).toBeUndefined();
-    expect(signAt(town, door.x, door.y)!.text).toMatch(/TRIAL HALL.*SHUT/);
-    expect(town.signs.some((s) => tileAt(town, s.x, s.y) === 'S' && /TRIAL HALL.*SHUT/.test(s.text))).toBe(true);
-    expect(canWalk(town, door.x, door.y + 1), 'the step before it is free, to read them').toBe(true);
+    expect(signAt(town, door.x, door.y), 'the notice on the door is gone').toBeUndefined();
+    expect(warpAt(town, door.x, door.y)).toMatchObject({ to: 'kilnscarHall', facing: 'up' });
+    const words = [...town.signs, ...town.npcs].map((t) => t.text).join(' ');
+    expect(words).not.toMatch(/SHUT|CLINKER|TANSY/);
+    expect(town.signs.some((s) => /KILNSCAR TRIAL HALL.*OPEN.*INGLE/.test(s.text))).toBe(true);
+    for (const x of [door.x - 1, door.x, door.x + 1]) expect(canWalk(town, x, door.y + 1), `before the door at ${x}`).toBe(true);
   });
 
-  it('has Clinker and Tansy on either side of the door, dressed as Keepers, who only talk', () => {
-    for (const [name, x] of [['CLINKER', door.x - 1], ['TANSY', door.x + 1]] as const) {
-      const who = npcAt(town, x, door.y + 1)!;
-      expect(who.text).toContain(name);
-      expect(who.look, name).toBe('keeper');
-      expect(who.keeper, name).toBeUndefined();
+  it('has someone by the hall say that a Brine critter makes it easier, which is true', () => {
+    const [hint, ...more] = town.npcs.filter((n) => /BRINE CRITTER/.test(n.text));
+    expect(more).toEqual([]);
+    expect(Math.abs(hint.x - door.x) + Math.abs(hint.y - door.y - 1), 'steps from the doorstep').toBeLessThanOrEqual(2);
+    for (const { keeper } of MAPS.kilnscarHall.npcs) {
+      for (const [species] of keeper!.team) {
+        expect(typeMultiplier('brine', SPECIES[species].type), species).toBe(2);
+        expect(typeMultiplier(SPECIES[species].type, 'brine'), species).toBe(0.5);
+      }
     }
+    expect(hint.text).toContain('BECKLING'); // the one it names, and where
+    expect(MAPS.climb.wild!.some((w) => w.species === 'beckling')).toBe(true);
+    expect(SPECIES.beckling.type).toBe('brine');
   });
 
   it('has nobody to battle, no wild creatures, no badge to win and no task yet', () => {
@@ -417,6 +426,47 @@ describe('the Driftquay Trial Hall', () => {
   it('fields only Brine critters', () => {
     expect(keepers).toHaveLength(3);
     for (const { name, team } of keepers) for (const [species] of team) expect(SPECIES[species].type, name).toBe('brine');
+  });
+});
+
+describe('the Kilnscar Trial Hall', () => {
+  const { npcs, rows, warps }: GameMap = MAPS.kilnscarHall ?? { rows: [], encounterRate: 0, warps: [], signs: [], npcs: [] };
+  const keepers = npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : []));
+
+  it('has the team and prize proposed for each of its three Keepers', () => {
+    expect(Object.fromEntries(keepers.map(({ name, team, prize }) => [name, `${team.map(([s, l]) => `${s} ${l}`).join(', ')} = ${prize}`]))).toEqual({
+      'Keeper Clinker': 'huffkin 25, flintmail 26 = 380',
+      'Keeper Tansy': 'lanterlo 26, huffurnace 27 = 420',
+      'Leader Ingle': 'bonfang 28, flintmail 29, huffurnace 30 = 900',
+    });
+  });
+
+  it('is led by Ingle alone, who gives the Anvil Badge, and pays more than any first battle before it', () => {
+    expect(keepers.flatMap(({ name, badge }) => (badge ? [[name, badge]] : []))).toEqual([['Leader Ingle', 'anvil']]);
+    const elsewhere = maps.flatMap(([id, map]) => (id === 'kilnscarHall' ? [] : map.npcs.flatMap((n) => (n.keeper ? [n.keeper.prize] : []))));
+    expect(keepers.find((k) => k.badge)!.prize).toBeGreaterThan(Math.max(...elsewhere));
+  });
+
+  it('fields only Ember critters, each as grown as its level says', () => {
+    for (const { name, team } of keepers) {
+      for (const [species, level] of team) {
+        expect(SPECIES[species].type, name).toBe('ember');
+        expect(SPECIES[species].evolves?.level ?? 99, `${name}: ${species} ${level}`).toBeGreaterThan(level);
+        const from = Object.values(SPECIES).find((s) => s.evolves?.into === species);
+        expect(from?.evolves?.level ?? 0, `${name}: ${species} ${level}`).toBeLessThanOrEqual(level);
+      }
+    }
+  });
+
+  it('offers no rematch yet', () => {
+    for (const { name, rematch } of keepers) expect(rematch, name).toBeUndefined();
+  });
+
+  it('is a foundry with molten channels, and its door leads back to the doorstep in town', () => {
+    expect(rows.join('')).toContain('W');
+    expect(rows.join('')).toContain('P');
+    for (const { to, tx, ty, facing } of warps) expect([to, tx, ty, facing]).toEqual(['kilnscar', 7, 4, 'down']);
+    expect(warps).toHaveLength(2);
   });
 });
 

@@ -95,6 +95,11 @@ export const THEMES: Record<string, AreaTheme> = {
   },
   kilnscarRest: REST_HOUSE,
   kilnscarShop: SHOP,
+  kilnscarHall: { // a foundry: soot-dark flagstones and brick, lit by channels of molten metal
+    title: 'Kilnscar Trial Hall', outdoors: false, skyTop: 0x3a1c20, skyBottom: 0x7a4030, sun: 0xffdcb8,
+    ground: 0x9a8c88, groundAlt: 0x887a78, path: 0x9a8c88, tallGrass: 0x9a8c88, water: 0xff8a00, glow: 0xb83600,
+    wall: 0x7a4a44, roof: 0xb85c3c, trim: 0xc99a6a, mat: 0xc8562e, prop: 'anvil',
+  },
 };
 
 export const themeFor = (mapId: string): AreaTheme => THEMES[mapId] ?? THEMES.town;

@@ -1,7 +1,7 @@
 import { playConfirm, playMusic } from '../../audio/sound';
 import { player, SPECIES } from '../../logic/creature';
 import { newsFor } from '../../logic/news';
-import type { Location } from '../../logic/world';
+import { BADGES, isOutdoors, MAPS, TOWNS, type Location } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
 import type { Host } from './manager';
 import { button, el, Nav, type Screen } from './ui';
@@ -19,10 +19,13 @@ export class EndingScreen implements Screen {
     const scroll = el('div', 's-scroll');
     const line = (cls: string, text: string) => scroll.append(el('p', cls, text));
     line('s-big-line', 'You did it!');
-    line('s-mid-line', 'The Anchor Badge is yours.');
-    line('', 'Mosswick and Driftquay cheer for you.');
-    line('', '2 towns, 2 routes, 2 Trial Halls and 2 badges');
-    line('s-mid-line', `Caught ${player.caught.length} of ${Object.keys(SPECIES).length}`);
+    line('s-mid-line', 'The Anvil Badge is yours.');
+    const towns = TOWNS.map((town) => town.name);
+    line('', `${towns.slice(0, -1).join(', ')} and ${towns.at(-1)} cheer for you.`);
+    const routes = Object.keys(MAPS).filter(isOutdoors).length - towns.length;
+    const halls = Object.keys(BADGES).length; // each has one leader, who gives one badge
+    line('', `${towns.length} towns, ${routes} routes, ${halls} Trial Halls and ${halls} badges`);
+    line('s-mid-line', `Caught ${player.caught.length} of ${Object.keys(SPECIES).length} creatures`);
     line('', 'Rematches and side quests await. The Way Chart will take you there.');
     line('', 'Thanks for playing');
     line('s-big-line', GAME_TITLE);

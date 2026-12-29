@@ -65,28 +65,29 @@ describe('badges screen', () => {
   const cards = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.s-badge')];
   const names = (root: HTMLElement) => cards(root).map((c) => c.querySelector('.s-label')!.textContent);
 
-  it('shows both badges, who gives each, and which is still to win', () => {
+  it('shows all three badges, who gives each, and which are still to win', () => {
     player.badges = ['gale'];
     const screen = mount(new BadgesScreen(fakeHost(), vi.fn()));
     expect(screen.root.querySelector('.s-heading')!.textContent).toBe('Badges');
-    expect(names(screen.root)).toEqual(['Gale Badge', 'Anchor Badge']);
-    const [gale, anchor] = cards(screen.root);
+    expect(names(screen.root)).toEqual(['Gale Badge', 'Anchor Badge', 'Anvil Badge']);
+    const [gale, anchor, anvil] = cards(screen.root);
+    expect(anvil.textContent).toContain('Leader Ingle · Kilnscar');
+    expect(anvil.classList.contains('s-unwon')).toBe(true);
     expect(gale.textContent).toContain('Leader Fenn · Mosswick');
     expect(gale.textContent).toContain('Won');
     expect(gale.classList.contains('s-unwon')).toBe(false);
     expect(anchor.textContent).toContain('Leader Oriel · Driftquay');
     expect(anchor.textContent).toContain('Not won yet');
     expect(anchor.classList.contains('s-unwon')).toBe(true);
-    expect(note(screen.root)).toBe('1 of 2 badges');
+    expect(note(screen.root)).toBe('1 of 3 badges');
   });
 
-  it('shows both as won once both are held, each with its own emblem', () => {
-    player.badges = ['gale', 'anchor'];
+  it('shows all as won once all are held, each with its own emblem', () => {
+    player.badges = ['gale', 'anchor', 'anvil'];
     const screen = mount(new BadgesScreen(fakeHost(), vi.fn()));
     expect(cards(screen.root).filter((c) => c.classList.contains('s-unwon'))).toHaveLength(0);
-    expect(note(screen.root)).toBe('2 of 2 badges');
-    const [first, second] = cards(screen.root).map((c) => c.querySelector('svg')!.innerHTML);
-    expect(first).not.toBe(second);
+    expect(note(screen.root)).toBe('3 of 3 badges');
+    expect(new Set(cards(screen.root).map((c) => c.querySelector('svg')!.innerHTML)).size).toBe(3);
   });
 
   it('opens from the pause menu, which no longer lists the badges itself', () => {
@@ -101,15 +102,15 @@ describe('badges screen', () => {
 });
 
 describe('ending credits', () => {
-  it('tells of the finished game: both towns, both badges, the count of creatures and what is still to do', () => {
+  it('tells of the finished game: every town, route, hall and badge, the count of creatures and what is still to do', () => {
     player.party = [createCreature('kindlet', 30)];
     player.caught = ['kindlet'];
     const text = mount(new EndingScreen(fakeHost(), where)).root.textContent!;
-    const travelled = TOWNS.slice(0, 2); // the ending comes with the Anchor Badge, before Kilnscar, until phase C moves it
-    for (const town of travelled) expect(text).toContain(town.name);
-    expect(text).toContain(`${travelled.length} towns, 2 routes, 2 Trial Halls and ${Object.keys(BADGES).length} badges`);
-    expect(text).toContain(`Caught 1 of ${Object.keys(SPECIES).length}`);
-    for (const part of ['Anchor Badge', 'Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
+    expect(text).toContain('Mosswick, Driftquay and Kilnscar cheer for you.');
+    expect(text).toContain('3 towns, 3 routes, 3 Trial Halls and 3 badges');
+    expect([TOWNS.length, Object.keys(BADGES).length, Object.keys(SPECIES).length], 'and the data agrees').toEqual([3, 3, 27]);
+    expect(text).toContain('Caught 1 of 27 creatures');
+    for (const part of ['The Anvil Badge is yours.','Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
   });
 
   it('tells whoever has just won the Anchor Badge of the road east at once, so that no later load does', () => {

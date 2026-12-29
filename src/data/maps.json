@@ -390,16 +390,15 @@
       { "x": 7, "y": 16, "to": "climb", "tx": 7, "ty": 1, "facing": "down" },
       { "x": 8, "y": 16, "to": "climb", "tx": 8, "ty": 1, "facing": "down" },
       { "x": 4, "y": 8, "to": "kilnscarRest", "tx": 4, "ty": 7, "facing": "up" },
-      { "x": 12, "y": 9, "to": "kilnscarShop", "tx": 4, "ty": 7, "facing": "up" }
+      { "x": 12, "y": 9, "to": "kilnscarShop", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 7, "y": 3, "to": "kilnscarHall", "tx": 5, "ty": 11, "facing": "up" }
     ],
     "signs": [
-      { "x": 7, "y": 3, "text": "KILNSCAR TRIAL HALL. THIS DOOR IS SHUT FOR NOW. LEADER INGLE IS STILL HEATING THE FORGES. COME BACK ANOTHER DAY." },
-      { "x": 11, "y": 4, "text": "KILNSCAR TRIAL HALL. LEADER: INGLE, THE TOWN SMITH. SHUT UNTIL THE FORGES ARE HOT." },
+      { "x": 11, "y": 4, "text": "KILNSCAR TRIAL HALL. THE DOOR IS OPEN AND THE FORGES ARE HOT. LEADER INGLE AWAITS." },
       { "x": 6, "y": 14, "text": "KILNSCAR. CUT FROM THE QUARRY, WARMED BY THE FORGE. SOUTH: HEATHER CLIMB." }
     ],
     "npcs": [
-      { "x": 6, "y": 4, "facing": "down", "look": "keeper", "text": "I'M CLINKER, A KEEPER OF THIS HALL. THE DOOR IS SHUT UNTIL THE FORGES ARE HOT. I WILL BATTLE YOU INSIDE, NOT OUT HERE." },
-      { "x": 8, "y": 4, "facing": "down", "look": "keeper", "text": "I'M TANSY. CLINKER AND I KEEP THIS HALL FOR LEADER INGLE. IT IS SHUT FOR NOW, SO USE THE TIME AND TRAIN ON HEATHER CLIMB." },
+      { "x": 9, "y": 4, "facing": "left", "text": "THIS TRIAL HALL IS ALL EMBER. A BRINE CRITTER COOLS IT DOWN FAST, AND BECKLINGS HIDE IN THE HEATHER ON HEATHER CLIMB." },
       { "x": 10, "y": 14, "facing": "left", "text": "WELCOME TO KILNSCAR! THIS WAS ALL QUARRY ONCE. NOW IT IS FORGES AND CHIMNEYS, AND NOBODY IS EVER COLD." },
       { "x": 5, "y": 12, "facing": "left", "text": "RAIN FILLED THE OLD PIT. THE SMITHS COOL THEIR HOT IRON IN IT, AND THE WHOLE TOWN HEARS IT HISS." },
       { "x": 13, "y": 12, "facing": "left", "text": "THE SHOP HERE SELLS RIVETED SNARES. NO OTHER SNARE HOLDS SO WELL, AND NO OTHER TOWN HAS THEM." }
@@ -447,6 +446,34 @@
     "signs": [],
     "npcs": [
       { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "braidSnare", "rivetedSnare", "tonic", "bigTonic", "kettleTonic", "wakeSalts"], "text": "MIND THE HOT KETTLE! RIVETS, KNOTS AND TONICS. WHAT CAN I GET YOU?" }
+    ]
+  },
+  "kilnscarHall": {
+    "rows": [
+      "BBBBBBBBBBBB",
+      "BFWFFFFFFWFB",
+      "BFWPFFFFPWFB",
+      "BFWFFFFFFWFB",
+      "BFWWWFFWWWFB",
+      "BFFFFFFFFFFB",
+      "BFFFFFFFFFFB",
+      "BWWWWFFWWWWB",
+      "BFFFFFFFFFFB",
+      "BFPFFFFFFPFB",
+      "BFFFFFFFFFFB",
+      "BFFFFFFFFFFB",
+      "BBBBBMMBBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 5, "y": 12, "to": "kilnscar", "tx": 7, "ty": 4, "facing": "down" },
+      { "x": 6, "y": 12, "to": "kilnscar", "tx": 7, "ty": 4, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 5, "y": 1, "facing": "down", "text": "I AM INGLE, SMITH OF KILNSCAR. A TEAM IS LIKE IRON: ONLY HEAT SHOWS WHAT IT IS MADE OF. STEP UP TO THE FORGE!", "keeper": { "id": "kiln-ingle", "name": "Leader Ingle", "team": [["bonfang", 28], ["flintmail", 29], ["huffurnace", 30]], "prize": 900, "badge": "anvil", "after": "THE ANVIL BADGE IS YOURS, AND WELL FORGED. MY FIRE IS ALWAYS LIT FOR YOU." } },
+      { "x": 8, "y": 8, "facing": "left", "text": "I'M CLINKER. THE FORGES ARE HOT AT LAST, SO I CAN BATTLE YOU PROPERLY. MIND THE CHANNELS!", "keeper": { "id": "kiln-clinker", "name": "Keeper Clinker", "team": [["huffkin", 25], ["flintmail", 26]], "prize": 380, "after": "THAT WAS A CLEAN STRIKE. TANSY IS FURTHER IN, AND THE HEAT ONLY GROWS." } },
+      { "x": 3, "y": 5, "facing": "right", "text": "I'M TANSY. I KEEP THE METAL RUNNING, AND MY CRITTERS KEEP IT HOT. DID YOU BRING ONE THAT LIKES WATER?", "keeper": { "id": "kiln-tansy", "name": "Keeper Tansy", "team": [["lanterlo", 26], ["huffurnace", 27]], "prize": 420, "after": "YOU KEPT COOL IN ALL THIS HEAT. NOW SHOW LEADER INGLE." } }
     ]
   }
 }

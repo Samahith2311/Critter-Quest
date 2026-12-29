@@ -20,7 +20,7 @@ describe('battle arenas', () => {
     expect(Object.fromEntries(Object.keys(MAPS).map((id) => [id, arenaFor(id)]))).toEqual({
       town: 'meadow', route: 'meadow', hall: 'hall', rest: 'hall', shop: 'hall',
       marram: 'coast', driftquay: 'coast', driftquayRest: 'hall', driftquayShop: 'hall', driftquayHall: 'hall',
-      climb: 'meadow', kilnscar: 'meadow', kilnscarRest: 'hall', kilnscarShop: 'hall',
+      climb: 'meadow', kilnscar: 'meadow', kilnscarRest: 'hall', kilnscarShop: 'hall', kilnscarHall: 'hall',
     });
   });
 

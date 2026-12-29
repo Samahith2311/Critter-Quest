@@ -10,7 +10,7 @@ export interface Keeper {
   rematch?: { team: [string, number][]; prize: number }; // fought at most once, after the story is won
 }
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
-export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor' };
+export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor', anvil: 'Anvil' };
 /** Someone guarding a road, dressed for their `trade`: once the player holds `badge` they stand here instead, and say this. */
 export interface Gate {
   badge: string; trade: 'woodcutter' | 'roadmender'; x: number; y: number; facing: Direction; text: string;
@@ -82,7 +82,7 @@ export function mapFor(id: string, badges: string[]): GameMap {
 export const TOWNS = [
   { id: 'town', name: 'Mosswick', restHouse: 'rest', maps: ['town', 'rest', 'shop', 'hall'] },
   { id: 'driftquay', name: 'Driftquay', restHouse: 'driftquayRest', maps: ['driftquay', 'driftquayRest', 'driftquayShop', 'driftquayHall'] },
-  { id: 'kilnscar', name: 'Kilnscar', restHouse: 'kilnscarRest', maps: ['kilnscar', 'kilnscarRest', 'kilnscarShop'] },
+  { id: 'kilnscar', name: 'Kilnscar', restHouse: 'kilnscarRest', maps: ['kilnscar', 'kilnscarRest', 'kilnscarShop', 'kilnscarHall'] },
 ];
 export const townOf = (map: unknown): string | undefined => TOWNS.find((town) => town.maps.includes(map as string))?.id;
 

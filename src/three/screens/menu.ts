@@ -104,6 +104,7 @@ export class PauseMenu implements Screen {
 const BADGE_LOOK: Record<string, { town: string; emblem: string }> = {
   gale: { town: 'Mosswick', emblem: '<path d="M11 19h19a4.5 4.5 0 1 0-4.5-4.5"/><path d="M9 25h27a4.5 4.5 0 1 1-4.5 4.5"/><path d="M14 31h11"/>' },
   anchor: { town: 'Driftquay', emblem: '<circle cx="24" cy="13" r="3.5"/><path d="M24 17v20M17 22h14M12 28c1 6 6 9 12 9s11-3 12-9"/>' },
+  anvil: { town: 'Kilnscar', emblem: '<path d="M18 20h20v4c-5 0-8 2-8 5v3h4v6H16v-6h4v-3c0-5-5-6-10-9z"/><path d="M24 14V9M16 14l-3-4M32 14l3-4"/>' },
 };
 const leaderOf = (badge: string): string =>
   Object.values(MAPS).flatMap((map) => map.npcs).find((npc) => npc.keeper?.badge === badge)!.keeper!.name;

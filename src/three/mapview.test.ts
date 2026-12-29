@@ -54,6 +54,8 @@ describe('map drawing', () => {
     expect(THEMES.kilnscar).toMatchObject({ title: 'Kilnscar', outdoors: true, quarry: true, smoke: true });
     expect(THEMES.kilnscarRest).toBe(THEMES.rest);
     expect(THEMES.kilnscarShop).toBe(THEMES.shop);
+    expect(THEMES.kilnscarHall).toMatchObject({ title: 'Kilnscar Trial Hall', outdoors: false, prop: 'anvil' });
+    expect(THEMES.kilnscarHall.glow, 'its channels are molten').toBeDefined();
     const drawn = (id: string) => { // what the game draws of a town with every road open: the map and its people
       const map = mapFor(id, Object.keys(BADGES));
       const parts: THREE.Object3D[] = [];
