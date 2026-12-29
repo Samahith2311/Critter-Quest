@@ -304,10 +304,6 @@ describe('Heather Climb', () => {
     });
   });
 
-  it('offers no rematch yet', () => {
-    for (const { name, rematch } of keepers) expect(rematch, name).toBeUndefined();
-  });
-
   it('has a road from Driftquay to the gate that stays out of the heather', () => {
     const [way] = MAPS.driftquay.warps.filter((w) => w.to === 'climb');
     const noHeather = { ...MAPS.climb, rows: rows.map((row) => row.replaceAll(';', 'T')) };
@@ -448,18 +444,14 @@ describe('the Kilnscar Trial Hall', () => {
   });
 
   it('fields only Ember critters, each as grown as its level says', () => {
-    for (const { name, team } of keepers) {
-      for (const [species, level] of team) {
+    for (const { name, team, rematch } of keepers) {
+      for (const [species, level] of [...team, ...rematch!.team]) {
         expect(SPECIES[species].type, name).toBe('ember');
         expect(SPECIES[species].evolves?.level ?? 99, `${name}: ${species} ${level}`).toBeGreaterThan(level);
         const from = Object.values(SPECIES).find((s) => s.evolves?.into === species);
         expect(from?.evolves?.level ?? 0, `${name}: ${species} ${level}`).toBeLessThanOrEqual(level);
       }
     }
-  });
-
-  it('offers no rematch yet', () => {
-    for (const { name, rematch } of keepers) expect(rematch, name).toBeUndefined();
   });
 
   it('is a foundry with molten channels, and its door leads back to the doorstep in town', () => {

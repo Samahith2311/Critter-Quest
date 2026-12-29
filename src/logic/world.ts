@@ -7,7 +7,7 @@ export interface Sign { x: number; y: number; text: string }
 /** An opposing tamer. `text` is said before the battle and `after` once they are beaten. */
 export interface Keeper {
   id: string; name: string; team: [string, number][]; prize: number; badge?: string; after: string;
-  rematch?: { team: [string, number][]; prize: number }; // fought at most once, after the story is won
+  rematch?: { team: [string, number][]; prize: number; badge?: string }; // won at most once; `badge` opens it, if not the Anchor Badge
 }
 /** Badge id -> the name it is shown by. A Trial Hall leader's `badge` is one of these ids. */
 export const BADGES: Record<string, string> = { gale: 'Gale', anchor: 'Anchor', anvil: 'Anvil' };

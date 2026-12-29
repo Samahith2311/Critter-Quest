@@ -574,8 +574,41 @@ describe('a save that finished the game when it ended with the Anchor Badge', ()
     expect(player.badges).toEqual(['gale', 'anchor', 'anvil']);
     expect(afterBattle(battle, { map: 'kilnscarHall', x: 5, y: 2, facing: 'up' })[0]).toBe('ending');
     expect(player.beaten).toEqual([...v2Finished.player.beaten, 'kiln-ingle']);
-    expect(offered(player), 'every rematch still on offer stays so').toEqual(before);
     expect(before).toHaveLength(7);
+    expect(offered(player), 'every rematch still on offer stays so, and that of Leader Ingle joins them').toEqual([...before, 'kiln-ingle']);
+  });
+});
+
+describe('the six rematches of the Anvil Badge, in saves', () => {
+  const FIRST_TEN = [
+    'hall-bram', 'hall-fenn', 'marram-corm', 'marram-ebba', 'marram-isla', 'quay-nell', 'quay-oriel', 'quay-skerry', 'route-tarn', 'route-wren',
+  ];
+  const NEW_SIX = ['climb-brindle', 'climb-fallow', 'climb-heddle', 'kiln-clinker', 'kiln-ingle', 'kiln-tansy'];
+  /** The old two-badge save, played on until these Keepers were beaten too. */
+  const load = (badges: string[], beaten: string[], rematched: string[] = []) => readSave(holding({
+    ...v2Two, player: { ...v2Two.player, badges, beaten: [...v2Two.player.beaten, ...beaten], rematched },
+  }))!.player;
+  const offered = (player: Player) => Object.values(MAPS)
+    .flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper && rematchOpen(player, npc.keeper) ? [npc.keeper.id] : []))).sort();
+
+  it('are not on offer in an old save with the Anchor Badge alone, which has the first ten', () => {
+    expect(offered(readSave(holding(v2Two))!.player)).toEqual(FIRST_TEN);
+    const fivePlus = NEW_SIX.filter((id) => id !== 'kiln-ingle');
+    expect(offered(load(['gale', 'anchor'], fivePlus)), 'not even once those five are beaten').toEqual(FIRST_TEN);
+  });
+
+  it('are on offer once Leader Ingle has given the badge, beside the first ten', () => {
+    expect(offered(load(['gale', 'anchor', 'anvil'], NEW_SIX))).toEqual([...FIRST_TEN, ...NEW_SIX].sort());
+    expect(offered(load(['gale', 'anchor', 'anvil'], ['kiln-ingle'])), 'only from Keepers already beaten').toEqual([...FIRST_TEN, 'kiln-ingle'].sort());
+  });
+
+  it('stay won through a save and load, each counted once', () => {
+    const loaded = load(['gale', 'anchor', 'anvil'], NEW_SIX, [...NEW_SIX, 'kiln-ingle', 'gone']);
+    expect(loaded.rematched).toEqual(NEW_SIX);
+    const store = memory();
+    saveGame(store, loaded, where);
+    expect(readSave(store)!.player.rematched).toEqual(NEW_SIX);
+    expect(offered(readSave(store)!.player)).toEqual(FIRST_TEN);
   });
 });
 

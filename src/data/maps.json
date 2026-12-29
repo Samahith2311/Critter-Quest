@@ -359,9 +359,9 @@
       { "x": 9, "y": 1, "text": "KILNSCAR, THE FORGE TOWN. THE GATE IS OPEN. COME IN AND GET WARM." }
     ],
     "npcs": [
-      { "x": 7, "y": 16, "facing": "left", "text": "THE CLIMB STARTS HERE, AND SO DO I. LET US SEE YOUR TEAM!", "keeper": { "id": "climb-brindle", "name": "Keeper Brindle", "team": [["huffkin", 20], ["beckling", 21]], "prize": 280, "after": "GOOD LEGS AND A GOOD TEAM. BECKLINGS PLAY WHEREVER THE STREAMS RUN." } },
-      { "x": 10, "y": 11, "facing": "left", "text": "I SAT DOWN BY A PILE OF STONES, AND IT LOOKED AT ME. BATTLE ME WHILE I CALM DOWN!", "keeper": { "id": "climb-fallow", "name": "Keeper Fallow", "team": [["cairnip", 21], ["swivane", 22]], "prize": 300, "after": "WELL FOUGHT. LOOK TWICE AT THE STONES UP HERE." } },
-      { "x": 10, "y": 5, "facing": "right", "text": "THE WIND TURNS HERE, AND SO DOES MANY A TAMER. SHOW ME YOU WILL NOT!", "keeper": { "id": "climb-heddle", "name": "Keeper Heddle", "team": [["swivane", 22], ["beckling", 22], ["cairnip", 23]], "prize": 340, "after": "NOTHING TURNS YOU BACK. A LIGHT MOVES IN THE HEATHER AT DUSK. FEW EVER CATCH IT." } },
+      { "x": 7, "y": 16, "facing": "left", "text": "THE CLIMB STARTS HERE, AND SO DO I. LET US SEE YOUR TEAM!", "keeper": { "id": "climb-brindle", "name": "Keeper Brindle", "team": [["huffkin", 20], ["beckling", 21]], "prize": 280, "rematch": { "badge": "anvil", "team": [["huffurnace", 32], ["cataroar", 32]], "prize": 520 }, "after": "GOOD LEGS AND A GOOD TEAM. BECKLINGS PLAY WHEREVER THE STREAMS RUN." } },
+      { "x": 10, "y": 11, "facing": "left", "text": "I SAT DOWN BY A PILE OF STONES, AND IT LOOKED AT ME. BATTLE ME WHILE I CALM DOWN!", "keeper": { "id": "climb-fallow", "name": "Keeper Fallow", "team": [["cairnip", 21], ["swivane", 22]], "prize": 300, "rematch": { "badge": "anvil", "team": [["cairngrove", 32], ["vanemast", 33]], "prize": 560 }, "after": "WELL FOUGHT. LOOK TWICE AT THE STONES UP HERE." } },
+      { "x": 10, "y": 5, "facing": "right", "text": "THE WIND TURNS HERE, AND SO DOES MANY A TAMER. SHOW ME YOU WILL NOT!", "keeper": { "id": "climb-heddle", "name": "Keeper Heddle", "team": [["swivane", 22], ["beckling", 22], ["cairnip", 23]], "prize": 340, "rematch": { "badge": "anvil", "team": [["vanemast", 33], ["cataroar", 33], ["crooklume", 34]], "prize": 620 }, "after": "NOTHING TURNS YOU BACK. A LIGHT MOVES IN THE HEATHER AT DUSK. FEW EVER CATCH IT." } },
       { "x": 6, "y": 1, "facing": "right", "text": "KILNSCAR'S GATE IS OPEN AT LAST! IF THE CLIMB HAS WORN YOU OUT, THERE IS A REST HOUSE INSIDE, ON THE LEFT." }
     ]
   },
@@ -471,9 +471,9 @@
     ],
     "signs": [],
     "npcs": [
-      { "x": 5, "y": 1, "facing": "down", "text": "I AM INGLE, SMITH OF KILNSCAR. A TEAM IS LIKE IRON: ONLY HEAT SHOWS WHAT IT IS MADE OF. STEP UP TO THE FORGE!", "keeper": { "id": "kiln-ingle", "name": "Leader Ingle", "team": [["bonfang", 28], ["flintmail", 29], ["huffurnace", 30]], "prize": 900, "badge": "anvil", "after": "THE ANVIL BADGE IS YOURS, AND WELL FORGED. MY FIRE IS ALWAYS LIT FOR YOU." } },
-      { "x": 8, "y": 8, "facing": "left", "text": "I'M CLINKER. THE FORGES ARE HOT AT LAST, SO I CAN BATTLE YOU PROPERLY. MIND THE CHANNELS!", "keeper": { "id": "kiln-clinker", "name": "Keeper Clinker", "team": [["huffkin", 25], ["flintmail", 26]], "prize": 380, "after": "THAT WAS A CLEAN STRIKE. TANSY IS FURTHER IN, AND THE HEAT ONLY GROWS." } },
-      { "x": 3, "y": 5, "facing": "right", "text": "I'M TANSY. I KEEP THE METAL RUNNING, AND MY CRITTERS KEEP IT HOT. DID YOU BRING ONE THAT LIKES WATER?", "keeper": { "id": "kiln-tansy", "name": "Keeper Tansy", "team": [["lanterlo", 26], ["huffurnace", 27]], "prize": 420, "after": "YOU KEPT COOL IN ALL THIS HEAT. NOW SHOW LEADER INGLE." } }
+      { "x": 5, "y": 1, "facing": "down", "text": "I AM INGLE, SMITH OF KILNSCAR. A TEAM IS LIKE IRON: ONLY HEAT SHOWS WHAT IT IS MADE OF. STEP UP TO THE FORGE!", "keeper": { "id": "kiln-ingle", "name": "Leader Ingle", "team": [["bonfang", 28], ["flintmail", 29], ["huffurnace", 30]], "prize": 900, "badge": "anvil", "rematch": { "badge": "anvil", "team": [["bonfang", 36], ["flintmail", 37], ["huffurnace", 38]], "prize": 1200 }, "after": "THE ANVIL BADGE IS YOURS, AND WELL FORGED. MY FIRE IS ALWAYS LIT FOR YOU." } },
+      { "x": 8, "y": 8, "facing": "left", "text": "I'M CLINKER. THE FORGES ARE HOT AT LAST, SO I CAN BATTLE YOU PROPERLY. MIND THE CHANNELS!", "keeper": { "id": "kiln-clinker", "name": "Keeper Clinker", "team": [["huffkin", 25], ["flintmail", 26]], "prize": 380, "rematch": { "badge": "anvil", "team": [["huffurnace", 34], ["flintmail", 34]], "prize": 680 }, "after": "THAT WAS A CLEAN STRIKE. TANSY IS FURTHER IN, AND THE HEAT ONLY GROWS." } },
+      { "x": 3, "y": 5, "facing": "right", "text": "I'M TANSY. I KEEP THE METAL RUNNING, AND MY CRITTERS KEEP IT HOT. DID YOU BRING ONE THAT LIKES WATER?", "keeper": { "id": "kiln-tansy", "name": "Keeper Tansy", "team": [["lanterlo", 26], ["huffurnace", 27]], "prize": 420, "rematch": { "badge": "anvil", "team": [["lanterlo", 35], ["bonfang", 35]], "prize": 720 }, "after": "YOU KEPT COOL IN ALL THIS HEAT. NOW SHOW LEADER INGLE." } }
     ]
   }
 }

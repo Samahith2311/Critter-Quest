@@ -94,10 +94,53 @@ describe('rematches', () => {
     return battle;
   };
 
+  const keepers = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper] : [])));
+  /** The team and prize of each rematch that names this badge to open it, or none. */
+  const table = (badge?: string) => Object.fromEntries(keepers.filter((k) => k.rematch && k.rematch.badge === badge)
+    .map(({ id, rematch: again }) => [id, `${again!.team.map(([s, l]) => `${s} ${l}`).join(', ')} = ${again!.prize}`]));
+
+  it('has the team and prize proposed for the six Keepers and the Leader met after the Anchor Badge', () => {
+    expect(table('anvil')).toEqual({
+      'climb-brindle': 'huffurnace 32, cataroar 32 = 520',
+      'climb-fallow': 'cairngrove 32, vanemast 33 = 560',
+      'climb-heddle': 'vanemast 33, cataroar 33, crooklume 34 = 620',
+      'kiln-clinker': 'huffurnace 34, flintmail 34 = 680',
+      'kiln-tansy': 'lanterlo 35, bonfang 35 = 720',
+      'kiln-ingle': 'bonfang 36, flintmail 37, huffurnace 38 = 1200',
+    });
+    expect(keepers.filter((k) => !k.rematch), 'everyone has one').toEqual([]);
+  });
+
+  it('carries on from the first ten: every new one is above them in level, and Leader Ingle is above all in level and prize', () => {
+    const top = (k: Keeper) => Math.max(...k.rematch!.team.map(([, level]) => level));
+    const low = (k: Keeper) => Math.min(...k.rematch!.team.map(([, level]) => level));
+    const [ingle] = keepers.filter((k) => k.badge === 'anvil');
+    const later = keepers.filter((k) => k.rematch!.badge === 'anvil');
+    const first = keepers.filter((k) => !k.rematch!.badge);
+    expect(Math.min(...later.map(low))).toBeGreaterThanOrEqual(Math.max(...first.map(top)));
+    for (const k of keepers.filter((other) => other !== ingle)) {
+      expect(top(k), k.name).toBeLessThan(low(ingle));
+      expect(k.rematch!.prize, k.name).toBeLessThan(ingle.rematch!.prize);
+    }
+    for (const k of later) {
+      expect(low(k), `${k.name}, against the first fight`).toBeGreaterThan(Math.max(...k.team.map(([, level]) => level)));
+      expect(k.rematch!.prize, k.name).toBeGreaterThan(k.prize);
+    }
+  });
+
+  it('brings the 70 power moves in every new team, and the 120 power ones with Leader Ingle', () => {
+    for (const k of keepers.filter((other) => other.rematch!.badge === 'anvil')) {
+      const { foe, keeper } = rematchTeam(k);
+      for (const creature of [foe, ...keeper.rest]) {
+        const powers = creature.moves.map((move) => MOVES[move].power);
+        expect(powers, `${k.name}: ${creature.species}`).toContain(70);
+        expect(powers.includes(120), `${k.name}: ${creature.species}`).toBe(k.badge === 'anvil');
+      }
+    }
+  });
+
   it('has the approved team and prize for the ten Keepers and Leaders of the first two towns', () => {
-    const table = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper?.rematch ? [npc.keeper] : [])))
-      .map(({ id, rematch: again }) => [id, `${again!.team.map(([s, l]) => `${s} ${l}`).join(', ')} = ${again!.prize}`]);
-    expect(Object.fromEntries(table)).toEqual({
+    expect(table(undefined)).toEqual({
       'route-wren': 'galecrest 24, mosshorn 24 = 200',
       'route-tarn': 'bonfang 25, galecrest 25 = 220',
       'marram-ebba': 'bulwhelk 26, billowyrm 26 = 320',
@@ -117,6 +160,49 @@ describe('rematches', () => {
     expect(rematchOpen(champion(), wren())).toBe(false);
     expect(rematchOpen(Object.assign(champion('route-wren'), { badges: ['gale'] }), wren())).toBe(false);
     expect(rematchOpen(Object.assign(champion('route-wren'), { rematched: ['route-wren'] }), wren())).toBe(false);
+  });
+
+  it('opens with the Anvil Badge for the six met after the Anchor Badge, and changes nothing for the first ten', () => {
+    const everyone = keepers.map((k) => k.id);
+    const open = (...badges: string[]) => {
+      const player = Object.assign(champion(...everyone), { badges });
+      return keepers.filter((k) => rematchOpen(player, k)).map((k) => k.id);
+    };
+    const later = Object.keys(table('anvil'));
+    expect(open('gale')).toEqual([]);
+    expect(open('gale', 'anchor')).toEqual(everyone.filter((id) => !later.includes(id)));
+    expect(open('gale', 'anchor')).toHaveLength(10);
+    expect(open('gale', 'anchor', 'anvil')).toEqual(everyone);
+  });
+
+  it.each([
+    ['climb', 'Keeper Brindle'], ['climb', 'Keeper Fallow'], ['climb', 'Keeper Heddle'],
+    ['kilnscarHall', 'Keeper Clinker'], ['kilnscarHall', 'Keeper Tansy'], ['kilnscarHall', 'Leader Ingle'],
+  ])('on %s with %s: lost it stays on offer, won it is over, with no badge, ending or duplicate', (map, name) => {
+    const keeper = keeperOn(map, name);
+    const player = Object.assign(champion(keeper.id), { badges: ['gale', 'anchor', 'anvil'] });
+    expect(rematch(player, keeper, false).outcome).toBe('lost');
+    expect([player.rematched, player.money, rematchOpen(player, keeper)]).toEqual([[], 0, true]);
+
+    healParty(player.party);
+    const battle = rematch(player, keeper, true);
+    expect(battle.outcome).toBe('won');
+    expect(player.money).toBe(keeper.rematch!.prize);
+    expect(player.badges).toEqual(['gale', 'anchor', 'anvil']);
+    expect(player.beaten).toEqual([keeper.id]);
+    expect(player.rematched).toEqual([keeper.id]);
+    expect(rematchOpen(player, keeper)).toBe(false);
+    expect(afterBattle(battle, from)).toEqual(['world', from]);
+  });
+
+  it('allows no running and no catching, as in any Keeper battle', () => {
+    const player = Object.assign(champion('kiln-ingle'), { badges: ['gale', 'anchor', 'anvil'], bag: { rivetedSnare: 1 } });
+    const { foe, keeper } = rematchTeam(keeperOn('kilnscarHall', 'Leader Ingle'));
+    const battle = startBattle(player, foe, keeper);
+    expect(takeTurn(battle, { kind: 'run' }, high).map((e) => e.text)).toEqual(['There is no running from a Keeper!']);
+    expect(takeTurn(battle, { kind: 'item', item: 'rivetedSnare', index: 0 }, high).map((e) => e.text)).toEqual(["You can't catch a Keeper's critter!"]);
+    expect(player.bag.rivetedSnare).toBe(1);
+    expect(battle.outcome).toBeNull();
   });
 
   it('can be won once, for its prize, and never adds a duplicate to the beaten list', () => {

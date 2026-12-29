@@ -107,12 +107,12 @@ export function keeperTeam({ id, name, team, prize, badge }: Keeper): { foe: Cre
   return { foe, keeper: { id, name, rest, prize, badge, leader: !!badge } };
 }
 
-/** The badge that opens the rematches. */
+/** The badge that opens a rematch, unless its data names a later one. */
 export const REMATCH_BADGE = 'anchor';
 
-/** A Keeper's one rematch: open with that badge, to those already beaten and not yet beaten again. */
-export const rematchOpen = (player: Player, keeper: Keeper): boolean => !!keeper.rematch
-  && player.badges.includes(REMATCH_BADGE) && player.beaten.includes(keeper.id) && !player.rematched.includes(keeper.id);
+/** A Keeper's one rematch: open with its badge, to those already beaten and not yet beaten again. */
+export const rematchOpen = (player: Player, { id, rematch }: Keeper): boolean => !!rematch
+  && player.badges.includes(rematch.badge ?? REMATCH_BADGE) && player.beaten.includes(id) && !player.rematched.includes(id);
 
 /** The stronger team and bigger prize. No badge is at stake the second time. */
 export function rematchTeam(keeper: Keeper): { foe: Creature; keeper: KeeperSide } {
