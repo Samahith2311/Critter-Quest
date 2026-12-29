@@ -19,7 +19,6 @@ export type OutfitName = keyof typeof OUTFITS;
 
 /** Who an NPC looks like: a road guard by trade, a nurse, a clerk, a Keeper or leader, or one of two villagers. */
 export function outfitOf(npc: Npc, index: number): OutfitName {
-  if (npc.look) return npc.look;
   if (npc.gate) return npc.gate.trade;
   if (npc.role === 'nurse') return 'nurse';
   if (npc.role === 'clerk') return 'clerk';

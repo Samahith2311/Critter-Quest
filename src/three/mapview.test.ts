@@ -173,12 +173,6 @@ describe('map drawing', () => {
     });
   });
 
-  it('dresses someone who only talks as a Keeper when the data says they are one', () => {
-    const talker = { x: 0, y: 0, facing: 'down', text: 'HI' } as const;
-    expect(outfitOf(talker, 0)).toBe('villager');
-    expect(outfitOf({ ...talker, look: 'keeper' }, 0)).toBe('keeper');
-  });
-
   it('frees every geometry and material of a cork float', () => {
     const float = buildFloat();
     const held = new Set<THREE.BufferGeometry | THREE.Material>();
