@@ -262,7 +262,18 @@ Play-test: walk there, shop, rest, lose a battle, travel between all three towns
 Tests: the Anvil Badge starts the ending and the other two do not; each badge has its own words; the finished fixture keeps its rematches; the hint is true; the hall fields only Ember.
 Play-test: beat Oriel in one save and see the celebration; beat Ingle and see the ending; reload and check three badges.
 
-**D1. Rematches.** One rematch each for Brindle, Fallow and Heddle (levels 32-34), Clinker and Tansy (34-35) and Ingle (36-38), open with the Anvil Badge. The first ten do not change.
+**D1. Rematches (done).** One rematch each, open with the Anvil Badge (`rematch.badge` in `maps.json`; without it, the Anchor Badge). The first ten do not change.
+
+| Rematch | Team | Coins |
+| --- | --- | --- |
+| Keeper Brindle | Huffurnace 32, Cataroar 32 | 520 |
+| Keeper Fallow | Cairngrove 32, Vanemast 33 | 560 |
+| Keeper Heddle | Vanemast 33, Cataroar 33, Crooklume 34 | 620 |
+| Keeper Clinker | Huffurnace 34, Flintmail 34 | 680 |
+| Keeper Tansy | Lanterlo 35, Bonfang 35 | 720 |
+| Leader Ingle | Bonfang 36, Flintmail 37, Huffurnace 38 | 1200 |
+
+Every creature has its 70 power move, and Ingle's also have the 120 power one. Ingle's is the hardest of the sixteen for a mixed team of three or four; for a team of two, Heddle's is about as hard. On a small phone held sideways the Yes button was cut off in every rematch offer, old and new; the dialogue box is now more compact on screens up to 470 pixels high.
 Tests: which rematches open with which badge; the finished fixture still has its own open and gets the new six only after the Anvil Badge.
 Play-test: take one old and one new rematch; lose one and check that it stays on offer.
 
