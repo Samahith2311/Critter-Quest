@@ -254,7 +254,7 @@ Play-test: the gallery again, then scroll the whole Field Guide on a laptop and 
 Tests: the gate before and after the Anchor Badge, ways both ways, everything reachable, the wild table and habitat hints, Hask's two tiles in old saves, and that every map has its own entry for theme, song and arena.
 Play-test: without the Anchor Badge the road is closed; with it, walk up, battle, catch, and lose once. Check the frame rate after several map changes in both quality settings.
 
-**B2. Kilnscar.** Open the gate: turn its two `G` tiles into road, and change the words that call it shut (both signposts, the gate's notice, the person beside it, and Hask). Add the town, its Rest House, and its shop with all seven items. Dark stone houses, warm windows and chimney smoke, within the draw calls Driftquay uses today. The hall door stays shut, with Clinker and Tansy beside it, who only talk. The Way Chart shows six places in portrait and landscape.
+**B2. Kilnscar (done).** Opened the gate: its two `G` tiles are now an open gate to walk through, and the words that called it shut have changed (the signposts, the person beside it, and Hask). Added the town in an old quarry of cut stone, with a flooded pit, its Rest House, and its shop with all seven items: Snare 15, Braid Snare 40, Riveted Snare 90, Tonic 20, Big Tonic 50, Kettle Tonic 100, Wake Salts 120. Dark stone houses, warm windows and chimney smoke (one draw call for all of it), in no more parts than Driftquay. The hall door stays shut, with Clinker and Tansy beside it, who only talk; `look` in the data dresses them as Keepers until they get battles in C. The Way Chart shows six places at every size, closer together on any screen under 600 pixels high. With seven items the shop's last line fell out of sight, so now only its list scrolls. Existing song (Driftquay's) until E2. The ending is still the Anchor Badge's and names the first two towns, until C moves it.
 Tests: ways, reachability, shop stock, visiting and travelling to the third town, waking in the Kilnscar Rest House after a loss, a save and load on each new map.
 Play-test: walk there, shop, rest, lose a battle, travel between all three towns, and open the Way Chart on a phone both ways round.
 
@@ -289,7 +289,7 @@ Play-test: a full run from New Game to the ending on a laptop and a phone, then 
 
 - **Mossop is the hardest start.** Two halls of three resist Moss. The answers are Tidecap and Beckling; E1 measures it, and a Moss hall (decision 1) would remove it.
 - **The Field Guide and the gallery** grow from 18 creatures to 27. A4 checks how fast both open on a phone.
-- **Six places on the Way Chart** may not fit a short, wide phone. B2 shrinks the route labels first.
+- **Six places on the Way Chart** might not have fitted a short, wide phone. Settled in B2: they fit from 320x568 and 568x320 up, and the smoke test checks it.
 
 ### Names (approved)
 
