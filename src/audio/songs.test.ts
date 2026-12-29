@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../logic/creature';
 import { MAPS } from '../logic/world';
-import { CRIES, MAP_SONGS, parseLine, SONGS, tokens } from './songs';
+import { CRIES, MAP_SONGS, parseLine, SONGS, tokens, type Song } from './songs';
 
 describe('songs', () => {
   it('reads notes, holds and rests', () => {
@@ -11,7 +11,9 @@ describe('songs', () => {
   for (const [name, song] of Object.entries(SONGS)) {
     it(`${name}: every line is the same length, whole bars, and every token is understood`, () => {
       const length = tokens(song.lead).length;
-      expect(length % 8).toBe(0);
+      const bars = song.lead.split('|').map((bar) => tokens(bar).length);
+      expect([6, 8], 'six or eight eighths to the bar').toContain(bars[0]);
+      expect(new Set(bars).size, 'every bar as long as the first').toBe(1);
       const drums = 'drums' in song ? song.drums : undefined;
       for (const line of [song.lead, song.bass, drums ?? song.lead]) expect(tokens(line)).toHaveLength(length);
       for (const line of [song.lead, song.bass]) {
@@ -33,9 +35,29 @@ describe('where each song plays', () => {
     expect([MAP_SONGS.driftquayRest, MAP_SONGS.driftquayShop]).toEqual(['driftquay', 'driftquay']);
     expect([MAP_SONGS.rest, MAP_SONGS.shop]).toEqual(['town', 'town']);
     expect([MAP_SONGS.kilnscarRest, MAP_SONGS.kilnscarShop]).toEqual([MAP_SONGS.kilnscar, MAP_SONGS.kilnscar]);
-    expect(MAP_SONGS.kilnscarHall, 'until phase E2 writes the foundry its own').toBe(MAP_SONGS.driftquayHall);
     const tunes = new Set(Object.values(SONGS).map((song) => song.lead));
     expect(tunes.size).toBe(Object.keys(SONGS).length);
+  });
+
+  it('gives Heather Climb, Kilnscar and the foundry songs that play nowhere else', () => {
+    expect([MAP_SONGS.climb, MAP_SONGS.kilnscar, MAP_SONGS.kilnscarHall]).toEqual(['climb', 'kilnscar', 'foundry']);
+    const users = (song: string) => Object.keys(MAP_SONGS).filter((id) => MAP_SONGS[id] === song);
+    expect(users('climb')).toEqual(['climb']);
+    expect(users('kilnscar')).toEqual(['kilnscar', 'kilnscarRest', 'kilnscarShop']);
+    expect(users('foundry')).toEqual(['kilnscarHall']);
+  });
+
+  it('writes those three as new tunes: no bar has the shape and rhythm of a bar in any other song, even in another key', () => {
+    const bars = (name: string) => (SONGS as Record<string, Song>)[name].lead.split('|').flatMap((bar) => {
+      const notes = parseLine(bar);
+      return notes.length < 4 ? [] : [notes.map(([step, midi, length]) => `${step}:${midi - notes[0][1]}:${length}`).join(' ')];
+    });
+    const fresh = ['climb', 'kilnscar', 'foundry'];
+    for (const name of fresh) {
+      expect(bars(name).length, name).toBeGreaterThan(2);
+      const others = new Set(Object.keys(SONGS).filter((other) => other !== name).flatMap(bars));
+      expect(bars(name).filter((bar) => others.has(bar)), name).toEqual([]);
+    }
   });
 });
 

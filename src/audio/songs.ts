@@ -88,6 +88,39 @@ export const SONGS = {
     bass: 'E2 B2 E3 B2 E2 B2 E3 B2 | C2 G2 C3 G2 C2 G2 C3 G2 | D2 A2 D3 A2 D2 A2 D3 A2 | B1 F#2 B2 F#2 B1 F#2 B2 F#2',
     drums: 'o . x . s . x . | o . x . s . x . | o . x . s . x . | o . o x s . s s',
   },
+  climb: { // a lilting pipe tune in D Mixolydian, six eighths to the bar, over open fifths: wind across a wide moor
+    bpm: 138,
+    lead: 'A4 - D5 F#5 - E5 | D5 - - A4 - - | G4 - C5 E5 - D5 | C5 - - - . . '
+      + '| B4 - D5 G5 - F#5 | A5 - F#5 D5 - E5 | C5 - A4 E5 - C5 | D5 - - - - . '
+      + '| D5 - G5 B5 - A5 | F#5 - A5 D5 - - | E5 - G5 C6 - B5 | G5 - - B4 - - '
+      + '| A4 - D5 F#5 E5 D5 | G5 - E5 C5 - D5 | E5 - C5 A4 - C5 | D5 - - - - .',
+    bass: 'D2 - . A2 . D3 | D2 - . A2 . D3 | C2 - . G2 . C3 | C2 - . G2 . C3 '
+      + '| G2 - . D3 . G3 | D2 - . A2 . D3 | A2 - . E3 . A3 | D2 - . A2 . D3 '
+      + '| G2 - . D3 . G3 | D2 - . A2 . D3 | C2 - . G2 . C3 | G2 - . D3 . G3 '
+      + '| D2 - . A2 . D3 | C2 - . G2 . C3 | A2 - . E3 . A3 | D2 - . A2 . D3',
+    drums: 'o . . x . . | o . . x . x | o . . x . . | o . . x . x '
+      + '| o . . x . . | o . . x . x | o . . x . . | o . . x x x '
+      + '| o . . x . . | o . . x . x | o . . x . . | o . . x . x '
+      + '| o . . x . . | o . . x . x | o . . x . . | o . . x x x',
+  },
+  kilnscar: { // a sturdy work song in B flat major: two hammer strokes and a ring, with the anvil answering on the drums
+    bpm: 100,
+    lead: 'Bb4 Bb4 D5 - F5 . D5 . | G4 G4 Bb4 - D5 . Bb4 . | Eb5 Eb5 G5 - F5 . Eb5 . | C5 - D5 C5 A4 - - . '
+      + '| Bb4 Bb4 D5 - F5 . Bb5 . | A5 - F5 - D5 - F5 . | G5 . Eb5 . F5 . C5 . | Bb4 - - - . . F4 .',
+    bass: 'Bb1 . F2 . Bb2 . F2 . | G2 . D2 . G2 . Bb2 . | Eb2 . Bb2 . Eb3 . Bb2 . | F2 . C3 . F3 . A2 . '
+      + '| Bb1 . F2 . Bb2 . F2 . | D2 . A2 . D3 . A2 . | Eb2 . Bb2 . F2 . C3 . | Bb1 . F2 . Bb2 . A2 .',
+    drums: 'o . s s o . x . | o . s s o . x . | o . s s o . x . | o . s . o . s s '
+      + '| o . s s o . x . | o . s s o . x . | o . s . o . s . | o . s s o . x x',
+  },
+  foundry: { // hot and driving, in C minor with a dark D flat: a bass that pumps like pistons under a stabbing tune
+    bpm: 126,
+    lead: 'C5 . . Eb5 . . G4 . | C5 . . Eb5 . F5 G5 . | Ab5 - F5 . Db5 . F5 . | Eb5 - C5 . G4 - - . '
+      + '| C5 . . Eb5 . . Ab5 . | F5 . . D5 . . Bb4 . | Db5 - F5 . Ab5 - F5 . | G5 - - F5 D5 . B4 .',
+    bass: 'C2 C2 . C2 C3 . C2 . | C2 C2 . C2 C3 . C2 . | Db2 Db2 . Db2 Db3 . Db2 . | C2 C2 . C2 C3 . C2 . '
+      + '| Ab1 Ab1 . Ab1 Ab2 . Ab1 . | Bb1 Bb1 . Bb1 Bb2 . Bb1 . | Db2 Db2 . Db2 Db3 . Db2 . | G2 G2 . G2 G3 . G2 .',
+    drums: 'o x . x s x . x | o x . x s x . x | o x . x s x . x | o x . x s . s s '
+      + '| o x . x s x . x | o x . x s x . x | o x . x s x . x | o x s x s . s s',
+  },
   victory: {
     bpm: 120,
     lead: 'C5 E5 G5 C6 - - G5 . | A5 - F5 . A5 C6 - . | B5 - G5 . D6 - B5 . | C6 - - - . . . .',
@@ -101,7 +134,7 @@ export type SongName = keyof typeof SONGS;
 export const MAP_SONGS: Record<string, SongName> = {
   town: 'town', rest: 'town', shop: 'town', route: 'route', hall: 'hall',
   marram: 'marram', driftquay: 'driftquay', driftquayRest: 'driftquay', driftquayShop: 'driftquay', driftquayHall: 'quayHall',
-  climb: 'marram', kilnscar: 'driftquay', kilnscarRest: 'driftquay', kilnscarShop: 'driftquay', kilnscarHall: 'quayHall', // until phase E2 writes them songs of their own
+  climb: 'climb', kilnscar: 'kilnscar', kilnscarRest: 'kilnscar', kilnscarShop: 'kilnscar', kilnscarHall: 'foundry',
 };
 
 const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
