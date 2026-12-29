@@ -6,7 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
  * - new game, pick a starter, walk to Fernway Route, fight in the tall grass, save, reload, continue, and look at the
  *   Way Chart and the Tasks screen;
  * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch;
- * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there.
+ * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there;
+ * - continue at Kilnscar's gate, walk in, look at the Way Chart at many window sizes, rest and save there, and visit the
+ *   shop and the shut Trial Hall door.
  * The prepared saves are ones the game once wrote (src/logic/fixtures/), moved to stand where each test begins.
  */
 
@@ -256,5 +258,93 @@ test('the road east: news of it once, up to Heather Climb, and a save there', as
   await continueGame(page);
   await expect(page.locator('#toast')).toHaveText('Heather Climb');
   await expect(page.locator('#dialog')).toBeHidden(); // told already
+  expect(problems).toEqual([]);
+});
+
+/** Loads the finished game, told of the road east and in low graphics, standing at a place. */
+async function startAt(page: Page, map: string, x: number, y: number, facing: string): Promise<void> {
+  const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8'));
+  save.where = { map, x, y, facing };
+  save.player.told = ['eastRoad'];
+  await page.goto('/');
+  await page.evaluate((text) => {
+    localStorage.setItem('samahith-quality', 'low');
+    localStorage.setItem('critter-quest-save', text);
+  }, JSON.stringify(save));
+  await page.reload();
+  await play(page);
+  await continueGame(page);
+}
+
+test('Kilnscar: in at the open gate, the Way Chart at every size, a rest, and a save there', async ({ page }) => {
+  const problems = complaints(page);
+  await startAt(page, 'climb', 7, 2, 'up');
+  await walkNorthTo(page, 'Kilnscar');
+
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Way Chart');
+  await expect(page.locator('.s-chart button')).toHaveText(['★ Kilnscar', 'Driftquay', 'Mosswick']);
+  for (const [width, height] of [[320, 568], [390, 844], [500, 540], [900, 520], [844, 390], [568, 320], [1024, 600], [1920, 1080], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const hidden = await page.locator('.s-chart-panel').evaluate((panel) => panel.scrollHeight - panel.clientHeight);
+    expect(hidden, `pixels of the chart cut off at ${width}x${height}`).toBeLessThanOrEqual(0);
+  }
+
+  // Travel sets the player down at the Rest House door. In, up to the nurse, and rest.
+  await button(page, 'Kilnscar').click();
+  await expect(page.locator('#screens')).toBeHidden();
+  await page.waitForTimeout(400);
+  await walkNorthTo(page, 'Rest House');
+  await walk(page, 'ArrowUp', 6);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('KILNSCAR REST HOUSE');
+  for (let i = 0; i < 4 && !(await page.locator('#dialog').textContent())?.includes('fully restored'); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('#dialog')).toContainText('fully restored');
+  await closeDialog(page);
+
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!));
+  expect(saved.where.map).toBe('kilnscarRest');
+  expect(saved.player.restHouse).toBe('kilnscarRest');
+  expect(saved.player.visited).toEqual(['town', 'driftquay', 'kilnscar']);
+  await page.reload();
+  await play(page);
+  await continueGame(page);
+  await expect(page.locator('#toast')).toHaveText('Rest House');
+  expect(problems).toEqual([]);
+});
+
+test('Kilnscar: the shop sells seven items, with the note always in sight, and the Trial Hall door is shut', async ({ page }) => {
+  const problems = complaints(page);
+  await startAt(page, 'kilnscarShop', 4, 3, 'up');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('WHAT CAN I GET YOU?');
+  await closeDialog(page);
+  await expect(heading(page)).toHaveText('Shop');
+  await expect(page.locator('.s-row .s-label'))
+    .toHaveText(['Snare', 'Braid Snare', 'Riveted Snare', 'Tonic', 'Big Tonic', 'Kettle Tonic', 'Wake Salts']);
+  await button(page, 'Riveted Snare').click();
+  await expect(page.locator('.s-note')).toHaveText('You bought a Riveted Snare!');
+  for (const [width, height] of [[1280, 720], [1366, 768], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    await expect(page.locator('.s-note'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.s-coins'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await startAt(page, 'kilnscar', 7, 4, 'up');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('THIS DOOR IS SHUT FOR NOW');
+  await closeDialog(page);
+  await walk(page, 'ArrowUp', 2);
+  await expect(page.locator('#toast')).toHaveText('Kilnscar'); // still outside
   expect(problems).toEqual([]);
 });
