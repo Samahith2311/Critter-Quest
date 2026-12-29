@@ -277,10 +277,12 @@ Every creature has its 70 power move, and Ingle's also have the 120 power one. I
 Tests: which rematches open with which badge; the finished fixture still has its own open and gets the new six only after the Anvil Badge.
 Play-test: take one old and one new rematch; lose one and check that it stays on offer.
 
-**D2. Tasks.** Give each quest a kind (find, catch, deliver), a map and a town in `quests.json`, with the three old quests unchanged in play. Then add three in Kilnscar:
-- Senara, "The Strayed Bells": find four flock bells on Heather Climb, with a bell model of their own (250 coins, 3 Riveted Snares);
-- Old Marl, "The Upland Pages": catch four kinds of creature from Heather Climb (450 coins, 2 Kettle Tonics);
-- Tibb, "A Hook for Hollis": carry a forged boat hook to Hollis in Driftquay (350 coins, 2 Wake Salts). Hollis takes the hook first, then talks about the floats as usual.
+**D2. Tasks (done).** Each quest now has a kind (find, catch, deliver), a map and a town in `quests.json`, with the three old quests unchanged in play. Three more, all from people in Kilnscar:
+- Senara, "The Strayed Bells", by the quarry pit: find three flock bells on Heather Climb, one on each stretch of it, with a bell model of their own (250 coins, 3 Riveted Snares);
+- Old Marl, "The Upland Pages", at the corner of the shop: catch three kinds of creature from Heather Climb, earlier catches included (400 coins, 2 Kettle Tonics);
+- Tibb, "A Hook for Hollis", beside the Trial Hall: carry a forged boat hook to Hollis in Driftquay (350 coins, 2 Wake Salts). Hollis takes the hook first, then talks about the floats as usual.
+
+No new save field: the bells found are kept in the same list as the cork floats, and the save stays at version 3. On the Tasks screen only the cards scroll, so Back stays in sight under all six.
 
 Tests: the old quest tests pass without a change to what they expect; each new quest from start to finish; Hollis in every mix of the two quests; the half-done quest in the finished fixture.
 Play-test: finish all three; save and reload in the middle of one; read the Tasks screen with six cards on a phone.
