@@ -76,6 +76,19 @@ describe('balance', () => {
     expect(Math.ceil((xpAt(22) - fromKeepers) / wildXp('marram'))).toBeLessThanOrEqual(14);
   });
 
+  it('asks for at most 14 wild wins on Heather Climb to bring one creature from level 22 to 29 for Leader Ingle', () => {
+    const fromKeepers = xpAt(22) + keeperXp('Leader Oriel', 'Keeper Brindle', 'Keeper Fallow', 'Keeper Heddle', 'Keeper Clinker', 'Keeper Tansy');
+    expect(Math.ceil((xpAt(29) - fromKeepers) / wildXp('climb'))).toBeLessThanOrEqual(14);
+  });
+
+  it('lets a lone Brine starter of level 30 beat Leader Ingle more often than not', () => {
+    expect(winShare('brinemaw', 30, 'Leader Ingle')).toBeGreaterThan(0.5);
+  });
+
+  it.each(['bonfang', 'brinemaw'])('lets a %s with a Sedgit from Marram Path, as the hint says, beat Leader Oriel at level 22 more often than not', (grown) => {
+    expect(winShare(['rushstilt', grown], 22, 'Leader Oriel')).toBeGreaterThan(0.5);
+  });
+
   it.each(['kindlet', 'brinny', 'mossop'])('lets a lone %s of level 13 beat Leader Fenn more often than not', (starter) => {
     expect(winShare(starter, 13, 'Leader Fenn')).toBeGreaterThan(0.5);
   });
@@ -98,12 +111,19 @@ describe('balance', () => {
     }
   });
 
+  const teams = [
+    ['bonfang', 'rushstilt', 'billowyrm', 'bulwhelk'], ['brinemaw', 'galecrest', 'cairngrove', 'flintmail'],
+    ['mosshorn', 'cataroar', 'vanemast', 'lanterlo'], ['huffurnace', 'glimbuoy', 'crooklume', 'galecrest'],
+  ];
+
+  it("keeps Keeper Heddle's rematch about as hard as Keeper Clinker's, the next one up the road, for a mixed team of three", () => {
+    const threes = teams.flatMap((team) => team.map((_, out) => team.filter((__, i) => i !== out)));
+    const share = (name: string) => threes.reduce((sum, team) => sum + winShare(team, 34, name, rematchTeam, 25), 0) / threes.length;
+    expect(Math.abs(share('Keeper Heddle') - share('Keeper Clinker'))).toBeLessThan(0.15);
+  });
+
   it('makes the rematch with Leader Ingle the hardest of all sixteen, for a mixed team of four', () => {
     const rematches = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper?.rematch ? [npc.keeper.name] : [])));
-    const teams = [
-      ['bonfang', 'rushstilt', 'billowyrm', 'bulwhelk'], ['brinemaw', 'galecrest', 'cairngrove', 'flintmail'],
-      ['mosshorn', 'cataroar', 'vanemast', 'lanterlo'], ['huffurnace', 'glimbuoy', 'crooklume', 'galecrest'],
-    ];
     const share = (name: string) => teams.reduce((sum, team) => sum + winShare(team, 32, name, rematchTeam, 50), 0) / teams.length;
     const shares = Object.fromEntries(rematches.map((name) => [name, share(name)]));
     const { 'Leader Ingle': ingle, ...others } = shares;

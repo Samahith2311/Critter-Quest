@@ -103,7 +103,7 @@ describe('rematches', () => {
     expect(table('anvil')).toEqual({
       'climb-brindle': 'huffurnace 32, cataroar 32 = 520',
       'climb-fallow': 'cairngrove 32, vanemast 33 = 560',
-      'climb-heddle': 'vanemast 33, cataroar 33, crooklume 34 = 620',
+      'climb-heddle': 'vanemast 33, crooklume 34 = 620',
       'kiln-clinker': 'huffurnace 34, flintmail 34 = 680',
       'kiln-tansy': 'lanterlo 35, bonfang 35 = 720',
       'kiln-ingle': 'bonfang 36, flintmail 37, huffurnace 38 = 1200',
