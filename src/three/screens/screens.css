@@ -78,12 +78,21 @@
 .s-unwon { background: #ececf0; }
 .s-unwon .s-emblem svg { background: #c9ccd8; stroke: #767d96; }
 .s-unwon .s-words { color: #5b6178; }
-/* A short game area (a phone on its side) has no height for a column of badges, so they stand side by side. */
+/* All three badges and Back stay in view: a narrow game area gives the panel more height... */
+@container (max-width: 760px) and (min-height: 481px) {
+  .s-panel:has(.s-badges) { max-height: 80%; }
+  .s-badge { padding-block: 5px; }
+}
+/* ...and a short one (a phone on its side) flattens the cards, with "Won" at the end of the line. */
 @container (max-height: 480px) {
-  .s-badges { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
-  .s-badge { gap: 8px; padding: 3px 8px; }
-  .s-badges + .s-note { display: none; } /* both cards are in view, and Back needs the room */
+  .s-panel:has(.s-badges) { max-height: 94%; padding-block: 8px; }
   .s-panel:has(.s-badges) .s-heading { margin-bottom: 6px; }
+  .s-badges { gap: 6px; margin-bottom: 8px; }
+  .s-badge { padding: 2px 10px; border-radius: 12px; }
+  .s-emblem svg { width: 38px; }
+  .s-words { flex: 1; grid-template-columns: 1fr auto; gap: 0 10px; }
+  .s-words :last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .s-badges + .s-note { display: none; } /* every card is in view, and Back needs the room */
 }
 .s-sub { font-size: 0.85em; font-weight: 700; opacity: 0.7; }
 .s-empty { padding: 10px 4px; font-weight: 700; opacity: 0.6; }
