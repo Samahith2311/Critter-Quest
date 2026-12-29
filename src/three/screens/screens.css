@@ -41,7 +41,15 @@
 .s-road { display: grid; justify-items: center; gap: 2px; font-weight: 800; font-size: 0.9em; }
 .s-road::before, .s-road::after { content: ''; width: 6px; height: 10px; border-radius: 3px; background: #a8844e; }
 
-/* Tasks screen: one card per quest, greyed once done. */
+/* Tasks screen: one card per quest, greyed once done. Only the cards scroll, so Back stays in sight under all six. */
+.s-tasks-panel { display: flex; flex-direction: column; overflow: hidden; }
+.s-tasks-panel > * { flex: none; }
+.s-tasks-panel > .s-list { flex: 0 1 auto; min-height: 0; margin-bottom: 8px; padding: 3px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@container (max-height: 480px) {
+  .s-panel.s-tasks-panel { padding-block: 8px; }
+  .s-tasks-panel .s-heading { margin-bottom: 6px; font-size: 17px; padding-bottom: 2px; }
+  .s-tasks-panel .s-big { padding-block: 4px; }
+}
 .s-task { padding: 8px 12px; border: 3px solid #1f2437; border-radius: 14px; background: #fff; }
 .s-task.sel { box-shadow: 0 0 0 3px #f2c740; }
 
@@ -90,8 +98,8 @@
   .s-badges { gap: 6px; margin-bottom: 8px; }
   .s-badge { padding: 2px 10px; border-radius: 12px; }
   .s-emblem svg { width: 38px; }
-  .s-words { flex: 1; grid-template-columns: 1fr auto; gap: 0 10px; }
-  .s-words :last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .s-badge .s-words { flex: 1; grid-template-columns: 1fr auto; gap: 0 10px; }
+  .s-badge .s-words :last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .s-badges + .s-note { display: none; } /* every card is in view, and Back needs the room */
 }
 .s-sub { font-size: 0.85em; font-weight: 700; opacity: 0.7; }

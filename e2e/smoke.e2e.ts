@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
  * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there;
  * - continue at Kilnscar's gate, walk in, look at the Way Chart at many window sizes, rest and save there, and visit the
  *   shop;
+ * - take up a side quest in Kilnscar, find a bell, deliver a hook, and read six cards on the Tasks screen at many sizes;
  * - take up the rematch with Leader Ingle, and win it once;
  * - go in at the Trial Hall door, beat Leader Ingle, and see the ending, the celebration, the three badges and the save.
  * The prepared saves are ones the game once wrote (src/logic/fixtures/), moved to stand where each test begins.
@@ -268,12 +269,14 @@ test('the road east: news of it once, up to Heather Climb, and a save there', as
 });
 
 /** Loads the finished game, told of the road east and in low graphics, standing at a place, its lead at a level if given. */
-async function startAt(page: Page, map: string, x: number, y: number, facing: string, level?: number, won: { badges?: string[]; beaten?: string[] } = {}): Promise<void> {
+async function startAt(page: Page, map: string, x: number, y: number, facing: string, level?: number, won: { badges?: string[]; beaten?: string[]; quests?: Record<string, string>; found?: string[] } = {}): Promise<void> {
   const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8'));
   save.where = { map, x, y, facing };
   save.player.told = ['eastRoad'];
   save.player.badges.push(...won.badges ?? []);
   save.player.beaten.push(...won.beaten ?? []);
+  Object.assign(save.player.quests, won.quests);
+  save.player.floats.push(...won.found ?? []);
   if (level) Object.assign(save.player.party[0], { level, xp: level ** 3, hp: 999 }); // loading brings the HP down to the most it can be
   await page.goto('/');
   await page.evaluate((text) => {
@@ -347,6 +350,80 @@ test('Kilnscar: the shop sells seven items, with the note always in sight', asyn
     await expect(page.locator('.s-note'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.s-coins'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
   }
+  expect(problems).toEqual([]);
+});
+
+test('Kilnscar: a side quest turned down and then taken, a bell found, a hook delivered, and all six on the Tasks screen', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, baseURL: 'http://localhost:4173', viewport: { width: 1280, height: 720 } });
+  const problems = complaints(page);
+  const dialog = page.locator('#dialog');
+  const answer = (text: string) => page.locator('#dialog .choice button', { hasText: text });
+
+  await startAt(page, 'kilnscar', 3, 10, 'left');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText("I'M SENARA");
+  await answer('No').click();
+  await expect(dialog).toContainText('PERHAPS ANOTHER TIME.');
+  await closeDialog(page);
+  await page.keyboard.press('Enter');
+  await answer('Yes').click();
+  await expect(dialog).toContainText('GLINT OF BRASS');
+  await closeDialog(page);
+
+  // The last bell, one step away, behind the lone rock on Heather Climb.
+  const all = { ledger: 'active', bells: 'active', pages: 'active', hook: 'active' };
+  await startAt(page, 'climb', 14, 19, 'up', undefined, { quests: all, found: ['bell-ford', 'bell-ridge'] });
+  await walk(page, 'ArrowUp', 1);
+  await expect(dialog).toContainText('You found the last flock bell! Take them back to Senara.');
+  await closeDialog(page);
+
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Tasks');
+  const cards = page.locator('.s-task');
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator('.s-task.s-unwon .s-label')).toHaveText(['The Sealed Note']);
+  await expect(cards.nth(3)).toContainText('Go back to Senara in Kilnscar.');
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [568, 320], [640, 360], [667, 375], [844, 390], [1366, 768], [1920, 1080], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const faults = await page.evaluate(() => {
+      const panel = document.querySelector('.s-tasks-panel')!;
+      const list = panel.querySelector('.s-list')!;
+      const inside = (part: Element, whole: Element) => {
+        const [a, b] = [part.getBoundingClientRect(), whole.getBoundingClientRect()];
+        return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+      };
+      const reached = [...list.children].filter((card) => {
+        card.scrollIntoView({ block: 'nearest' });
+        return inside(card, list) && inside(list, panel);
+      });
+      const lines = [...list.children].map((card) => [...card.querySelectorAll('span')].map((s) => s.getBoundingClientRect().left));
+      return [
+        !inside(panel, document.querySelector('#screen')!) && 'the panel leaves the game area',
+        !inside(panel.querySelector('.s-btn')!, panel) && 'Back is out of sight',
+        reached.length < 6 && `only ${reached.length} cards can be read whole`,
+        list.scrollWidth > list.clientWidth && 'the cards are too wide',
+        lines.some((lefts) => new Set(lefts).size > 1) && 'a card is split into columns',
+      ].filter(Boolean);
+    });
+    expect(faults, `${width}x${height}`).toEqual([]);
+  }
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!).player);
+  expect((await saved()).floats).toEqual(['float-rocks', 'float-pool', 'bell-ford', 'bell-ridge', 'bell-rock']);
+  expect((await saved()).quests).toEqual({ note: 'done', floats: 'active', ...all });
+
+  // Hollis takes the hook first, and then talks of the floats as before.
+  await startAt(page, 'driftquay', 12, 4, 'up', undefined, { quests: all });
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText('MY BOAT HOOK FROM TIBB!');
+  await expect(dialog).toContainText('You got 2 × Wake Salts, 350 coins.');
+  await closeDialog(page);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText('STILL A FLOAT SHORT?');
   expect(problems).toEqual([]);
 });
 
