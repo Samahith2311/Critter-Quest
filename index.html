@@ -258,7 +258,7 @@
         .bui-panel .head { font-size: 14px; }
         .bui-panel .bar { height: 10px; margin-top: 4px; }
         .bui-panel .nums { margin-top: 2px; font-size: 12px; }
-        .bui-dock { position: absolute; left: 2%; right: 2%; top: 26%; bottom: 2%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; pointer-events: none; }
+        .bui-dock { position: absolute; left: 2%; right: 2%; top: max(26%, calc(2% + 92px)); bottom: 2%; /* below the HP panels, which are up to 86 pixels high */ display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; pointer-events: none; }
         .bui-dock > * { position: relative !important; inset: auto !important; width: auto !important; flex: 0 1 auto; min-height: 0; pointer-events: auto; border-radius: 14px; }
         .bui-msg { flex: none; padding: 8px 14px 12px; font-size: 15px; } /* the menu scrolls; the question above it is never cut */
         .bui-msg p { min-height: 1.45em; }
@@ -268,6 +268,11 @@
       }
       @media (max-width: 760px) {
         .bui-panel.foe, .bui-panel.mine { top: calc(54px + env(safe-area-inset-top)); } /* below the tool buttons */
+        .bui-dock { top: max(26%, calc(146px + env(safe-area-inset-top))); }
+      }
+      @container (max-width: 300px) {
+        .bui-panel { padding: 6px 7px 8px; }
+        .bui-panel .head { font-size: 12px; white-space: nowrap; } /* a long name and its level stay on one line */
       }
       @container (max-height: 470px) {
         .bui-info { display: none !important; } /* no room for move details on a short screen */

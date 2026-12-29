@@ -287,7 +287,9 @@ export class BattleUI {
     else if (direction === 'right' && grid && this.cursor % 2 === 0 && this.cursor + 1 < count) next++;
     else if (direction === 'up') next -= columns;
     else if (direction === 'down') next += columns;
-    if (next >= 0 && next < count && next !== this.cursor) this.highlight(next);
+    if (next < 0 || next >= count || next === this.cursor) return;
+    this.highlight(next);
+    this.buttons[next].scrollIntoView?.({ block: 'nearest' }); // a long list scrolls on a small screen
   }
 
   private pick(index: number): void {

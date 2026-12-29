@@ -288,6 +288,47 @@ async function startAt(page: Page, map: string, x: number, y: number, facing: st
   await continueGame(page);
 }
 
+test('battle menus on small phones: nothing covers the HP panels, and the pad brings every choice into view', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, baseURL: 'http://localhost:4173', viewport: { width: 320, height: 568 } }); // the touch pads take room too
+  const problems = complaints(page);
+  await startAt(page, 'kilnscarHall', 5, 2, 'up', 80, { badges: ['anvil'], beaten: ['kiln-ingle'] });
+  await page.keyboard.press('Enter');
+  await page.locator('#dialog .choice button', { hasText: 'Yes' }).click();
+  await expect(battle(page)).toContainText('Leader Ingle wants a battle!', { timeout: 10_000 });
+  const menu = page.locator('.bui.menu-open .bui-menu');
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible({ timeout: 300 });
+  }).toPass({ timeout: 30_000 });
+
+  for (const choice of [null, 'Fight', 'Item', 'Team']) {
+    if (choice) await menu.locator('.item', { hasText: choice }).click();
+    for (const [width, height] of [[320, 480], [360, 640], [390, 844], [568, 320], [640, 360], [667, 375], [844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      const faults = await page.evaluate(() => {
+        const shown = ['.bui-panel.foe', '.bui-panel.mine', '.bui-msg', '.bui-info', '.bui-menu'].flatMap((part) => {
+          const box = document.querySelector(`.bui:not([inert]) ${part}`)?.getBoundingClientRect();
+          return box?.width ? [{ part, box }] : [];
+        });
+        const covered = shown.flatMap(({ part, box: a }, i) => shown.slice(i + 1)
+          .filter(({ box: b }) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+          .map((other) => `${other.part} covers ${part}`));
+        const menu = shown.find(({ part }) => part === '.bui-menu')!.box;
+        return menu.height < 100 ? [...covered, `the menu is only ${Math.round(menu.height)} pixels high`] : covered;
+      });
+      expect.soft(faults, `${choice ?? 'the first menu'} at ${width}x${height}`).toEqual([]);
+    }
+    if (choice === 'Team') {
+      for (let i = 0; i < 5; i++) await page.locator('#pad [data-button="down"]').tap();
+      await expect(menu.locator('.item').last()).toHaveClass(/sel/);
+      await expect(menu.locator('.item').last()).toBeInViewport({ ratio: 0.95 });
+    }
+    if (choice) await page.keyboard.press('KeyX');
+  }
+  expect(problems).toEqual([]);
+});
+
 test('Kilnscar: in at the open gate, the Way Chart at every size, a rest, and a save there', async ({ page }) => {
   const problems = complaints(page);
   await startAt(page, 'climb', 7, 2, 'up');
