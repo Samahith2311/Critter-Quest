@@ -237,7 +237,7 @@
     ],
     "npcs": [
       { "x": 14, "y": 7, "facing": "left", "text": "HOLD THERE! A ROCKFALL HAS BLOCKED THE ROAD EAST. I AM CLEARING IT FOR TAMERS WITH THE ANCHOR BADGE. LEADER ORIEL AWARDS IT AT THE TRIAL HALL HERE IN DRIFTQUAY.", "gate": { "badge": "anchor", "trade": "roadmender", "x": 14, "y": 6, "facing": "down", "text": "THE ANCHOR BADGE! THE ROCKS ARE CLEARED AND THE ROAD IS YOURS. FOLLOW HEATHER CLIMB UP TO THE FORGE TOWN OF KILNSCAR.", "rubble": [{ "x": 15, "y": 7 }] } },
-      { "x": 12, "y": 3, "facing": "down", "quest": "floats", "text": "THE SEA GIVES AND THE SEA TAKES." },
+      { "x": 12, "y": 3, "facing": "down", "quest": "floats", "recipient": "hook", "text": "THE SEA GIVES AND THE SEA TAKES." },
       { "x": 2, "y": 3, "facing": "down", "quest": "ledger", "text": "A GOOD LEDGER OUTLASTS ITS WRITER." },
       { "x": 13, "y": 14, "facing": "up", "quest": "note", "text": "THE BOATS WILL NOT MIND THEMSELVES." },
       { "x": 2, "y": 14, "facing": "right", "text": "THE SHOP HERE SELLS BRAID SNARES. THEY HOLD BETTER THAN PLAIN ONES." },
@@ -349,6 +349,11 @@
       { "species": "huffkin", "weight": 20, "min": 20, "max": 23 },
       { "species": "crooklume", "weight": 3, "min": 22, "max": 23 }
     ],
+    "floats": [
+      { "id": "bell-rock", "x": 14, "y": 18 },
+      { "id": "bell-ford", "x": 1, "y": 7 },
+      { "id": "bell-ridge", "x": 14, "y": 4 }
+    ],
     "warps": [
       { "x": 0, "y": 19, "to": "driftquay", "tx": 14, "ty": 7, "facing": "left" },
       { "x": 7, "y": 0, "to": "kilnscar", "tx": 7, "ty": 15, "facing": "up" },
@@ -401,7 +406,10 @@
       { "x": 9, "y": 4, "facing": "left", "text": "THIS TRIAL HALL IS ALL EMBER. A BRINE CRITTER COOLS IT DOWN FAST, AND BECKLINGS HIDE IN THE HEATHER ON HEATHER CLIMB." },
       { "x": 10, "y": 14, "facing": "left", "text": "WELCOME TO KILNSCAR! THIS WAS ALL QUARRY ONCE. NOW IT IS FORGES AND CHIMNEYS, AND NOBODY IS EVER COLD." },
       { "x": 5, "y": 12, "facing": "left", "text": "RAIN FILLED THE OLD PIT. THE SMITHS COOL THEIR HOT IRON IN IT, AND THE WHOLE TOWN HEARS IT HISS." },
-      { "x": 13, "y": 12, "facing": "left", "text": "THE SHOP HERE SELLS RIVETED SNARES. NO OTHER SNARE HOLDS SO WELL, AND NO OTHER TOWN HAS THEM." }
+      { "x": 13, "y": 12, "facing": "left", "text": "THE SHOP HERE SELLS RIVETED SNARES. NO OTHER SNARE HOLDS SO WELL, AND NO OTHER TOWN HAS THEM." },
+      { "x": 2, "y": 10, "facing": "right", "quest": "bells", "text": "THE FLOCK DRINKS HERE AT DUSK." },
+      { "x": 9, "y": 7, "facing": "left", "quest": "pages", "text": "EVERY HILL HAS A STORY." },
+      { "x": 13, "y": 4, "facing": "left", "quest": "hook", "text": "IRON REMEMBERS EVERY BLOW." }
     ]
   },
   "kilnscarRest": {

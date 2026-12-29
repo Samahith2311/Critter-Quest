@@ -29,7 +29,7 @@ export interface GameMap {
   warps: Warp[];
   signs: Sign[];
   npcs: Npc[];
-  floats?: Float[]; // lost cork floats, picked up by walking over them
+  floats?: Float[]; // things a side quest looks for (cork floats, flock bells), picked up by walking over them
 }
 export interface Float { id: string; x: number; y: number }
 export interface Location { map: string; x: number; y: number; facing: Direction }

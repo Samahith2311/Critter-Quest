@@ -98,9 +98,9 @@ describe('map data', () => {
     expect([...stock!].sort()).toEqual(Object.keys(ITEMS).sort());
   });
 
-  it.each(['rivetedSnare', 'kettleTonic'])('has %s in the Kilnscar shop and nowhere else', (item) => {
+  it.each(['rivetedSnare', 'kettleTonic'])('has %s in Kilnscar, from the shop or for a side quest, and nowhere else', (item) => {
     expect(maps.filter(([, map]) => map.npcs.some((n) => n.stock?.includes(item))).map(([id]) => id)).toEqual(['kilnscarShop']);
-    for (const { reward } of Object.values(QUESTS)) expect(reward.items).not.toHaveProperty(item);
+    for (const { reward, town } of Object.values(QUESTS)) if (item in reward.items) expect(town).toBe('Kilnscar');
     resetPlayer();
     expect(player.bag).not.toHaveProperty(item);
   });
@@ -204,6 +204,36 @@ describe('side quest places', () => {
     for (const { x, y, quest } of people) {
       for (const below of [1, 2]) expect(tileAt(MAPS.driftquay, x, y + below), quest).not.toBe('R');
     }
+  });
+
+  it('puts each flock bell on open ground on Heather Climb, off the road, in plain view, one to each stretch of the climb', () => {
+    const bells = MAPS.climb.floats!;
+    expect(new Set(bells.map((b) => b.id)).size).toBe(3);
+    const seen = reachable(MAPS.climb, 1, 19);
+    for (const { id, x, y } of bells) {
+      expect(tileAt(MAPS.climb, x, y), id).toBe('.');
+      expect(seen.has(`${x},${y}`), id).toBe(true);
+      expect('KT', `${id}: nothing tall in front of it`).not.toContain(tileAt(MAPS.climb, x, y + 1));
+      expect([npcAt(MAPS.climb, x, y), signAt(MAPS.climb, x, y), warpAt(MAPS.climb, x, y)], id).toEqual([undefined, undefined, undefined]);
+    }
+    const streams = [6, 15];
+    expect(bells.map(({ y }) => streams.filter((stream) => y > stream).length).sort()).toEqual([0, 1, 2]);
+  });
+
+  it('puts Senara, Old Marl and Tibb in Kilnscar, where they can be talked to and cut nothing off', () => {
+    const town = MAPS.kilnscar;
+    const people = town.npcs.filter((n) => n.quest);
+    expect(people.map((n) => n.quest).sort()).toEqual(['bells', 'hook', 'pages']);
+    const without = { ...town, npcs: town.npcs.filter((n) => !n.quest) };
+    const now = reachable(town, 7, 15);
+    const before = reachable(without, 7, 15);
+    for (const { x, y } of people) before.delete(`${x},${y}`);
+    expect([...now].sort()).toEqual([...before].sort());
+    for (const { x, y, quest } of people) {
+      const beside = Object.values(STEP).filter((s) => now.has(`${x + s.x},${y + s.y}`));
+      expect(beside.length, quest).toBeGreaterThan(0);
+    }
+    expect(MAPS.driftquay.npcs.filter((n) => n.recipient).map((n) => [n.quest, n.recipient])).toEqual([['floats', 'hook']]);
   });
 });
 
@@ -358,10 +388,10 @@ describe('Kilnscar', () => {
     expect(SPECIES.beckling.type).toBe('brine');
   });
 
-  it('has nobody to battle, no wild creatures, no badge to win and no task yet', () => {
+  it('has nobody to battle, no wild creatures and no badge to win', () => {
     expect(town.encounterRate).toBe(0);
     expect(town.rows.join('')).not.toContain(';');
-    for (const npc of town.npcs) expect([npc.keeper, npc.quest, npc.gate, npc.recipient]).toEqual([undefined, undefined, undefined, undefined]);
+    for (const npc of town.npcs) expect([npc.keeper, npc.gate, npc.recipient]).toEqual([undefined, undefined, undefined]);
   });
 
   it('stands everyone where no roof hides them', () => {

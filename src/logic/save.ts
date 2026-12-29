@@ -1,7 +1,7 @@
 import { PARTY_SIZE } from './collection';
 import { FALLBACK_MOVE, FIRST_REST_HOUSE, ITEMS, MOVES, SPECIES, statsFor, type Creature, type Player, type QuestState } from './creature';
 import { NEWS } from './news';
-import { FLOATS, QUESTS } from './quests';
+import { QUESTS } from './quests';
 import { BADGES, canWalk, isRestHouse, mapFor, MAPS, START, STEP, TOWNS, townOf, warpAt, type Location, type Warp } from './world';
 
 export const SAVE_KEY = 'critter-quest-save';
@@ -93,6 +93,8 @@ function creatureFrom(raw: unknown): Creature | null {
 }
 
 const keeperIds = new Set(Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper ? [npc.keeper.id] : []))));
+/** Everything a side quest can have the player pick up, on any map: cork floats and flock bells. */
+const lostIds = new Set(Object.values(MAPS).flatMap((map) => (map.floats ?? []).map((thing) => thing.id)));
 
 const present = <T>(value: T | null): value is T => value !== null;
 
@@ -152,7 +154,7 @@ function playerFrom(raw: unknown, version: number, where: unknown): Player {
     visited: visitedFrom(raw, where),
     rematched: optionalIds(raw.rematched, (id) => keeperIds.has(id)),
     quests: questsFrom(raw.quests),
-    floats: optionalIds(raw.floats, (id) => FLOATS.some((float) => float.id === id)),
+    floats: optionalIds(raw.floats, (id) => lostIds.has(id)),
     told: optionalIds(raw.told, (id) => known(NEWS, id)),
   };
 }

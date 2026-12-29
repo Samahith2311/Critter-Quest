@@ -63,7 +63,7 @@ export interface Player {
   visited: string[]; // towns on the Way Chart; see TOWNS in world.ts
   rematched: string[]; // ids of the Keepers whose one rematch has been won
   quests: Record<string, QuestState>; // side quests taken up; see quests.ts
-  floats: string[]; // ids of the cork floats picked up
+  floats: string[]; // ids of the things picked up for side quests: cork floats and flock bells
   told: string[]; // ids of the one-time messages already shown; see news.ts
 }
 

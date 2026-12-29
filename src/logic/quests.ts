@@ -79,6 +79,9 @@ function finish(player: Player, id: string): string {
  * they speak. Undefined for anyone with nothing of the sort to say, who then talks as usual.
  */
 export function questTalk(player: Player, npc: Npc): { text: string; offer?: string } | undefined {
+  // A delivery comes first: Hollis takes the hook before any talk of floats.
+  const brought = npc.recipient;
+  if (brought && player.quests[brought] === 'active') return { text: `${QUESTS[brought].done} ${finish(player, brought)}` };
   if (npc.quest) {
     const id = npc.quest;
     const quest = QUESTS[id];
@@ -88,8 +91,6 @@ export function questTalk(player: Player, npc: Npc): { text: string; offer?: str
     const { have, need } = progress(player, id);
     return { text: have >= need ? `${quest.done} ${finish(player, id)}` : quest.waiting };
   }
-  const brought = npc.recipient;
-  if (brought && player.quests[brought] === 'active') return { text: `${QUESTS[brought].done} ${finish(player, brought)}` };
   return undefined;
 }
 

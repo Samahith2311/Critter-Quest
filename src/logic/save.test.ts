@@ -635,6 +635,24 @@ describe('saves standing where a new person now stands', () => {
     expect(canWalk(MAPS.driftquay, where.x, where.y)).toBe(true);
   });
 
+  it.each([
+    // the giver, the tile, and the nearest way into Kilnscar
+    ['bells', '2,10', '4,9'], // the Rest House door
+    ['pages', '9,7', '7,4'], // the hall door
+    ['hook', '13,4', '7,4'],
+  ])('moves a save on the %s giver\'s tile to the nearest way into Kilnscar, whatever the badges', (quest, tile, expected) => {
+    const { x, y } = MAPS.kilnscar.npcs.find((n) => n.quest === quest)!;
+    expect(`${x},${y}`).toBe(tile);
+    for (const badges of [['gale'], ['gale', 'anchor'], ['gale', 'anchor', 'anvil']]) {
+      const { where, player } = reload((s) => {
+        s.where = { map: 'kilnscar', x, y, facing: 'left' };
+        s.player.badges = badges;
+      })!;
+      expect(`${where.map} ${where.x},${where.y}`).toBe(`kilnscar ${expected}`);
+      expect(player.money, 'with everything it had').toBe(321);
+    }
+  });
+
   it('moves the two-badge save, written on Mab\'s tile, to the shop door step', () => {
     expect(readSave(holding(v2Two))!.where).toEqual({ map: 'driftquay', x: 12, y: 12, facing: 'up' });
   });
@@ -804,6 +822,38 @@ describe('the new save fields', () => {
     expect(player).toMatchObject(NOTHING_BEGUN);
     expect(player.visited).toEqual(['town']);
     expect(player.money).toBe(321);
+  });
+
+  const KILNSCAR = { quests: { bells: 'active', pages: 'done', hook: 'active' } as const, floats: ['bell-ford', 'float-pool', 'bell-ridge'] };
+
+  it('keep the side quests of Kilnscar and the bells found, in a save still of version 3', () => {
+    const store = memory();
+    saveGame(store, { ...sample(), ...structuredClone(KILNSCAR) }, where);
+    expect(JSON.parse(store.data[SAVE_KEY]).version).toBe(3);
+    expect(readSave(store)!.player).toMatchObject(KILNSCAR);
+  });
+
+  it('lose only what is damaged among the side quests of Kilnscar', () => {
+    const { player } = reload((s) => Object.assign(s.player, {
+      quests: { bells: 'active', pages: 7, hook: null, note: 'done' }, floats: ['bell-ford', 'bell-ford', 'bell-gold', 3, 'float-pool'],
+    }))!;
+    expect(player.quests).toEqual({ bells: 'active', note: 'done' });
+    expect(player.floats).toEqual(['bell-ford', 'float-pool']);
+    expect(player.money).toBe(321);
+  });
+
+  it('start the side quests of Kilnscar from nothing in a finished old save, which keeps its own', () => {
+    const { player } = readSave(holding(v2Finished))!;
+    expect(player.quests).toEqual({ note: 'done', floats: 'active' });
+    expect(player.floats).toEqual(['float-rocks', 'float-pool']);
+    for (const id of ['bells', 'pages', 'hook']) expect(player.quests[id], id).toBeUndefined();
+  });
+
+  it('forget the side quests of Kilnscar on New Game', () => {
+    Object.assign(livePlayer, structuredClone(KILNSCAR));
+    resetPlayer();
+    expect(livePlayer).toMatchObject({ quests: {}, floats: [] });
+    expect(Object.keys(livePlayer.quests)).toEqual([]);
   });
 
   it('are all cleared by New Game, each time', () => {

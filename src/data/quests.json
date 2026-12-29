@@ -44,5 +44,51 @@
     "done": "A SEALED NOTE FROM MAB? YOU CARRIED IT ALL THIS WAY. TAKE THIS FOR YOUR TROUBLE.",
     "thanks": "MY FRIEND GOT THE NOTE? THEN MY MIND IS AT REST.",
     "reward": { "coins": 200, "items": { "bigTonic": 3 } }
+  },
+  "bells": {
+    "title": "The Strayed Bells",
+    "giver": "Senara",
+    "town": "Kilnscar",
+    "kind": "find",
+    "map": "climb",
+    "item": "flock bell",
+    "unit": "bells",
+    "step": "Walk over the bells on Heather Climb.",
+    "ask": "I'M SENARA. A GALE CHASED MY FLOCK DOWN HEATHER CLIMB, AND THREE OF THEIR BELLS CAME OFF. WILL YOU FIND THEM?",
+    "accepted": "BLESS YOU. LOOK FOR A GLINT OF BRASS, AND WALK RIGHT OVER IT.",
+    "waiting": "NOT ALL THREE YET? TRY THE QUIET EDGES OF HEATHER CLIMB, AWAY FROM THE ROAD.",
+    "done": "ALL THREE, AND STILL IN TUNE! NOW I CAN HEAR MY FLOCK IN THE MIST.",
+    "thanks": "HEAR THAT RINGING ON THE HILL? NOT ONE OF THEM HAS STRAYED SINCE.",
+    "reward": { "coins": 250, "items": { "rivetedSnare": 3 } }
+  },
+  "pages": {
+    "title": "The Upland Pages",
+    "giver": "Old Marl",
+    "town": "Kilnscar",
+    "kind": "catch",
+    "map": "climb",
+    "unit": "kinds",
+    "goal": 3,
+    "step": "Catch different kinds on Heather Climb.",
+    "ask": "OLD MARL, AT YOUR SERVICE. MY BOOK OF THE UPLANDS HAS EMPTY PAGES. WILL YOU CATCH THREE KINDS FROM HEATHER CLIMB?",
+    "accepted": "SPLENDID. THREE DIFFERENT KINDS FROM HEATHER CLIMB. ANY YOU CAUGHT BEFORE TODAY COUNT TOO.",
+    "waiting": "THE INK IS READY, BUT THE PAGES ARE STILL EMPTY. THREE KINDS FROM HEATHER CLIMB.",
+    "done": "THREE KINDS OF THE UPLANDS, AND EVERY DETAIL RIGHT! MY BOOK CAN GO TO THE BINDER.",
+    "thanks": "MY BOOK IS BOUND AT LAST. YOUR NAME IS ON THE FIRST PAGE.",
+    "reward": { "coins": 400, "items": { "kettleTonic": 2 } }
+  },
+  "hook": {
+    "title": "A Hook for Hollis",
+    "giver": "Tibb",
+    "town": "Kilnscar",
+    "kind": "deliver",
+    "item": "Hook",
+    "step": "Give the hook to Hollis in Driftquay.",
+    "ask": "I'M TIBB. HOLLIS IN DRIFTQUAY ASKED ME FOR A BOAT HOOK, AND IT IS FRESH OFF THE ANVIL. WILL YOU CARRY IT THERE?",
+    "accepted": "MIND THE POINT! HOLLIS STANDS ON THE NORTH SHORE OF DRIFTQUAY, EAST OF THE TRIAL HALL.",
+    "waiting": "HOLLIS IS STILL WAITING FOR THAT HOOK, ON THE NORTH SHORE OF DRIFTQUAY.",
+    "done": "MY BOAT HOOK FROM TIBB! NOTHING WILL DRIFT OUT OF MY REACH NOW. TAKE THIS FOR THE LONG WALK.",
+    "thanks": "HOLLIS HAS THE HOOK? GOOD IRON DESERVES GOOD HANDS.",
+    "reward": { "coins": 350, "items": { "wakeSalts": 2 } }
   }
 }
