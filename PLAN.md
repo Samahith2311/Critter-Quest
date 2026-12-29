@@ -13,8 +13,8 @@ Each phase ends with: `npm test`, `npm run build`, play-test steps, and a wait f
 ## Design
 
 - **Types:** Ember, Brine, Moss, Gale. Ember beats Moss, Moss beats Brine, Brine beats Ember and Gale, Gale beats Moss.
-- **Creatures (18):** three starters (Ember, Brine, Moss) that each evolve once (6), five more two-stage lines, one of each type plus a second Gale line (10), and two rare single-stage creatures, Lanterlo and Glimbuoy (2).
-- **Moves:** 28, seven per type, each with an accuracy and a limited number of uses. Stronger moves miss more often and run out sooner. Every creature learns the light move of its type at level 5, the heavy one at 24 and the finisher at 30. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 28).
+- **Creatures (27):** three starters (Ember, Brine, Moss) that each evolve once (6), nine more two-stage lines, two of each type plus a third Gale line (18), and three rare single-stage creatures, Lanterlo, Glimbuoy and Crooklume (3).
+- **Moves:** 40, ten per type, each with an accuracy and a limited number of uses. Stronger moves miss more often or run out sooner. Every creature learns the light move of its type (or, for the nine of Expansion 2, the steady one) at level 5, the heavy one at 24, the sure one at 27, the finisher at 30 and the mighty one at 36. A creature with no uses left on any move gets Tired Swat, a weak untyped fallback (not one of the 40).
 - **Stats:** HP, Attack, Defense, Speed.
 - **In-game terms:** Keeper (opposing tamer), Field Guide (encyclopedia), Rest House (healing), Trial Hall (gym), Snare (catching item).
 - **Choices the spec leaves open:** same-type bonus 1.5, critical chance 1/16, damage rounded down with a minimum of 1, level evolution, XP needed = level³.
@@ -332,7 +332,12 @@ Tests: song data, a song per map, no bar shared with another song, the arena tab
 Play-test: listen on each map and through each crossfade; compare frame rates in both quality settings.
 
 **E3. Words, picture and smoke test.** Update the tagline, landing page, meta text, credits, README, licences and model list, and take counts from the data where the text is on screen. Render a new link-preview picture from our own models. Extend the smoke test: a finished three-badge save shows three towns on the Way Chart, and the new road is walked from Driftquay. Fix the overlap on the smallest phones: at 320x568, with a battle menu open, the message box covers part of the player's HP panel.
-Tests: the full suite; the text on screen matches the data.
+- **Words:** the tagline and the description are written once, in `src/title.ts`; the page's meta tags and the manifest take the description from there. The credits count the rematches and side quests from the data. The README had said three side quests; it is six.
+- **Phones:** the battle message and menus now start below the HP panels at every phone size from 320x480 up, and moving through a long menu with the pad scrolls it.
+- **Smoke test:** also continues a version 2 save exactly as the two-town game wrote it, and opens every battle menu at eight phone sizes.
+- **Known and left:** on a laptop, a battle list of six or seven rows (a full team, or every item) covers your own HP panel while it is open.
+
+Tests: the full suite; `src/words.test.ts` holds the README, licence list, model list, landing page and link preview to the data.
 Play-test: a full run from New Game to the ending on a laptop and a phone, then your old save.
 
 ### Risks
