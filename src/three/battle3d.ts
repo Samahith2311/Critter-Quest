@@ -28,6 +28,11 @@ export interface BattleHost {
 const SOUNDS = { hit: playHit, faint: playFaint, heal: playHeal };
 const WIDE = { pos: new THREE.Vector3(0.5, 6.1, 9.8), look: new THREE.Vector3(0.1, -0.2, 0.5) };
 const SWEEP_START = { pos: new THREE.Vector3(-11, 7, -9), look: new THREE.Vector3(2.8, 1.2, -2.5) };
+/** Soft light in each arena: from above, bounced off the ground, and how strong. */
+const LIGHT: Record<ArenaKind, [number, number, number]> = {
+  meadow: [0xbfe4ff, 0x5a7a4a, 1.5], coast: [0xbfe4ff, 0x9a8a66, 1.5], moor: [0xcfdcf6, 0x776a66, 1.5],
+  hall: [0xdfe6ff, 0x4a4f6a, 1.3], foundry: [0xffe2cc, 0x9a5230, 1.3],
+};
 const INTRO_SECONDS = 2.6;
 const spot = (side: Side) => (side === 'mine' ? MINE_SPOT : FOE_SPOT);
 const lift = (v: THREE.Vector3, y = 0.9) => v.clone().setY(v.y + y);
@@ -114,15 +119,15 @@ export class Battle3D {
       this.scene.remove(this.arena.group);
       this.arena.dispose();
     }
-    const outdoors = kind !== 'hall';
     this.arenaKind = kind;
     this.arena = buildArena(kind);
     this.scene.add(this.arena.group);
     this.scene.background = this.arena.background;
     this.scene.fog = this.arena.fog;
-    this.hemi.color.set(outdoors ? 0xbfe4ff : 0xdfe6ff);
-    this.hemi.groundColor.set(kind === 'coast' ? 0x9a8a66 : outdoors ? 0x5a7a4a : 0x4a4f6a); // light bounced off sand
-    this.hemi.intensity = outdoors ? 1.5 : 1.3;
+    const [above, below, intensity] = LIGHT[kind];
+    this.hemi.color.set(above);
+    this.hemi.groundColor.set(below);
+    this.hemi.intensity = intensity;
     return true;
   }
 

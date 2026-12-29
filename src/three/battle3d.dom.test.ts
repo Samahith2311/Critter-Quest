@@ -69,6 +69,17 @@ describe('warming up the battle arena', () => {
     expect(warm).toHaveBeenCalledTimes(2);
   });
 
+  it('gets the moor ready on Heather Climb, keeps it through Kilnscar, and gets the foundry ready in its hall', () => {
+    const { battle, warm } = game();
+    for (const map of ['climb', 'kilnscar', 'kilnscarRest', 'kilnscarShop', 'climb']) battle.prepare(map);
+    expect(built()).toEqual(['moor']);
+    expect(warm).toHaveBeenCalledTimes(1);
+    battle.prepare('kilnscarHall');
+    expect(built()).toEqual(['moor', 'foundry']);
+    expect(warm).toHaveBeenCalledTimes(2);
+    expect(arena(0).dispose).toHaveBeenCalledTimes(1);
+  });
+
   it('stages the fight in the arena that is ready, and builds one only when none is', () => {
     const { battle } = game();
     battle.prepare('marram');
