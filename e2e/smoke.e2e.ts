@@ -8,7 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
  * - continue a finished game from a prepared save, look at both screens with something in them, and take up a rematch;
  * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there;
  * - continue at Kilnscar's gate, walk in, look at the Way Chart at many window sizes, rest and save there, and visit the
- *   shop and the shut Trial Hall door.
+ *   shop;
+ * - go in at the Trial Hall door, beat Leader Ingle, and see the ending, the celebration, the three badges and the save.
  * The prepared saves are ones the game once wrote (src/logic/fixtures/), moved to stand where each test begins.
  */
 
@@ -41,6 +42,22 @@ async function closeDialog(page: Page): Promise<void> {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(250);
   }
+}
+
+/** Fights with the first move until the battle is over (won, lost, or the foe got away). */
+async function fight(page: Page): Promise<void> {
+  for (const until = Date.now() + 90_000; Date.now() < until && (await inBattle(page));) {
+    const menu = page.locator('.bui.menu-open .bui-menu');
+    if (await menu.isVisible()) {
+      const attack = menu.locator('.item', { hasText: 'Fight' });
+      if (await attack.isVisible()) await attack.click();
+      else await menu.locator('.item:not(.off)').first().click(); // a move, a creature to send out, or a move to forget
+    } else {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForTimeout(350);
+  }
+  await expect(battle(page)).toHaveCount(0, { timeout: 15000 });
 }
 
 /** Everything the page complains about, to be checked empty at the end. */
@@ -136,19 +153,7 @@ test('new game, starter, walk, battle, save, reload, continue, Way Chart and Tas
   }
   await expect(battle(page)).toBeVisible({ timeout: 10_000 });
 
-  // Fight with the first move until the battle is over (won, lost, or the foe got away).
-  for (const until = Date.now() + 90_000; Date.now() < until && (await inBattle(page));) {
-    const menu = page.locator('.bui.menu-open .bui-menu');
-    if (await menu.isVisible()) {
-      const fight = menu.locator('.item', { hasText: 'Fight' });
-      if (await fight.isVisible()) await fight.click();
-      else await menu.locator('.item:not(.off)').first().click(); // a move, a creature to send out, or a move to forget
-    } else {
-      await page.keyboard.press('Enter');
-    }
-    await page.waitForTimeout(350);
-  }
-  await expect(battle(page)).toHaveCount(0, { timeout: 15000 });
+  await fight(page);
   // Read on through any message after the battle.
   await page.waitForTimeout(800);
   await closeDialog(page);
@@ -261,11 +266,12 @@ test('the road east: news of it once, up to Heather Climb, and a save there', as
   expect(problems).toEqual([]);
 });
 
-/** Loads the finished game, told of the road east and in low graphics, standing at a place. */
-async function startAt(page: Page, map: string, x: number, y: number, facing: string): Promise<void> {
+/** Loads the finished game, told of the road east and in low graphics, standing at a place, its lead at a level if given. */
+async function startAt(page: Page, map: string, x: number, y: number, facing: string, level?: number): Promise<void> {
   const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8'));
   save.where = { map, x, y, facing };
   save.player.told = ['eastRoad'];
+  if (level) Object.assign(save.player.party[0], { level, xp: level ** 3, hp: 999 }); // loading brings the HP down to the most it can be
   await page.goto('/');
   await page.evaluate((text) => {
     localStorage.setItem('samahith-quality', 'low');
@@ -321,7 +327,7 @@ test('Kilnscar: in at the open gate, the Way Chart at every size, a rest, and a 
   expect(problems).toEqual([]);
 });
 
-test('Kilnscar: the shop sells seven items, with the note always in sight, and the Trial Hall door is shut', async ({ page }) => {
+test('Kilnscar: the shop sells seven items, with the note always in sight', async ({ page }) => {
   const problems = complaints(page);
   await startAt(page, 'kilnscarShop', 4, 3, 'up');
   await page.keyboard.press('Enter');
@@ -338,13 +344,51 @@ test('Kilnscar: the shop sells seven items, with the note always in sight, and t
     await expect(page.locator('.s-note'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.s-coins'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
   }
-  await page.setViewportSize({ width: 1280, height: 720 });
+  expect(problems).toEqual([]);
+});
 
-  await startAt(page, 'kilnscar', 7, 4, 'up');
+test('Kilnscar: in at the Trial Hall door, Leader Ingle beaten, the ending, three badges, and a save', async ({ page }) => {
+  const problems = complaints(page);
+  await startAt(page, 'kilnscar', 7, 5, 'up', 70);
+  await walkNorthTo(page, 'Kilnscar Trial Hall');
+  await walk(page, 'ArrowUp', 11); // up the middle, between the channels, to Leader Ingle
   await page.keyboard.press('Enter');
-  await expect(page.locator('#dialog')).toContainText('THIS DOOR IS SHUT FOR NOW');
+  await expect(page.locator('#dialog')).toContainText('I AM INGLE');
   await closeDialog(page);
-  await walk(page, 'ArrowUp', 2);
-  await expect(page.locator('#toast')).toHaveText('Kilnscar'); // still outside
+  await expect(battle(page)).toContainText('Leader Ingle wants a battle!', { timeout: 10_000 });
+  await fight(page);
+
+  // The ending names everything there is, and the badge is celebrated in the hall after it.
+  await expect(page.locator('.s-credits')).toContainText('3 towns, 3 routes, 3 Trial Halls and 3 badges', { timeout: 15_000 });
+  await button(page, 'Keep playing').click();
+  await expect(page.locator('#toast')).toHaveText('Anvil Badge!');
+  await expect(page.locator('#dialog')).toContainText('The Anvil Badge is yours!');
+  await closeDialog(page);
+
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Badges');
+  await expect(page.locator('.s-badge .s-label')).toHaveText(['Gale Badge', 'Anchor Badge', 'Anvil Badge']);
+  await expect(page.locator('.s-unwon')).toHaveCount(0);
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [568, 320], [667, 375], [844, 390], [1366, 768], [1920, 1080], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    for (const part of [...await page.locator('.s-badge').all(), button(page, 'Back')]) {
+      await expect(part, `${width}x${height}`).toBeInViewport({ ratio: 1 });
+    }
+  }
+  await button(page, 'Back').click();
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+
+  await page.reload();
+  await play(page);
+  await continueGame(page);
+  await expect(page.locator('#toast')).toHaveText('Kilnscar Trial Hall');
+  await expect(page.locator('#dialog')).toBeHidden(); // the ending and the celebration came once
+  const { player, where } = await page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!));
+  expect(player.badges).toEqual(['gale', 'anchor', 'anvil']);
+  expect(player.beaten).toContain('kiln-ingle');
+  expect(where.map).toBe('kilnscarHall');
   expect(problems).toEqual([]);
 });
