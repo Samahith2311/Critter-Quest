@@ -396,7 +396,10 @@ describe('Kilnscar', () => {
 
   it('stands everyone where no roof hides them', () => {
     expect(town.npcs.length).toBeGreaterThan(2);
-    for (const { x, y } of town.npcs) for (const below of [1, 2]) expect(tileAt(town, x, y + below), `${x},${y}`).not.toBe('R');
+    for (const { x, y } of town.npcs) {
+      // Nor beside one: from the far side of the road, the eaves would cut them in half.
+      for (const [dx, dy] of [[0, 1], [0, 2], [-1, 0], [1, 0]]) expect(tileAt(town, x + dx, y + dy), `${x},${y}`).not.toBe('R');
+    }
   });
 });
 

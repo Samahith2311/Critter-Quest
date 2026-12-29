@@ -638,8 +638,8 @@ describe('saves standing where a new person now stands', () => {
   it.each([
     // the giver, the tile, and the nearest way into Kilnscar
     ['bells', '2,10', '4,9'], // the Rest House door
-    ['pages', '9,7', '7,4'], // the hall door
-    ['hook', '13,4', '7,4'],
+    ['pages', '9,10', '12,10'], // the shop door
+    ['hook', '13,4', '7,4'], // the hall door
   ])('moves a save on the %s giver\'s tile to the nearest way into Kilnscar, whatever the badges', (quest, tile, expected) => {
     const { x, y } = MAPS.kilnscar.npcs.find((n) => n.quest === quest)!;
     expect(`${x},${y}`).toBe(tile);

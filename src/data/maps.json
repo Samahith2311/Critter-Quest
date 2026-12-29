@@ -408,7 +408,7 @@
       { "x": 5, "y": 12, "facing": "left", "text": "RAIN FILLED THE OLD PIT. THE SMITHS COOL THEIR HOT IRON IN IT, AND THE WHOLE TOWN HEARS IT HISS." },
       { "x": 13, "y": 12, "facing": "left", "text": "THE SHOP HERE SELLS RIVETED SNARES. NO OTHER SNARE HOLDS SO WELL, AND NO OTHER TOWN HAS THEM." },
       { "x": 2, "y": 10, "facing": "right", "quest": "bells", "text": "THE FLOCK DRINKS HERE AT DUSK." },
-      { "x": 9, "y": 7, "facing": "left", "quest": "pages", "text": "EVERY HILL HAS A STORY." },
+      { "x": 9, "y": 10, "facing": "left", "quest": "pages", "text": "EVERY HILL HAS A STORY." },
       { "x": 13, "y": 4, "facing": "left", "quest": "hook", "text": "IRON REMEMBERS EVERY BLOW." }
     ]
   },
