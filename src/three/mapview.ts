@@ -152,6 +152,7 @@ function house(
 
 function prop(theme: AreaTheme, x: number, z: number): THREE.Group {
   const group = new THREE.Group();
+  group.name = theme.prop;
   group.position.set(x, 0, z);
   const add = (g: THREE.BufferGeometry, color: number, px: number, py: number, pz: number) => {
     const m = new THREE.Mesh(g, lambert(color));
@@ -163,6 +164,12 @@ function prop(theme: AreaTheme, x: number, z: number): THREE.Group {
     add(new THREE.BoxGeometry(0.7, 0.18, 0.7), 0xd9deea, 0, 0.09, 0);
     add(new THREE.CylinderGeometry(0.24, 0.27, 1.3, 8), 0xeef1f8, 0, 0.83, 0);
     add(new THREE.BoxGeometry(0.7, 0.16, 0.7), 0xd9deea, 0, 1.56, 0);
+  } else if (theme.prop === 'anvil') { // on a stump, its horn to the left, with a hot bar lying across it
+    add(new THREE.CylinderGeometry(0.34, 0.38, 0.42, 8), 0x8a5a34, 0, 0.21, 0);
+    add(new THREE.BoxGeometry(0.34, 0.2, 0.26), 0x4a505c, 0.04, 0.52, 0);
+    add(new THREE.BoxGeometry(0.6, 0.2, 0.34), 0x5f6675, 0.08, 0.72, 0);
+    add(new THREE.ConeGeometry(0.13, 0.3, 6).rotateZ(Math.PI / 2), 0x5f6675, -0.36, 0.74, 0);
+    add(new THREE.BoxGeometry(0.1, 0.07, 0.5), 0xffa640, 0.12, 0.855, 0.04);
   } else if (theme.prop === 'cabinet') {
     add(new THREE.BoxGeometry(0.84, 1.0, 0.62), 0xfdf6f4, 0, 0.5, 0);
     add(new THREE.BoxGeometry(0.28, 0.08, 0.02), 0xe5483a, 0, 0.62, 0.32);
@@ -217,11 +224,13 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   // Water: a rippling blue sheet sitting below the grass.
   const waterTiles = tilesOf(map, 'W');
   if (waterTiles.length) {
-    const sheet = ripple(new THREE.MeshLambertMaterial({ color: theme.water, transparent: true, opacity: 0.88, emissive: 0x0b3a70 }));
-    group.add(instanced(
+    const sheet = ripple(new THREE.MeshLambertMaterial({ color: theme.water, transparent: true, opacity: 0.88, emissive: theme.glow ?? 0x0b3a70 }));
+    const water = instanced(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sheet,
       waterTiles.map(({ x, y }) => ({ x, y: -0.12, z: y, color: new THREE.Color(0xffffff) })), false, true,
-    ));
+    );
+    water.name = 'water';
+    group.add(water);
   }
 
   // Trees: a trunk and two stacked blobs of leaves.

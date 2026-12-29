@@ -14,7 +14,8 @@ export interface AreaTheme {
   roof: number;
   trim: number;
   mat: number; // doormat
-  prop: 'pillar' | 'cabinet' | 'shelf'; // what a P tile is
+  prop: 'pillar' | 'cabinet' | 'shelf' | 'anvil'; // what a P tile is
+  glow?: number; // the light within the water, when it is not water but molten metal
   blades?: [number, number]; // the two tall grass colours, when not meadow green
   leaves?: [number, number]; // lower and upper tree crowns, when not taken from tallGrass and ground
   pines?: boolean; // trees are pointed pines rather than round

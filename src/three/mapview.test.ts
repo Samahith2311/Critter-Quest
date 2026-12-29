@@ -136,6 +136,23 @@ describe('map drawing', () => {
     });
   });
 
+  describe('a foundry', () => {
+    const room: GameMap = { rows: ['BBBBB', 'BWFPB', 'BBMBB'], encounterRate: 0, warps: [], signs: [], npcs: [] };
+    const channel = (group: THREE.Group) => (named(group, 'water')[0] as THREE.Mesh).material as THREE.MeshLambertMaterial;
+
+    it('has channels that glow in the colour its theme asks for, and blue water elsewhere', () => {
+      const molten = channel(buildMap('room', room, { ...THEMES.hall, water: 0xff9a3a, glow: 0xd8480e }).group);
+      expect([molten.color.getHex(), molten.emissive.getHex()]).toEqual([0xff9a3a, 0xd8480e]);
+      expect(channel(buildMap('room', room, THEMES.hall).group).emissive.getHex()).toBe(0x0b3a70);
+    });
+
+    it('has anvils where its theme asks for them, and pillars elsewhere', () => {
+      const forge = buildMap('room', room, { ...THEMES.hall, prop: 'anvil' }).group;
+      expect(named(forge, 'anvil').map((o) => [o.position.x, o.position.z])).toEqual([[3, 1]]);
+      expect(named(buildMap('room', room, THEMES.hall).group, 'anvil')).toEqual([]);
+    });
+  });
+
   it('dresses someone who only talks as a Keeper when the data says they are one', () => {
     const talker = { x: 0, y: 0, facing: 'down', text: 'HI' } as const;
     expect(outfitOf(talker, 0)).toBe('villager');
