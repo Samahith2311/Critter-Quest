@@ -19,6 +19,7 @@ export interface Gate {
 /** A Keeper battles, a nurse heals the team and a clerk opens the shop. `stock`: the item ids a clerk sells. */
 export interface Npc extends Sign {
   facing: Direction; keeper?: Keeper; role?: 'nurse' | 'clerk'; stock?: string[]; gate?: Gate;
+  look?: 'keeper'; // dressed as a Keeper, though they only talk
   quest?: string; // offers this side quest; see quests.ts
   recipient?: string; // takes delivery for this side quest
 }

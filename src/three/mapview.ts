@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { tileAt, type GameMap } from '../logic/world';
-import { ripple, sway } from './ambient';
+import { ripple, rise, sway } from './ambient';
 import { findBuildings, tilesOf } from './layout';
 import { lambert } from './people';
 import type { AreaTheme } from './themes';
@@ -85,12 +85,17 @@ function gate(tiles: { x: number; y: number }[]): THREE.Group {
 }
 
 const ROOFS = [0xd8473c, 0x3d6fcf, 0xe8873a, 0x7a58b8];
+const DAYLIGHT: [number, number] = [0x9fd8f5, 0x2a6a9a]; // window glass and its glow
+const PUFFS = 5; // of smoke to a chimney
 
+/** One house. Its door hinges go into `doors` and the top of its chimney into `chimneys`. */
 function house(
-  b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number, doors: Map<string, THREE.Object3D>,
+  b: ReturnType<typeof findBuildings>[number], theme: AreaTheme, random: () => number, index: number,
+  doors: Map<string, THREE.Object3D>, chimneys: THREE.Vector3[],
 ): THREE.Group {
   const group = new THREE.Group();
   const wall = lambert(theme.wall);
+  const [glassColor, glow] = theme.windows ?? DAYLIGHT;
   const body = (x: number, z: number, h: number, y: number) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wall);
     mesh.position.set(x, y, z);
@@ -103,7 +108,8 @@ function house(
       if (tile === 'H') {
         const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.52), lambert(0xfbf8ee));
         frame.position.set(x, 0.82, y + 0.506);
-        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshLambertMaterial({ color: 0x9fd8f5, emissive: 0x2a6a9a }));
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshLambertMaterial({ color: glassColor, emissive: glow }));
+        glass.name = 'window';
         glass.position.set(x, 0.82, y + 0.512);
         const sill = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.1), lambert(theme.trim));
         sill.position.set(x, 0.54, y + 0.54);
@@ -128,13 +134,16 @@ function house(
   }
   // Hip roof over the whole footprint, a little wider than the walls.
   const roofGeometry = new THREE.ConeGeometry(Math.SQRT1_2, 1.15, 4).rotateY(Math.PI / 4);
-  const roof = new THREE.Mesh(roofGeometry, lambert(theme.outdoors ? ROOFS[index % ROOFS.length] : theme.roof));
+  const roofs = theme.roofs ?? ROOFS;
+  const roof = new THREE.Mesh(roofGeometry, lambert(theme.outdoors ? roofs[index % roofs.length] : theme.roof));
+  roof.name = 'roof';
   roof.scale.set(b.w + 0.7, 1, b.h + 0.7);
   roof.position.set(b.x + (b.w - 1) / 2, WALL_H + 0.575, b.y + (b.h - 1) / 2);
   roof.castShadow = true;
   const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.6, 0.24), lambert(0xa85a48));
   chimney.position.set(b.x + b.w - 1.2 - random() * 0.4, WALL_H + 0.8, b.y + (b.h - 1) / 2 - 0.2);
   chimney.castShadow = true;
+  chimneys.push(chimney.position.clone().setY(chimney.position.y + 0.3));
   group.add(roof, chimney);
   return group;
 }
@@ -228,8 +237,13 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
       spots.map((t) => ({ ...t, y: 1.42 * t.s, color: jitter(theme.leaves?.[1] ?? theme.ground, random, 0.1) }))));
   }
 
-  // Rocks: one squat boulder per tile, big enough that a row of them reads as a bank.
+  // Rocks: one squat boulder per tile, big enough that a row of them reads as a bank. In a quarry, a cut block instead,
+  // lower toward the front so that it hides nothing from the camera.
   const boulders = tilesOf(map, 'K').map(({ x, y }) => {
+    if (theme.quarry) {
+      const h = 1.8 - 1.25 * (y / lastRow) + (random() - 0.5) * 0.24;
+      return { x, y: h / 2 - 0.1, z: y, ry: (random() - 0.5) * 0.08, sx: 1.04, sy: h, sz: 1.04, color: jitter(0x77757e, random, 0.12) };
+    }
     const s = 0.9 + random() * 0.3;
     return {
       x: x + (random() - 0.5) * 0.12, z: y + (random() - 0.5) * 0.12, y: 0.18, ry: random() * 6,
@@ -237,7 +251,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
     };
   });
   if (boulders.length) {
-    const rocks = instanced(new THREE.DodecahedronGeometry(0.5, 0), lambert(0xffffff), boulders);
+    const rocks = instanced(theme.quarry ? new THREE.BoxGeometry(1, 1, 1) : new THREE.DodecahedronGeometry(0.5, 0), lambert(0xffffff), boulders);
     rocks.name = 'rocks';
     group.add(rocks);
   }
@@ -265,7 +279,14 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   }
 
   // Houses.
-  findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors)));
+  const chimneys: THREE.Vector3[] = [];
+  findBuildings(map).forEach((b, i) => group.add(house(b, theme, random, i, result.doors, chimneys)));
+  if (theme.smoke && chimneys.length) {
+    const puffs = chimneys.flatMap(({ x, y, z }) => Array.from({ length: PUFFS }, () => ({ x, y, z, color: jitter(0xb9b4b8, random, 0.12) })));
+    const smoke = instanced(new THREE.IcosahedronGeometry(0.2, 0), rise(lambert(0xffffff), PUFFS), puffs, false, false);
+    smoke.name = 'smoke';
+    group.add(smoke);
+  }
 
   const barred = tilesOf(map, 'G');
   if (barred.length) group.add(gate(barred));

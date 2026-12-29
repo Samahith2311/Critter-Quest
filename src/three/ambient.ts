@@ -27,6 +27,26 @@ export function sway(material: THREE.Material, strength: number, pivot = 0): THR
   return material;
 }
 
+/**
+ * Smoke: each instance is a puff that rises from where it is placed, drifts downwind and swells, then shrinks away and
+ * starts again. `puffs` is how many share a chimney, one after another.
+ */
+export function rise(material: THREE.Material, puffs: number): THREE.Material {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = shaderTime;
+    shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      float chimney = float(gl_InstanceID / ${puffs}) * 0.37;
+      float age = fract(uTime * 0.2 + chimney + float(gl_InstanceID % ${puffs}) / ${puffs.toFixed(1)});
+      transformed *= (0.45 + age) * smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(0.6, 1.0, age));
+      transformed += vec3(age * age * 1.1 + sin(uTime + age * 5.0) * 0.06, age * 1.9, 0.0);`,
+    );
+  };
+  material.customProgramCacheKey = () => `rise:${puffs}`;
+  return material;
+}
+
 /** Ripples water: the surface bobs in small waves and bright glints run across it. */
 export function ripple(material: THREE.Material): THREE.Material {
   material.onBeforeCompile = (shader) => {

@@ -20,6 +20,10 @@ export interface AreaTheme {
   pines?: boolean; // trees are pointed pines rather than round
   flowers?: number[]; // what is scattered over open ground, when not meadow flowers
   skirt?: number; // what lies beyond an outdoor map's edge, when not forest floor
+  roofs?: number[]; // house roofs, in turn, when not the usual four colours
+  windows?: [number, number]; // the glass and its glow, when not daylight blue
+  smoke?: boolean; // smoke rises from the chimneys
+  quarry?: boolean; // rock stands in cut blocks, a wall at the back and low in front, rather than as boulders
 }
 
 /** Sea air: sand underfoot, dune grass, and water out past the edge. */

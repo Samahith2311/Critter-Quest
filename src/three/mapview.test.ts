@@ -79,6 +79,51 @@ describe('map drawing', () => {
     expect(named(buildMap('coast', coast, themeFor('marram')).group, 'gate')).toHaveLength(0);
   });
 
+  describe('a forge town', () => {
+    const quarry: GameMap = {
+      rows: ['KKKK', 'RRRR', 'HDHH', '....', 'K..K'], encounterRate: 0, warps: [], signs: [{ x: 1, y: 2, text: 'SHUT' }], npcs: [],
+    };
+    const forge = { ...THEMES.town, quarry: true, smoke: true, windows: [0xffd27a, 0xe8862a] as [number, number], roofs: [0x3a3f4a] };
+    const colorOf = (object: THREE.Object3D) => ((object as THREE.Mesh).material as THREE.MeshLambertMaterial).color.getHex();
+    const plain = buildMap('quarry', quarry, THEMES.town).group;
+    const { group } = buildMap('quarry', quarry, forge);
+
+    it('has windows and roofs in the colours its theme asks for, and the usual ones elsewhere', () => {
+      expect(named(group, 'window').map(colorOf)).toEqual([0xffd27a, 0xffd27a, 0xffd27a]);
+      expect(named(group, 'roof').map(colorOf)).toEqual([0x3a3f4a]);
+      expect(named(plain, 'window').map(colorOf)).toEqual([0x9fd8f5, 0x9fd8f5, 0x9fd8f5]);
+      expect(named(plain, 'roof').map(colorOf)).toEqual([0xd8473c]);
+    });
+
+    it('smokes from the chimneys, in one draw call, and only where the theme says so', () => {
+      const [smoke, ...more] = named(group, 'smoke') as THREE.InstancedMesh[];
+      expect(more).toEqual([]);
+      expect(smoke.count).toBeGreaterThan(2);
+      const seat = new THREE.Matrix4();
+      smoke.getMatrixAt(0, seat);
+      expect(new THREE.Vector3().setFromMatrixPosition(seat).y, 'starts at the top of the chimney').toBeGreaterThan(2.4);
+      expect(named(plain, 'smoke')).toEqual([]);
+    });
+
+    it('is walled by cut stone, high at the back and low in front of the camera', () => {
+      const [rocks] = named(group, 'rocks') as THREE.InstancedMesh[];
+      const height = (i: number) => {
+        const seat = new THREE.Matrix4();
+        rocks.getMatrixAt(i, seat);
+        return new THREE.Vector3().setFromMatrixScale(seat).y;
+      };
+      expect(rocks.count).toBe(6);
+      expect(Math.min(...[0, 1, 2, 3].map(height))).toBeGreaterThan(1.5);
+      expect(Math.max(...[4, 5].map(height))).toBeLessThan(0.8);
+    });
+  });
+
+  it('dresses someone who only talks as a Keeper when the data says they are one', () => {
+    const talker = { x: 0, y: 0, facing: 'down', text: 'HI' } as const;
+    expect(outfitOf(talker, 0)).toBe('villager');
+    expect(outfitOf({ ...talker, look: 'keeper' }, 0)).toBe('keeper');
+  });
+
   it('frees every geometry and material of a cork float', () => {
     const float = buildFloat();
     const held = new Set<THREE.BufferGeometry | THREE.Material>();
