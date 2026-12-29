@@ -34,10 +34,11 @@ function arrivals(id: string): { x: number; y: number }[] {
 }
 
 describe('map data', () => {
-  it('has two towns and three routes, with their Rest Houses, shops and Trial Halls', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(
-      ['climb', 'driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'marram', 'rest', 'route', 'shop', 'town'],
-    );
+  it('has three towns and three routes, with their Rest Houses and shops, and the first two Trial Halls', () => {
+    expect(Object.keys(MAPS).sort()).toEqual([
+      'climb', 'driftquay', 'driftquayHall', 'driftquayRest', 'driftquayShop', 'hall', 'kilnscar', 'kilnscarRest', 'kilnscarShop',
+      'marram', 'rest', 'route', 'shop', 'town',
+    ]);
     expect(MAPS.town.warps.some((w) => w.to === 'hall')).toBe(true);
     expect(MAPS.driftquay.warps.some((w) => w.to === 'driftquayHall')).toBe(true);
   });
@@ -67,9 +68,12 @@ describe('map data', () => {
 
   it('has a nurse, a clerk and a door to each', () => {
     const roles = maps.flatMap(([id, map]) => map.npcs.filter((n) => n.role).map((n) => `${id}:${n.role}`));
-    expect(roles.sort()).toEqual(['driftquayRest:nurse', 'driftquayShop:clerk', 'rest:nurse', 'shop:clerk']);
+    expect(roles.sort()).toEqual([
+      'driftquayRest:nurse', 'driftquayShop:clerk', 'kilnscarRest:nurse', 'kilnscarShop:clerk', 'rest:nurse', 'shop:clerk',
+    ]);
     for (const id of ['rest', 'shop']) expect(MAPS.town.warps.some((w) => w.to === id)).toBe(true);
     for (const id of ['driftquayRest', 'driftquayShop']) expect(MAPS.driftquay.warps.some((w) => w.to === id)).toBe(true);
+    for (const id of ['kilnscarRest', 'kilnscarShop']) expect(MAPS.kilnscar.warps.some((w) => w.to === id)).toBe(true);
   });
 
   it('gives every clerk a stock of real items, and the Mosswick shop its first three', () => {
@@ -84,10 +88,16 @@ describe('map data', () => {
       .toEqual(['snare', 'tonic', 'bigTonic', 'braidSnare', 'wakeSalts']);
   });
 
-  // The Kilnscar shop will sell them, from phase B2 on.
-  it.each(['rivetedSnare', 'kettleTonic'])('has %s in the game, but nowhere to get it yet', (item) => {
-    expect(ITEMS).toHaveProperty(item);
-    expect(maps.flatMap(([, map]) => map.npcs.flatMap((n) => n.stock ?? []))).not.toContain(item);
+  it('sells all seven items in Kilnscar, snares first, then tonics, at the prices agreed', () => {
+    const { stock } = MAPS.kilnscarShop.npcs.find((n) => n.role === 'clerk')!;
+    expect(stock!.map((id) => [ITEMS[id].name, ITEMS[id].price])).toEqual([
+      ['Snare', 15], ['Braid Snare', 40], ['Riveted Snare', 90], ['Tonic', 20], ['Big Tonic', 50], ['Kettle Tonic', 100], ['Wake Salts', 120],
+    ]);
+    expect([...stock!].sort()).toEqual(Object.keys(ITEMS).sort());
+  });
+
+  it.each(['rivetedSnare', 'kettleTonic'])('has %s in the Kilnscar shop and nowhere else', (item) => {
+    expect(maps.filter(([, map]) => map.npcs.some((n) => n.stock?.includes(item))).map(([id]) => id)).toEqual(['kilnscarShop']);
     for (const { reward } of Object.values(QUESTS)) expect(reward.items).not.toHaveProperty(item);
     resetPlayer();
     expect(player.bag).not.toHaveProperty(item);
@@ -129,7 +139,8 @@ describe('map data', () => {
     }
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
-        if (tile === 'S' || tile === 'G') expect(map.signs.some((s) => s.x === x && s.y === y), `sign ${x},${y}`).toBe(true);
+        if (tile === 'S') expect(map.signs.some((s) => s.x === x && s.y === y), `sign ${x},${y}`).toBe(true);
+        if (tile === 'G') expect(warpAt(map, x, y), `gate ${x},${y}`).toBeDefined();
         if (tile === 'D') expect([...map.warps, ...map.signs].some((t) => t.x === x && t.y === y), `door ${x},${y}`).toBe(true);
       });
     });
@@ -142,7 +153,11 @@ describe('map data', () => {
 
 describe('fast travel', () => {
   it('works from the open sky only', () => {
-    expect(Object.keys(MAPS).filter(isOutdoors).sort()).toEqual(['climb', 'driftquay', 'marram', 'route', 'town']);
+    expect(Object.keys(MAPS).filter(isOutdoors).sort()).toEqual(['climb', 'driftquay', 'kilnscar', 'marram', 'route', 'town']);
+  });
+
+  it('has the three towns in the order the road meets them', () => {
+    expect(TOWNS.map((t) => t.name)).toEqual(['Mosswick', 'Driftquay', 'Kilnscar']);
   });
 
   it.each(TOWNS)('sets the player down on a free tile outside the $name Rest House door', ({ id, restHouse }) => {
@@ -163,8 +178,10 @@ describe('first visits', () => {
     const who = structuredClone(player);
     for (const map of ['route', 'marram', 'climb']) visit(who, map);
     expect(who.visited).toEqual(['town']);
-    for (const map of ['driftquay', 'driftquayRest', 'driftquay', 'rest']) visit(who, map);
-    expect(who.visited).toEqual(['town', 'driftquay']);
+    for (const map of ['driftquay', 'driftquayRest', 'driftquay', 'rest', 'climb']) visit(who, map);
+    expect(who.visited, 'the climb alone does not count as Kilnscar').toEqual(['town', 'driftquay']);
+    for (const map of ['kilnscar', 'kilnscarShop', 'kilnscar']) visit(who, map);
+    expect(who.visited).toEqual(['town', 'driftquay', 'kilnscar']);
   });
 });
 
@@ -228,7 +245,8 @@ describe('the road east of Driftquay', () => {
     expect(npcAt(map, 14, 7)).toBeUndefined();
     const { x, y, text } = map.npcs.find((n) => n.gate)!;
     expect(text).toContain('HEATHER CLIMB');
-    expect(text, 'warns that the road stops short').toMatch(/KILNSCAR.*SHUT/);
+    expect(text).toContain('KILNSCAR');
+    expect(text, 'the gate at the top is open now').not.toMatch(/SHUT/);
     for (const below of [1, 2]) expect(tileAt(map, x, y + below), 'no roof hides them').not.toBe('R');
   });
 });
@@ -295,15 +313,55 @@ describe('Heather Climb', () => {
     for (const x of [7, 8]) expect(seen.has(`${x},1`), `below the gate at ${x}`).toBe(true);
   });
 
-  it("ends at Kilnscar's gate: shut, with a notice on it, and no way through", () => {
+  it("ends at Kilnscar's gate: open, both tiles of it, with a way back out of town", () => {
     expect(rows[0].slice(7, 9)).toBe('GG');
     for (const x of [7, 8]) {
-      expect(canWalk(MAPS.climb, x, 0)).toBe(false);
-      expect(signAt(MAPS.climb, x, 0)!.text).toMatch(/KILNSCAR.*SHUT/);
+      expect(canWalk(MAPS.climb, x, 0)).toBe(true);
+      expect(signAt(MAPS.climb, x, 0), 'the notice is gone').toBeUndefined();
+      expect(warpAt(MAPS.climb, x, 0)).toMatchObject({ to: 'kilnscar', tx: x, facing: 'up' });
+      expect(MAPS.kilnscar.warps).toContainEqual({ x, y: MAPS.kilnscar.rows.length - 1, to: 'climb', tx: x, ty: 1, facing: 'down' });
     }
-    expect(new Set(warps.map((w) => w.to))).toEqual(new Set(['driftquay']));
-    expect(signs.length).toBeGreaterThan(2); // and a signpost before it
-    expect(npcs.some((n) => !n.keeper && /GATE.*SHUT/.test(n.text)), 'someone beside it says so too').toBe(true);
+    expect(new Set(warps.map((w) => w.to))).toEqual(new Set(['driftquay', 'kilnscar']));
+  });
+
+  it('has a new notice by the gate, and nobody left who calls it shut', () => {
+    expect(signAt(MAPS.climb, 9, 1)!.text).toMatch(/KILNSCAR.*GATE IS OPEN/);
+    expect(npcs.some((n) => !n.keeper && /GATE IS OPEN/.test(n.text)), 'someone beside it says so too').toBe(true);
+    for (const { text } of [...signs, ...npcs]) expect(text).not.toMatch(/SHUT/);
+  });
+});
+
+describe('Kilnscar', () => {
+  const town: GameMap = MAPS.kilnscar ?? { rows: [], encounterRate: 0, warps: [], signs: [], npcs: [] };
+  const door = { x: 7, y: 3 };
+
+  it('has a Trial Hall with its door shut, and words on the door and a signpost that say so', () => {
+    expect(tileAt(town, door.x, door.y)).toBe('D');
+    expect(canWalk(town, door.x, door.y)).toBe(false);
+    expect(warpAt(town, door.x, door.y)).toBeUndefined();
+    expect(signAt(town, door.x, door.y)!.text).toMatch(/TRIAL HALL.*SHUT/);
+    expect(town.signs.some((s) => tileAt(town, s.x, s.y) === 'S' && /TRIAL HALL.*SHUT/.test(s.text))).toBe(true);
+    expect(canWalk(town, door.x, door.y + 1), 'the step before it is free, to read them').toBe(true);
+  });
+
+  it('has Clinker and Tansy on either side of the door, dressed as Keepers, who only talk', () => {
+    for (const [name, x] of [['CLINKER', door.x - 1], ['TANSY', door.x + 1]] as const) {
+      const who = npcAt(town, x, door.y + 1)!;
+      expect(who.text).toContain(name);
+      expect(who.look, name).toBe('keeper');
+      expect(who.keeper, name).toBeUndefined();
+    }
+  });
+
+  it('has nobody to battle, no wild creatures, no badge to win and no task yet', () => {
+    expect(town.encounterRate).toBe(0);
+    expect(town.rows.join('')).not.toContain(';');
+    for (const npc of town.npcs) expect([npc.keeper, npc.quest, npc.gate, npc.recipient]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('stands everyone where no roof hides them', () => {
+    expect(town.npcs.length).toBeGreaterThan(2);
+    for (const { x, y } of town.npcs) for (const below of [1, 2]) expect(tileAt(town, x, y + below), `${x},${y}`).not.toBe('R');
   });
 });
 
@@ -384,11 +442,20 @@ describe('Rest Houses', () => {
     restAt(who, 'driftquayRest');
     expect(who.party[0].hp, 'resting heals').toBe(who.party[0].maxHp);
     expect(loseBattle(who)).toEqual({ ...MOSSWICK, map: 'driftquayRest' });
+    restAt(who, 'kilnscarRest');
+    expect(loseBattle(who)).toEqual({ ...MOSSWICK, map: 'kilnscarRest' });
     restAt(who, 'rest');
     expect(loseBattle(who)).toEqual(MOSSWICK);
   });
 
-  it.each(['rest', 'driftquayRest'])('stands the player on a free tile facing the nurse in %s', (id) => {
+  it('does not move the waking place to Kilnscar for walking in, only for resting there', () => {
+    const who = loser();
+    restAt(who, 'driftquayRest');
+    for (const map of ['kilnscar', 'kilnscarRest']) visit(who, map);
+    expect(loseBattle(who).map).toBe('driftquayRest');
+  });
+
+  it.each(['rest', 'driftquayRest', 'kilnscarRest'])('stands the player on a free tile facing the nurse in %s', (id) => {
     const who = loser();
     restAt(who, id);
     const { x, y, facing } = loseBattle(who);

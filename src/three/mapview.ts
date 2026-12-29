@@ -61,7 +61,7 @@ function sign(theme: AreaTheme): THREE.Group {
   return group;
 }
 
-/** A town gate, shut: a plank door with iron bands on each of its tiles (one row), and a barred beam between stone posts. */
+/** A town gate over its tiles (one row), standing open: two plank doors with iron bands, swung back beside stone posts and a beam. */
 function gate(tiles: { x: number; y: number }[]): THREE.Group {
   const group = new THREE.Group();
   group.name = 'gate';
@@ -73,9 +73,10 @@ function gate(tiles: { x: number; y: number }[]): THREE.Group {
   };
   const left = tiles[0].x - 0.5;
   const right = tiles[tiles.length - 1].x + 0.5;
-  for (const { x } of tiles) add(0.96, 1.35, 0.16, 0x6e4527, x, 0.675);
-  for (const y of [0.35, 1.05]) add(right - left, 0.09, 0.2, 0x3a3f4a, (left + right) / 2, y);
-  add(right - left - 0.3, 0.13, 0.12, 0xa8743c, (left + right) / 2, 0.72, 0.14); // the bar that holds it shut
+  for (const x of [left + 0.06, right - 0.06]) {
+    add(0.16, 1.35, 0.96, 0x6e4527, x, 0.675, -0.7);
+    for (const y of [0.35, 1.05]) add(0.2, 0.09, 0.96, 0x3a3f4a, x, y, -0.7);
+  }
   for (const x of [left, right]) {
     add(0.4, 1.75, 0.46, 0x5c5f69, x, 0.875);
     add(0.5, 0.14, 0.56, 0x7b7f8a, x, 1.8);
@@ -192,7 +193,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
 
   // Ground: one instanced box per tile, tinted by what is on it.
   const base: Parameters<typeof instanced>[2] = [];
-  const baseColor: Record<string, number> = { ',': theme.path, D: theme.path, ';': theme.tallGrass };
+  const baseColor: Record<string, number> = { ',': theme.path, D: theme.path, G: theme.path, ';': theme.tallGrass };
   rows.forEach((row, y) => {
     [...row].forEach((tile, x) => {
       if (tile === 'W' || tile === 'B') return;
@@ -288,12 +289,12 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
     group.add(smoke);
   }
 
-  const barred = tilesOf(map, 'G');
-  if (barred.length) group.add(gate(barred));
+  const gateway = tilesOf(map, 'G');
+  if (gateway.length) group.add(gate(gateway));
 
-  // Signs stand on the tile the data puts them on. A sign on a door or gate tile is a shut one: the words, but no post.
+  // Signs stand on the tile the data puts them on. A sign on a door tile is a shut door: the words, but no post.
   for (const s of map.signs) {
-    if ('DG'.includes(tileAt(map, s.x, s.y))) continue;
+    if (tileAt(map, s.x, s.y) === 'D') continue;
     const mesh = sign(theme);
     mesh.position.set(s.x, 0, s.y);
     group.add(mesh);

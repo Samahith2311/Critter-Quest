@@ -105,8 +105,9 @@ describe('ending credits', () => {
     player.party = [createCreature('kindlet', 30)];
     player.caught = ['kindlet'];
     const text = mount(new EndingScreen(fakeHost(), where)).root.textContent!;
-    for (const town of TOWNS) expect(text).toContain(town.name);
-    expect(text).toContain(`${TOWNS.length} towns, 2 routes, 2 Trial Halls and ${Object.keys(BADGES).length} badges`);
+    const travelled = TOWNS.slice(0, 2); // the ending comes with the Anchor Badge, before Kilnscar, until phase C moves it
+    for (const town of travelled) expect(text).toContain(town.name);
+    expect(text).toContain(`${travelled.length} towns, 2 routes, 2 Trial Halls and ${Object.keys(BADGES).length} badges`);
     expect(text).toContain(`Caught 1 of ${Object.keys(SPECIES).length}`);
     for (const part of ['Anchor Badge', 'Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
   });
@@ -147,12 +148,23 @@ describe('Way Chart', () => {
     expect(host.enterWorld).toHaveBeenCalledWith(travelSpot('driftquay'));
   });
 
-  it('names all three roads, which cannot be picked, with Heather Climb above Driftquay', () => {
+  const places = (root: HTMLElement) => [...root.querySelector('.s-chart')!.children].map((place) => place.textContent);
+
+  it('names all three roads, which cannot be picked, and keeps Kilnscar a question mark until it is visited', () => {
     player.visited = ['town', 'driftquay'];
     const chart = mount(new WayChartScreen(fakeHost(), { map: 'climb', x: 1, y: 19, facing: 'right' }, vi.fn()));
-    expect([...chart.root.querySelector('.s-chart')!.children].map((place) => place.textContent))
-      .toEqual(['★ Heather Climb', 'Driftquay', 'Marram Path', 'Fernway', 'Mosswick']);
+    expect(places(chart.root)).toEqual(['?', '★ Heather Climb', 'Driftquay', 'Marram Path', 'Fernway', 'Mosswick']);
     expect(towns(chart.root).map((b) => b.dataset.town)).toEqual(['driftquay', 'town']);
+  });
+
+  it('offers all three towns once Kilnscar is visited, and travels there too', () => {
+    player.visited = ['town', 'driftquay', 'kilnscar'];
+    const host = fakeHost();
+    const chart = mount(new WayChartScreen(host, onRoute, vi.fn()));
+    expect(places(chart.root)).toEqual(['Kilnscar', 'Heather Climb', 'Driftquay', 'Marram Path', '★ Fernway', 'Mosswick']);
+    expect(towns(chart.root).map((b) => b.dataset.town)).toEqual(['kilnscar', 'driftquay', 'town']);
+    towns(chart.root)[0].click();
+    expect(host.enterWorld).toHaveBeenCalledWith({ map: 'kilnscar', x: 4, y: 9, facing: 'down' });
   });
 
   it('cannot travel from inside a building', () => {

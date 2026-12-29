@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { mapFor, MAPS, type GameMap } from '../logic/world';
+import { BADGES, mapFor, MAPS, type GameMap } from '../logic/world';
 import { buildFloat, buildMap, disposeGroup } from './mapview';
-import { outfitOf } from './people';
+import { outfitOf, Person } from './people';
 import { THEMES, themeFor } from './themes';
 
 /** A small coast: a row of rocks, a shut door with something to read, and a signpost. */
@@ -50,6 +50,21 @@ describe('map drawing', () => {
     for (const id of ['town', 'route', 'marram', 'driftquay']) expect(THEMES.climb.ground, id).not.toBe(THEMES[id].ground);
   });
 
+  it('makes Kilnscar a smoking quarry town, with the usual rooms in its two houses, drawn in no more parts than Driftquay', () => {
+    expect(THEMES.kilnscar).toMatchObject({ title: 'Kilnscar', outdoors: true, quarry: true, smoke: true });
+    expect(THEMES.kilnscarRest).toBe(THEMES.rest);
+    expect(THEMES.kilnscarShop).toBe(THEMES.shop);
+    const drawn = (id: string) => { // what the game draws of a town with every road open: the map and its people
+      const map = mapFor(id, Object.keys(BADGES));
+      const parts: THREE.Object3D[] = [];
+      for (const root of [buildMap(id, map, themeFor(id)).group, ...map.npcs.map((npc, i) => new Person(outfitOf(npc, i)).root)]) {
+        root.traverse((o) => void ((o as THREE.Mesh).isMesh && parts.push(o)));
+      }
+      return parts.length;
+    };
+    expect(drawn('kilnscar')).toBeLessThanOrEqual(drawn('driftquay'));
+  });
+
   it('dresses Woodcutter Osk as a woodcutter, on either side of the road', () => {
     for (const badges of [[], ['gale']]) {
       const npcs = mapFor('route', badges).npcs;
@@ -63,19 +78,19 @@ describe('map drawing', () => {
     expect(outfitOf({ ...osk, gate: { ...osk.gate!, trade: 'roadmender' } }, 0)).toBe('roadmender');
   });
 
-  it('draws one shut gate across its G tiles, with words to read but no signpost', () => {
-    const top: GameMap = {
-      rows: ['KGGK', 'K,,K', '.,,.', '.,,.'], encounterRate: 0, warps: [], npcs: [],
-      signs: [{ x: 1, y: 0, text: 'SHUT' }, { x: 2, y: 0, text: 'SHUT' }],
-    };
+  it('draws one open gate across its G tiles, with nothing standing in the way through', () => {
+    const top: GameMap = { rows: ['KGGK', 'K,,K', '.,,.', '.,,.'], encounterRate: 0, warps: [], npcs: [], signs: [] };
     const { group } = buildMap('top', top, themeFor('route'));
     const gates = named(group, 'gate');
     expect(gates).toHaveLength(1);
+    group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(gates[0]);
-    expect(box.min.x).toBeLessThanOrEqual(0.5); // closes both tiles from edge to edge
+    expect(box.min.x).toBeLessThanOrEqual(0.5); // spans both tiles from edge to edge
     expect(box.max.x).toBeGreaterThanOrEqual(2.5);
-    expect(box.max.y).toBeGreaterThan(1.2); // taller than a person
-    expect(named(group, 'signpost')).toHaveLength(0);
+    const way = new THREE.Box3(new THREE.Vector3(0.75, 0, -2), new THREE.Vector3(2.25, 1.3, 2)); // as tall as a person
+    gates[0].traverse((part) => {
+      if ((part as THREE.Mesh).isMesh) expect(new THREE.Box3().setFromObject(part).intersectsBox(way), 'blocks the way').toBe(false);
+    });
     expect(named(buildMap('coast', coast, themeFor('marram')).group, 'gate')).toHaveLength(0);
   });
 

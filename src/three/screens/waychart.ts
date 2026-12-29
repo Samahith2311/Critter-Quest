@@ -5,7 +5,7 @@ import type { Host } from './manager';
 import { button, el, Nav, panel, type Screen } from './ui';
 
 /** The road from its far end back to Mosswick, as it is drawn: top to bottom. */
-const ROAD = ['climb', 'driftquay', 'marram', 'route', 'town'];
+const ROAD = ['kilnscar', 'climb','driftquay', 'marram', 'route', 'town'];
 const ROUTE_NAMES: Record<string, string> = { climb: 'Heather Climb', marram: 'Marram Path', route: 'Fernway' };
 
 /** The Way Chart: where you are on the road, and the visited towns you can travel to from outdoors. */

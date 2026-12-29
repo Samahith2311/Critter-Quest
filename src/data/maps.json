@@ -236,7 +236,7 @@
       { "x": 12, "y": 6, "text": "EAST: HEATHER CLIMB. ROADMENDER AT WORK." }
     ],
     "npcs": [
-      { "x": 14, "y": 7, "facing": "left", "text": "HOLD THERE! A ROCKFALL HAS BLOCKED THE ROAD EAST. I AM CLEARING IT FOR TAMERS WITH THE ANCHOR BADGE. LEADER ORIEL AWARDS IT AT THE TRIAL HALL HERE IN DRIFTQUAY.", "gate": { "badge": "anchor", "trade": "roadmender", "x": 14, "y": 6, "facing": "down", "text": "THE ANCHOR BADGE! THE ROCKS ARE CLEARED AND THE ROAD IS YOURS. HEATHER CLIMB LEADS UP TO KILNSCAR, BUT THE TOWN GATE IS STILL SHUT.", "rubble": [{ "x": 15, "y": 7 }] } },
+      { "x": 14, "y": 7, "facing": "left", "text": "HOLD THERE! A ROCKFALL HAS BLOCKED THE ROAD EAST. I AM CLEARING IT FOR TAMERS WITH THE ANCHOR BADGE. LEADER ORIEL AWARDS IT AT THE TRIAL HALL HERE IN DRIFTQUAY.", "gate": { "badge": "anchor", "trade": "roadmender", "x": 14, "y": 6, "facing": "down", "text": "THE ANCHOR BADGE! THE ROCKS ARE CLEARED AND THE ROAD IS YOURS. FOLLOW HEATHER CLIMB UP TO THE FORGE TOWN OF KILNSCAR.", "rubble": [{ "x": 15, "y": 7 }] } },
       { "x": 12, "y": 3, "facing": "down", "quest": "floats", "text": "THE SEA GIVES AND THE SEA TAKES." },
       { "x": 2, "y": 3, "facing": "down", "quest": "ledger", "text": "A GOOD LEDGER OUTLASTS ITS WRITER." },
       { "x": 13, "y": 14, "facing": "up", "quest": "note", "text": "THE BOATS WILL NOT MIND THEMSELVES." },
@@ -350,19 +350,103 @@
       { "species": "crooklume", "weight": 3, "min": 22, "max": 23 }
     ],
     "warps": [
-      { "x": 0, "y": 19, "to": "driftquay", "tx": 14, "ty": 7, "facing": "left" }
+      { "x": 0, "y": 19, "to": "driftquay", "tx": 14, "ty": 7, "facing": "left" },
+      { "x": 7, "y": 0, "to": "kilnscar", "tx": 7, "ty": 15, "facing": "up" },
+      { "x": 8, "y": 0, "to": "kilnscar", "tx": 8, "ty": 15, "facing": "up" }
     ],
     "signs": [
-      { "x": 2, "y": 20, "text": "HEATHER CLIMB. WEST: DRIFTQUAY. NORTH: KILNSCAR, GATE SHUT." },
-      { "x": 9, "y": 1, "text": "KILNSCAR LIES BEYOND THIS GATE. IT IS SHUT FOR NOW." },
-      { "x": 7, "y": 0, "text": "KILNSCAR. THIS GATE IS SHUT FOR NOW. THE ROAD ENDS HERE." },
-      { "x": 8, "y": 0, "text": "KILNSCAR. THIS GATE IS SHUT FOR NOW. THE ROAD ENDS HERE." }
+      { "x": 2, "y": 20, "text": "HEATHER CLIMB. WEST: DRIFTQUAY. NORTH: KILNSCAR." },
+      { "x": 9, "y": 1, "text": "KILNSCAR, THE FORGE TOWN. THE GATE IS OPEN. COME IN AND GET WARM." }
     ],
     "npcs": [
       { "x": 7, "y": 16, "facing": "left", "text": "THE CLIMB STARTS HERE, AND SO DO I. LET US SEE YOUR TEAM!", "keeper": { "id": "climb-brindle", "name": "Keeper Brindle", "team": [["huffkin", 20], ["beckling", 21]], "prize": 280, "after": "GOOD LEGS AND A GOOD TEAM. BECKLINGS PLAY WHEREVER THE STREAMS RUN." } },
       { "x": 10, "y": 11, "facing": "left", "text": "I SAT DOWN BY A PILE OF STONES, AND IT LOOKED AT ME. BATTLE ME WHILE I CALM DOWN!", "keeper": { "id": "climb-fallow", "name": "Keeper Fallow", "team": [["cairnip", 21], ["swivane", 22]], "prize": 300, "after": "WELL FOUGHT. LOOK TWICE AT THE STONES UP HERE." } },
       { "x": 10, "y": 5, "facing": "right", "text": "THE WIND TURNS HERE, AND SO DOES MANY A TAMER. SHOW ME YOU WILL NOT!", "keeper": { "id": "climb-heddle", "name": "Keeper Heddle", "team": [["swivane", 22], ["beckling", 22], ["cairnip", 23]], "prize": 340, "after": "NOTHING TURNS YOU BACK. A LIGHT MOVES IN THE HEATHER AT DUSK. FEW EVER CATCH IT." } },
-      { "x": 6, "y": 1, "facing": "right", "text": "KILNSCAR'S GATE IS SHUT. NO BADGE OPENS IT YET. REST IN DRIFTQUAY, TRAIN IN THE HEATHER, AND COME BACK ANOTHER DAY." }
+      { "x": 6, "y": 1, "facing": "right", "text": "KILNSCAR'S GATE IS OPEN AT LAST! IF THE CLIMB HAS WORN YOU OUT, THERE IS A REST HOUSE INSIDE, ON THE LEFT." }
+    ]
+  },
+  "kilnscar": {
+    "rows": [
+      "KKKKKKKKKKKKKKKK",
+      "KKKKRRRRRRRRKKKK",
+      "KKK.RRRRRRRR.KKK",
+      "KK..HHHDHHHH..KK",
+      "K......,,..S...K",
+      "K......,,......K",
+      "K.RRRR.,,......K",
+      "K.RRRR.,,.RRRRRK",
+      "K.HHDH.,,.RRRRRK",
+      "K...,..,,.HHDHHK",
+      "K...,,,,,...,..K",
+      "K.WW...,,,,,,..K",
+      "KWWWW..,,......K",
+      "KWWWW..,,..KK..K",
+      "KKWW..S,,...K..K",
+      "KKK....,,.....KK",
+      "KKKKKKK,,KKKKKKK"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 7, "y": 16, "to": "climb", "tx": 7, "ty": 1, "facing": "down" },
+      { "x": 8, "y": 16, "to": "climb", "tx": 8, "ty": 1, "facing": "down" },
+      { "x": 4, "y": 8, "to": "kilnscarRest", "tx": 4, "ty": 7, "facing": "up" },
+      { "x": 12, "y": 9, "to": "kilnscarShop", "tx": 4, "ty": 7, "facing": "up" }
+    ],
+    "signs": [
+      { "x": 7, "y": 3, "text": "KILNSCAR TRIAL HALL. THIS DOOR IS SHUT FOR NOW. LEADER INGLE IS STILL HEATING THE FORGES. COME BACK ANOTHER DAY." },
+      { "x": 11, "y": 4, "text": "KILNSCAR TRIAL HALL. LEADER: INGLE, THE TOWN SMITH. SHUT UNTIL THE FORGES ARE HOT." },
+      { "x": 6, "y": 14, "text": "KILNSCAR. CUT FROM THE QUARRY, WARMED BY THE FORGE. SOUTH: HEATHER CLIMB." }
+    ],
+    "npcs": [
+      { "x": 6, "y": 4, "facing": "down", "look": "keeper", "text": "I'M CLINKER, A KEEPER OF THIS HALL. THE DOOR IS SHUT UNTIL THE FORGES ARE HOT. I WILL BATTLE YOU INSIDE, NOT OUT HERE." },
+      { "x": 8, "y": 4, "facing": "down", "look": "keeper", "text": "I'M TANSY. CLINKER AND I KEEP THIS HALL FOR LEADER INGLE. IT IS SHUT FOR NOW, SO USE THE TIME AND TRAIN ON HEATHER CLIMB." },
+      { "x": 10, "y": 14, "facing": "left", "text": "WELCOME TO KILNSCAR! THIS WAS ALL QUARRY ONCE. NOW IT IS FORGES AND CHIMNEYS, AND NOBODY IS EVER COLD." },
+      { "x": 5, "y": 12, "facing": "left", "text": "RAIN FILLED THE OLD PIT. THE SMITHS COOL THEIR HOT IRON IN IT, AND THE WHOLE TOWN HEARS IT HISS." },
+      { "x": 13, "y": 12, "facing": "left", "text": "THE SHOP HERE SELLS RIVETED SNARES. NO OTHER SNARE HOLDS SO WELL, AND NO OTHER TOWN HAS THEM." }
+    ]
+  },
+  "kilnscarRest": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "kilnscar", "tx": 4, "ty": 9, "facing": "down" },
+      { "x": 5, "y": 8, "to": "kilnscar", "tx": 4, "ty": 9, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "nurse", "text": "WELCOME TO THE KILNSCAR REST HOUSE! WARM YOUR HANDS WHILE I HEAL YOUR TEAM." }
+    ]
+  },
+  "kilnscarShop": {
+    "rows": [
+      "BBBBBBBBBB",
+      "BFFFFFFFFB",
+      "BFFPFPFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BFFFFFFFFB",
+      "BBBBMMBBBB"
+    ],
+    "encounterRate": 0,
+    "warps": [
+      { "x": 4, "y": 8, "to": "kilnscar", "tx": 12, "ty": 10, "facing": "down" },
+      { "x": 5, "y": 8, "to": "kilnscar", "tx": 12, "ty": 10, "facing": "down" }
+    ],
+    "signs": [],
+    "npcs": [
+      { "x": 4, "y": 2, "facing": "down", "role": "clerk", "stock": ["snare", "braidSnare", "rivetedSnare", "tonic", "bigTonic", "kettleTonic", "wakeSalts"], "text": "MIND THE HOT KETTLE! RIVETS, KNOTS AND TONICS. WHAT CAN I GET YOU?" }
     ]
   }
 }

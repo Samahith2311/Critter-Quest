@@ -48,7 +48,7 @@ export const STEP: Record<Direction, { x: number; y: number }> = {
   right: { x: 1, y: 0 },
 };
 
-const WALKABLE = '.,;DFM';
+const WALKABLE = '.,;DFMG';
 const TALL_GRASS = ';';
 
 export function tileAt(map: GameMap, x: number, y: number): string {
@@ -82,6 +82,7 @@ export function mapFor(id: string, badges: string[]): GameMap {
 export const TOWNS = [
   { id: 'town', name: 'Mosswick', restHouse: 'rest', maps: ['town', 'rest', 'shop', 'hall'] },
   { id: 'driftquay', name: 'Driftquay', restHouse: 'driftquayRest', maps: ['driftquay', 'driftquayRest', 'driftquayShop', 'driftquayHall'] },
+  { id: 'kilnscar', name: 'Kilnscar', restHouse: 'kilnscarRest', maps: ['kilnscar', 'kilnscarRest', 'kilnscarShop'] },
 ];
 export const townOf = (map: unknown): string | undefined => TOWNS.find((town) => town.maps.includes(map as string))?.id;
 

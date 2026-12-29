@@ -32,6 +32,7 @@ describe('where each song plays', () => {
     expect([MAP_SONGS.marram, MAP_SONGS.driftquay, MAP_SONGS.driftquayHall]).toEqual(['marram', 'driftquay', 'quayHall']);
     expect([MAP_SONGS.driftquayRest, MAP_SONGS.driftquayShop]).toEqual(['driftquay', 'driftquay']);
     expect([MAP_SONGS.rest, MAP_SONGS.shop]).toEqual(['town', 'town']);
+    expect([MAP_SONGS.kilnscarRest, MAP_SONGS.kilnscarShop]).toEqual([MAP_SONGS.kilnscar, MAP_SONGS.kilnscar]);
     const tunes = new Set(Object.values(SONGS).map((song) => song.lead));
     expect(tunes.size).toBe(Object.keys(SONGS).length);
   });

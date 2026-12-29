@@ -3,7 +3,7 @@ import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from 
 import { rematchOpen } from './battle';
 import { buy } from './shop';
 import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
-import { canWalk, mapFor, MAPS, START, warpAt, type Location } from './world';
+import { canWalk, loseBattle, mapFor, MAPS, START, warpAt, type Location } from './world';
 import v1Badge from './fixtures/save-v1-badge.json';
 import v1NewGame from './fixtures/save-v1-new-game.json';
 import v2Gale from './fixtures/save-v2-gale.json';
@@ -327,7 +327,7 @@ describe('the last Rest House used', () => {
 });
 
 describe('positions on the Phase B maps', () => {
-  it.each(['marram', 'driftquay', 'driftquayRest', 'driftquayShop', 'climb'])('keeps a place on %s', (map) => {
+  it.each(['marram', 'driftquay', 'driftquayRest', 'driftquayShop', 'climb', 'kilnscar', 'kilnscarRest', 'kilnscarShop'])('keeps a place on %s', (map) => {
     const way = Object.values(MAPS).flatMap((from) => from.warps).find((warp) => warp.to === map)!;
     const there: Location = { map, x: way.tx, y: way.ty, facing: 'up' };
     const store = memory();
@@ -458,8 +458,8 @@ describe('saves from before the road east opened', () => {
     }
   });
 
-  it.each(['driftquay', 'climb'])('stands every save on %s on a free tile, moved only if its own is taken', (map) => {
-    for (const badges of [['gale'], ['gale', 'anchor']]) {
+  it.each(['driftquay', 'climb', 'kilnscar', 'kilnscarRest', 'kilnscarShop'])('stands every save on %s on a free tile, moved only if its own is taken', (map) => {
+    for (const badges of [[], ['gale'], ['gale', 'anchor']]) {
       const here = mapFor(map, badges);
       const free = (x: number, y: number) => canWalk(here, x, y) && !warpAt(here, x, y);
       here.rows.forEach((row, y) => [...row].forEach((_, x) => {
@@ -469,6 +469,72 @@ describe('saves from before the road east opened', () => {
         if (free(x, y)) expect(where, `${x},${y}`).toMatchObject({ x, y });
       }));
     }
+  });
+});
+
+/** Heather Climb as it was while Kilnscar's gate was shut. */
+const CLIMB_BEFORE = {
+  rows: [
+    'KKKKKKKGGKKKKKKK', 'KK.....,,S....KK', 'K.;;;..,,..;;;.K', 'K.;;;..,,..;;;.K', 'K......,,,,,,..T', 'TKK........,,..T',
+    'WWWWWWWWWWW,,WWW', 'T..........,,..T', 'T.;;;;..,,,,,..T', 'T.;;;;..,,.....K', 'K.;;;;..,,.;;;.K', 'K.......,,.;;;.K',
+    'KKKKKK..,,.;;;.K', 'T....,,,,,....KK', 'T....,,....KKKKK', 'WWWWW,,WWWWWWWWW', 'T....,,...K....T', 'T.;;;,,.;;;;...T',
+    'T.;;;,,.;;;;.K.T', ',,,,,,,.;;;;...T', 'T.S............T', 'TTTTTTTTTTTTTTTT',
+  ],
+  signs: ['2,20', '7,0', '8,0', '9,1'],
+  people: ['10,11', '10,5', '6,1', '7,16'],
+};
+
+describe('saves from before Kilnscar opened', () => {
+  const load = (map: string, tile: string, badges: string[]) => {
+    const [x, y] = tile.split(',').map(Number);
+    const where = reload((s) => {
+      s.where = { map, x, y, facing: 'up' };
+      s.player.badges = badges;
+    })!.where;
+    expect(where.map).toBe(map);
+    return `${where.x},${where.y}`;
+  };
+  const badgeSets = [['gale'], ['gale', 'anchor']];
+
+  it('knows what changed on Heather Climb: the two gate tiles, now a way out, and nothing else', () => {
+    const { rows, signs, npcs, warps } = MAPS.climb;
+    const spots = (list: { x: number; y: number }[]) => list.map(({ x, y }) => `${x},${y}`).sort();
+    expect(rows).toEqual(CLIMB_BEFORE.rows);
+    expect(spots(npcs)).toEqual(CLIMB_BEFORE.people);
+    expect(CLIMB_BEFORE.signs.filter((s) => !spots(signs).includes(s))).toEqual(['7,0', '8,0']);
+    expect(spots(warps)).toEqual(['0,19', '7,0', '8,0']);
+  });
+
+  it.each([
+    ['climb', '7,1', '7,1'], // before the gate, where a player would have saved
+    ['climb', '8,1', '8,1'],
+    ['climb', '7,0', '7,1'], // the gate itself
+    ['climb', '8,0', '8,1'],
+    ['climb', '6,1', '7,1'], // the person beside it
+    ['climb', '9,1', '8,1'], // the notice
+    ['kilnscar', '7,16', '7,15'], // the road out
+    ['kilnscar', '8,16', '8,15'],
+    ['kilnscar', '7,3', '4,9'], // the shut hall door, then Clinker and Tansy beside it
+    ['kilnscar', '6,4', '4,9'],
+    ['kilnscar', '8,4', '4,9'],
+    ['kilnscar', '7,4', '7,4'], // the hall's doorstep is free
+    ['kilnscar', '4,8', '4,9'], // the Rest House and shop doors
+    ['kilnscar', '12,9', '12,10'],
+    ['kilnscar', '0,0', '4,9'], // solid rock
+  ])('stands a save on %s %s at %s, with and without the Anchor Badge', (map, tile, expected) => {
+    for (const badges of badgeSets) expect(load(map, tile, badges), `badges ${badges}`).toBe(expected);
+  });
+});
+
+describe('a save made in Kilnscar', () => {
+  it('keeps the town on the Way Chart and the Rest House to wake in', () => {
+    const loaded = reload((s) => {
+      s.where = { map: 'kilnscarRest', x: 4, y: 3, facing: 'up' };
+      Object.assign(s.player, { restHouse: 'kilnscarRest', visited: ['town', 'driftquay', 'kilnscar'] });
+    })!;
+    expect(loaded.where).toEqual({ map: 'kilnscarRest', x: 4, y: 3, facing: 'up' });
+    expect(loaded.player).toMatchObject({ restHouse: 'kilnscarRest', visited: ['town', 'driftquay', 'kilnscar'] });
+    expect(loseBattle(loaded.player)).toEqual({ map: 'kilnscarRest', x: 4, y: 3, facing: 'up' });
   });
 });
 
