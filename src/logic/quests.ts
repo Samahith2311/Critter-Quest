@@ -3,46 +3,57 @@ import { ITEMS, type Player } from './creature';
 import { MAX_STACK } from './shop';
 import { MAPS, type Float, type Npc } from './world';
 
-/** A side quest as written in quests.json. The strings are what its giver (or the one who receives it) says. */
+/** A side quest as written in quests.json. From `ask` on, the strings are what its giver (or the one who receives it) says. */
 export interface Quest {
   title: string;
   giver: string;
+  town: string; // where the giver is
+  kind: 'find' | 'catch' | 'deliver'; // everything lost on `map`, `goal` kinds of creature from `map`, or `item` handed over
+  map?: string;
+  goal?: number;
+  item?: string; // the name of one lost thing, or of what is carried
+  unit?: string; // what the progress counts
+  step: string; // what to do, for the Tasks screen
   ask: string; // offering it
   accepted: string;
   waiting: string; // not finished yet
   done: string; // finishing it
   thanks: string; // ever after
-  goal?: number;
   reward: { coins: number; items: Record<string, number> };
 }
 
 export const QUESTS = data as Record<string, Quest>;
 export const FLOATS = MAPS.marram.floats!;
-const MARRAM_KINDS = MAPS.marram.wild!.map((wild) => wild.species);
 const MAX_COINS = 999_999; // a save with more is refused
 
-/** How far a quest has got: floats carried, Marram Path kinds caught, or the note handed over. */
+/** How far a quest has got: lost things carried, kinds caught (ever), or the delivery made. */
 export function progress(player: Player, id: string): { have: number; need: number } {
-  if (id === 'floats') return { have: player.floats.length, need: FLOATS.length };
-  const need = QUESTS[id].goal ?? 1;
-  if (id === 'ledger') return { have: Math.min(need, MARRAM_KINDS.filter((s) => player.caught.includes(s)).length), need };
-  return { have: player.quests[id] === 'done' ? need : 0, need };
+  const { kind, map, goal = 1 } = QUESTS[id];
+  if (kind === 'find') {
+    const lost = MAPS[map!].floats!;
+    return { have: lost.filter((thing) => player.floats.includes(thing.id)).length, need: lost.length };
+  }
+  if (kind === 'catch') {
+    const caught = MAPS[map!].wild!.filter((wild) => player.caught.includes(wild.species)).length;
+    return { have: Math.min(goal, caught), need: goal };
+  }
+  return { have: player.quests[id] === 'done' ? 1 : 0, need: 1 };
 }
 
 /** The progress in words, for the Tasks screen. */
 export function progressText(player: Player, id: string): string {
   const { have, need } = progress(player, id);
-  if (id === 'note') return have ? 'Note delivered' : 'Note not delivered';
-  return `${have} of ${need} ${id === 'floats' ? 'floats' : 'kinds'}`;
+  const { kind, item, unit } = QUESTS[id];
+  if (kind === 'deliver') return `${item} ${have ? '' : 'not '}delivered`;
+  return `${have} of ${need} ${unit}`;
 }
 
 /** What to do next, for the Tasks screen. */
 export function nextStep(player: Player, id: string): string {
   if (player.quests[id] === 'done') return 'Done';
-  if (id === 'note') return 'Give the note to the greeter near the Mosswick Rest House.';
   const { have, need } = progress(player, id);
-  if (have >= need) return `Go back to ${QUESTS[id].giver} in Driftquay.`;
-  return id === 'floats' ? 'Walk over the floats on Marram Path.' : 'Catch different kinds on Marram Path.';
+  const { giver, town, step } = QUESTS[id];
+  return have >= need ? `Go back to ${giver} in ${town}.` : step;
 }
 
 export const rewardText = ({ coins, items }: Quest['reward']): string =>
@@ -87,17 +98,24 @@ export function acceptQuest(player: Player, id: string): string {
   return QUESTS[id].accepted;
 }
 
-/** The floats lying on Marram Path now: only the ones not yet found, and only while Hollis wants them. */
-export const floatsOnGround = (player: Player): Float[] =>
-  player.quests.floats === 'active' ? FLOATS.filter((float) => !player.floats.includes(float.id)) : [];
+/** The side quest that looks for the things lost on this map. */
+const searchOn = (map: string): string | undefined =>
+  Object.keys(QUESTS).find((id) => QUESTS[id].kind === 'find' && QUESTS[id].map === map);
 
-/** Picks up the float on this tile of Marram Path, if one lies there, and returns what to tell the player. */
-export function pickFloat(player: Player, x: number, y: number): string | undefined {
-  const found = floatsOnGround(player).find((float) => float.x === x && float.y === y);
+/** The floats (or other lost things) lying on a map now: only the ones not yet found, and only while someone wants them. */
+export function floatsOnGround(player: Player, map = 'marram'): Float[] {
+  const id = searchOn(map);
+  if (!id || player.quests[id] !== 'active') return [];
+  return MAPS[map].floats!.filter((thing) => !player.floats.includes(thing.id));
+}
+
+/** Picks up the lost thing on this tile of a map, if one lies there, and returns what to tell the player. */
+export function pickFloat(player: Player, x: number, y: number, map = 'marram'): string | undefined {
+  const found = floatsOnGround(player, map).find((thing) => thing.x === x && thing.y === y);
   if (!found) return undefined;
   player.floats.push(found.id);
-  const { have, need } = progress(player, 'floats');
-  return have >= need
-    ? `You found the last cork float! Take them back to ${QUESTS.floats.giver}.`
-    : `You found a cork float! (${have} of ${need})`;
+  const id = searchOn(map)!;
+  const { have, need } = progress(player, id);
+  const { item, giver } = QUESTS[id];
+  return have >= need ? `You found the last ${item}! Take them back to ${giver}.` : `You found a ${item}! (${have} of ${need})`;
 }
