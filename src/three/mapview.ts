@@ -61,7 +61,7 @@ function sign(theme: AreaTheme): THREE.Group {
   return group;
 }
 
-/** A town gate over its tiles (one row), standing open: two plank doors with iron bands, swung back beside stone posts and a beam. */
+/** A town gate over its tiles (one row), standing open: a beam on stone posts, and two plank doors with iron bands folded back outside them. */
 function gate(tiles: { x: number; y: number }[]): THREE.Group {
   const group = new THREE.Group();
   group.name = 'gate';
@@ -70,12 +70,13 @@ function gate(tiles: { x: number; y: number }[]): THREE.Group {
     mesh.position.set(x, y, tiles[0].y + z);
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
+    return mesh;
   };
   const left = tiles[0].x - 0.5;
   const right = tiles[tiles.length - 1].x + 0.5;
-  for (const x of [left + 0.06, right - 0.06]) {
-    add(0.16, 1.35, 0.96, 0x6e4527, x, 0.675, -0.7);
-    for (const y of [0.35, 1.05]) add(0.2, 0.09, 0.96, 0x3a3f4a, x, y, -0.7);
+  for (const x of [left - 0.66, right + 0.66]) {
+    add(0.92, 1.35, 0.14, 0x8a5a34, x, 0.675, 0.6).name = 'gate-door';
+    for (const y of [0.35, 1.05]) add(0.94, 0.09, 0.18, 0x4a505c, x, y, 0.6);
   }
   for (const x of [left, right]) {
     add(0.4, 1.75, 0.46, 0x5c5f69, x, 0.875);
@@ -243,7 +244,7 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   const boulders = tilesOf(map, 'K').map(({ x, y }) => {
     if (theme.quarry) {
       const h = 1.8 - 1.25 * (y / lastRow) + (random() - 0.5) * 0.24;
-      return { x, y: h / 2 - 0.1, z: y, ry: (random() - 0.5) * 0.08, sx: 1.04, sy: h, sz: 1.04, color: jitter(0x77757e, random, 0.12) };
+      return { x, y: h / 2 - 0.1, z: y, ry: (random() - 0.5) * 0.08, sx: 1.04, sy: h, sz: 1.04, color: jitter(0x8f8c94, random, 0.12) };
     }
     const s = 0.9 + random() * 0.3;
     return {

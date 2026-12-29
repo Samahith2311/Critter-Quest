@@ -88,9 +88,9 @@ export const THEMES: Record<string, AreaTheme> = {
   kilnscar: { // an old quarry: dark stone houses with warm windows, on pale stone dust, with cinders and a little heather
     title: 'Kilnscar', outdoors: true, skyTop: 0x8f9cc4, skyBottom: 0xf6dfc8, sun: 0xffe2bc,
     ground: 0xa89c92, groundAlt: 0x9c9087, path: 0xcdb698, tallGrass: 0x75507e, water: 0x3f8fae,
-    wall: 0x5c5f6b, roof: 0x3f4350, trim: 0x7a4a30, mat: 0xc8562e, prop: 'pillar',
-    flowers: [0x4a464c, 0x6b666a, 0xe0803a, 0xb678c4], skirt: 0x6f6a6e,
-    roofs: [0x7a3f34, 0x3f4350, 0x4d4560], windows: [0xffd27a, 0xd8701e], smoke: true, quarry: true,
+    wall: 0x8a8894, roof: 0x5f6f92, trim: 0x8a5a34, mat: 0xc8562e, prop: 'pillar',
+    flowers: [0x5a565c, 0x7b767a, 0xe0803a, 0xb678c4], skirt: 0x958c88,
+    roofs: [0xb85c3c, 0x5f6f92, 0x7d6496], windows: [0xffd27a, 0xd8701e], smoke: true, quarry: true,
   },
   kilnscarRest: REST_HOUSE,
   kilnscarShop: SHOP,

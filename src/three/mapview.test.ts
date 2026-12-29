@@ -87,6 +87,9 @@ describe('map drawing', () => {
     const box = new THREE.Box3().setFromObject(gates[0]);
     expect(box.min.x).toBeLessThanOrEqual(0.5); // spans both tiles from edge to edge
     expect(box.max.x).toBeGreaterThanOrEqual(2.5);
+    const doors = named(group, 'gate-door').map((door) => new THREE.Box3().setFromObject(door));
+    expect(doors).toHaveLength(2);
+    for (const door of doors) expect(door.min.z, 'folded back in front of the rocks, where it can be seen').toBeGreaterThan(0.4);
     const way = new THREE.Box3(new THREE.Vector3(0.75, 0, -2), new THREE.Vector3(2.25, 1.3, 2)); // as tall as a person
     gates[0].traverse((part) => {
       if ((part as THREE.Mesh).isMesh) expect(new THREE.Box3().setFromObject(part).intersectsBox(way), 'blocks the way').toBe(false);
