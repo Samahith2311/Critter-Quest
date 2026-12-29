@@ -350,7 +350,8 @@ test('Kilnscar: the shop sells seven items, with the note always in sight', asyn
   expect(problems).toEqual([]);
 });
 
-test('Kilnscar: the rematch with Leader Ingle, asked on phone sizes, turned down, then won once with no badge or ending', async ({ page }) => {
+test('Kilnscar: the rematch with Leader Ingle, asked on phones, turned down, then won once with no badge or ending', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, baseURL: 'http://localhost:4173' }); // the touch pads take room too
   const problems = complaints(page);
   await startAt(page, 'kilnscarHall', 5, 2, 'up', 80, { badges: ['anvil'], beaten: ['kiln-ingle'] });
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!).player);
@@ -360,12 +361,22 @@ test('Kilnscar: the rematch with Leader Ingle, asked on phone sizes, turned down
   await page.keyboard.press('Enter');
   await expect(page.locator('#dialog')).toContainText('CARE FOR A REMATCH?');
   await expect(choice('No')).toBeVisible();
-  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [568, 320], [640, 360], [667, 375], [844, 390], [1280, 720]]) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(150);
-    for (const part of [page.locator('#dialog'), choice('Yes'), choice('No')]) {
-      await expect(part, `${width}x${height}`).toBeInViewport({ ratio: 1 });
-    }
+    const faults = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const inside = (a: DOMRect, b: DOMRect) => a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
+      const [game, dialog, tools] = [box('#screen'), box('#dialog'), box('#tools')];
+      const buttons = [...document.querySelectorAll('#dialog .choice button')].map((b) => b.getBoundingClientRect());
+      return [
+        !inside(dialog, game) && 'the box is outside the game area',
+        !buttons.every((b) => inside(b, dialog)) && 'a button is outside the box',
+        !buttons.every((b) => b.height >= 44 && b.width >= 44) && 'a button is too small for a thumb',
+        dialog.top < tools.bottom && dialog.right > tools.left && 'the tool buttons cover the box',
+      ].filter(Boolean);
+    });
+    expect(faults, `${width}x${height}`).toEqual([]);
   }
   await choice('No').click();
   await expect(page.locator('#dialog')).toContainText('ANOTHER TIME, THEN.');
