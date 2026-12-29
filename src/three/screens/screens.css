@@ -229,8 +229,8 @@
   .s-guide .s-note { margin-top: 0 !important; }
   .s-guide .s-text { font-size: 14px; line-height: 1.3; }
 }
-/* Any short game area: the Way Chart keeps its shape, with everything closer together. */
-@container (max-height: 480px) {
+/* Any short game area: the Way Chart keeps its shape, with everything closer together, so all six places show. */
+@container (max-height: 600px) {
   .s-chart { gap: 2px; padding: 5px 8px; }
   .s-chart .s-town { padding: 3px 10px; font-size: 14px; }
   .s-road { gap: 1px; font-size: 12px; }
@@ -239,6 +239,31 @@
   .s-chart-panel .s-big { padding-block: 4px; }
   .s-panel.s-chart-panel { padding-block: 8px; }
   .s-chart-panel .s-heading { font-size: 17px; padding-bottom: 2px; }
+}
+/* The shortest phones on their side: the dashes of the road stand beside its name instead of above and below. */
+@container (max-height: 350px) {
+  .s-road { grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; }
+}
+/* The shop: only the list scrolls, so the coins and what was just bought stay in sight however long it is. */
+.s-shop { display: flex; flex-direction: column; overflow: hidden; }
+.s-shop > * { flex: none; }
+.s-shop .s-list {
+  grid-template-columns: minmax(0, 1fr); flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding-bottom: 5px; scrollbar-width: thin;
+}
+.s-shop .s-row .s-sub:first-child { white-space: normal; }
+.s-shop .s-row .s-line { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.s-shop .s-row .s-line :last-child { margin-left: auto; }
+@container (max-width: 760px) {
+  .s-panel.s-shop { max-height: 80%; }
+}
+@container (max-height: 480px) {
+  .s-panel.s-shop { max-height: 88%; padding-block: 8px; }
+  .s-shop .s-heading { margin-bottom: 6px; }
+  .s-shop .s-note { margin-top: 4px !important; }
+}
+@container (max-width: 760px) and (max-height: 480px) {
+  .s-panel.s-shop { max-height: 94%; }
 }
 .s-row { padding: 8px 12px; }
 .s-panel { scrollbar-width: thin; }

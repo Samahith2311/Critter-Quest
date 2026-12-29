@@ -16,7 +16,7 @@ export class ShopScreen implements Screen {
 
   constructor(host: Host, private readonly stock: string[]) {
     host.screens.useWorld();
-    const box = el('div', 's-panel s-right');
+    const box = el('div', 's-panel s-right s-shop');
     const head = el('div', 's-line');
     head.append(el('h2', 's-heading', 'Shop'), this.coins);
     const list = el('div', 's-list');
@@ -27,7 +27,9 @@ export class ShopScreen implements Screen {
       line.append(el('span', 's-label', item.name), el('span', 's-price', `${item.price} coins`));
       const have = el('span', 's-sub');
       this.haves.push(have);
-      row.append(line, el('span', 's-sub', item.heal ? `${itemUse(item)} in battle` : itemUse(item)), have);
+      const about = el('span', 's-line');
+      about.append(el('span', 's-sub', item.heal ? `${itemUse(item)} in battle` : itemUse(item)), have);
+      row.append(line, about);
       list.append(row);
       return row;
     });
