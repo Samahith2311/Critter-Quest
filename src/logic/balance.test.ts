@@ -85,4 +85,10 @@ describe('balance', () => {
       expect(winShare([grown, 'rushstilt'], 23, name), name).toBeGreaterThan(0.5);
     }
   });
+
+  it.each(['bonfang', 'brinemaw', 'mosshorn'])('lets a %s and a Cataroar beat the Kilnscar Keepers at level 26 and Leader Ingle at level 28, more often than not', (grown) => {
+    for (const [name, level] of [['Keeper Clinker', 26], ['Keeper Tansy', 26], ['Leader Ingle', 28]] as const) {
+      expect(winShare([grown, 'cataroar'], level, name), name).toBeGreaterThan(0.5);
+    }
+  });
 });
