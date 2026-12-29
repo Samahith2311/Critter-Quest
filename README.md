@@ -12,8 +12,9 @@ Pick a starter in Mosswick, catch creatures on Fernway Route, and win the Gale B
 - **40 moves** and **7 items:** Snare, Tonic and Big Tonic in every shop; Braid Snare and Wake Salts in Driftquay and Kilnscar; Riveted Snare and Kettle Tonic in Kilnscar only.
 - **3 badges**, from 3 Trial Hall leaders, and 13 other Keepers to battle.
 - **Way Chart:** from outdoors, travel to the Rest House door of any town you have visited.
-- **Rematches:** after the Anchor Badge, each Keeper and Leader you have beaten as far as Driftquay offers one rematch with a stronger team and a bigger prize. Those on Heather Climb and in Kilnscar do the same after the Anvil Badge.
-- **3 side quests** from people in Driftquay, listed on the Tasks screen.
+- **16 rematches:** once you have beaten them, the ten Keepers and Leaders as far as Driftquay each offer one rematch after the Anchor Badge, with a stronger team and a bigger prize. The six on Heather Climb and in Kilnscar do the same after the Anvil Badge.
+- **6 side quests** from people in Driftquay and Kilnscar, listed on the Tasks screen.
+- **An ending** when you win the Anvil Badge. You can keep playing after it.
 
 ## Controls
 

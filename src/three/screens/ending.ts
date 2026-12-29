@@ -1,5 +1,6 @@
 import { playConfirm, playMusic } from '../../audio/sound';
 import { player, SPECIES } from '../../logic/creature';
+import { QUESTS } from '../../logic/quests';
 import { BADGES, isOutdoors, MAPS, TOWNS, type Arrival } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
 import type { Host } from './manager';
@@ -26,7 +27,8 @@ export class EndingScreen implements Screen {
     const halls = Object.keys(BADGES).length; // each has one leader, who gives one badge
     line('', `${towns.length} towns, ${routes} routes, ${halls} Trial Halls and ${halls} badges`);
     line('s-mid-line', `Caught ${player.caught.length} of ${Object.keys(SPECIES).length} creatures`);
-    line('', 'Rematches and side quests await. The Way Chart will take you there.');
+    const rematches = Object.values(MAPS).flatMap((map) => map.npcs ?? []).filter((npc) => npc.keeper?.rematch).length;
+    line('', `There are ${rematches} rematches and ${Object.keys(QUESTS).length} side quests to finish. The Way Chart will take you there.`);
     line('', 'Thanks for playing');
     line('s-big-line', GAME_TITLE);
     line('s-small-line', 'All creatures, art, music and words are original.');

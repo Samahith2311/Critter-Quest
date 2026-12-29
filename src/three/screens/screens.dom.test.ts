@@ -110,7 +110,13 @@ describe('ending credits', () => {
     expect(text).toContain('3 towns, 3 routes, 3 Trial Halls and 3 badges');
     expect([TOWNS.length, Object.keys(BADGES).length, Object.keys(SPECIES).length], 'and the data agrees').toEqual([3, 3, 27]);
     expect(text).toContain('Caught 1 of 27 creatures');
-    for (const part of ['The Anvil Badge is yours.','Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
+    expect(text).toContain('16 rematches and 6 side quests');
+    for (const part of ['The Anvil Badge is yours.', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
+  });
+
+  it('follow a title screen that already names the three towns and badges', () => {
+    expect(mount(new TitleScreen(fakeHost())).root.querySelector('.s-tagline')!.textContent)
+      .toBe('Catch critters. Cross three towns. Win three badges.');
   });
 
   it('goes back to the hall for the celebration that was waiting there', () => {

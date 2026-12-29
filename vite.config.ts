@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { PALETTE } from './src/palette.ts';
-import { GAME_TITLE } from './src/title.ts';
+import { DESCRIPTION, GAME_TITLE } from './src/title.ts';
 
 // The .glb creature models found in public/models/, listed the same way.
 const modelFiles = () => {
@@ -20,7 +20,7 @@ const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
 const manifest = JSON.stringify({
   name: GAME_TITLE,
   short_name: GAME_TITLE,
-  description: 'An original low-poly 3D monster-catching adventure for your browser.',
+  description: DESCRIPTION,
   start_url: '/',
   display: 'standalone',
   background_color: PALETTE[0],
@@ -43,7 +43,7 @@ export default defineConfig({
   plugins: [
     {
       name: 'game-title',
-      transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE).replaceAll('%SITE_URL%', SITE_URL),
+      transformIndexHtml: (html) => html.replaceAll('%GAME_TITLE%', GAME_TITLE).replaceAll('%DESCRIPTION%', DESCRIPTION).replaceAll('%SITE_URL%', SITE_URL),
       configureServer(server) {
         server.middlewares.use('/manifest.webmanifest', (_request, response) => {
           response.setHeader('Content-Type', 'application/manifest+json');

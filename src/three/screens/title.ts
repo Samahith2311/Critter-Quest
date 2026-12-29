@@ -4,7 +4,7 @@ import { player, resetPlayer, SPECIES } from '../../logic/creature';
 import { newsFor } from '../../logic/news';
 import { browserStore, canSave, loadGame, readSave } from '../../logic/save';
 import { START } from '../../logic/world';
-import { GAME_TITLE } from '../../title';
+import { GAME_TITLE, TAGLINE } from '../../title';
 import type { ShowOptions } from '../showcase';
 import { themeFor } from '../themes';
 import type { Host } from './manager';
@@ -20,7 +20,7 @@ export class TitleScreen implements Screen {
 
   constructor(private readonly host: Host) {
     host.screens.stage(STAGE);
-    this.root.append(el('h1', 's-logo', GAME_TITLE), el('p', 's-tagline', 'Catch critters. Cross two towns. Win both badges.'));
+    this.root.append(el('h1', 's-logo', GAME_TITLE), el('p', 's-tagline', TAGLINE));
 
     const saved = readSave(browserStore());
     const items: { label: string; sub?: string; run: () => void }[] = [];
