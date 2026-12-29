@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
  * - continue another, walk east out of Driftquay to Heather Climb, and save and continue there;
  * - continue at Kilnscar's gate, walk in, look at the Way Chart at many window sizes, rest and save there, and visit the
  *   shop;
+ * - take up the rematch with Leader Ingle, and win it once;
  * - go in at the Trial Hall door, beat Leader Ingle, and see the ending, the celebration, the three badges and the save.
  * The prepared saves are ones the game once wrote (src/logic/fixtures/), moved to stand where each test begins.
  */
@@ -267,10 +268,12 @@ test('the road east: news of it once, up to Heather Climb, and a save there', as
 });
 
 /** Loads the finished game, told of the road east and in low graphics, standing at a place, its lead at a level if given. */
-async function startAt(page: Page, map: string, x: number, y: number, facing: string, level?: number): Promise<void> {
+async function startAt(page: Page, map: string, x: number, y: number, facing: string, level?: number, won: { badges?: string[]; beaten?: string[] } = {}): Promise<void> {
   const save = JSON.parse(readFileSync('src/logic/fixtures/save-v2-finished.json', 'utf8'));
   save.where = { map, x, y, facing };
   save.player.told = ['eastRoad'];
+  save.player.badges.push(...won.badges ?? []);
+  save.player.beaten.push(...won.beaten ?? []);
   if (level) Object.assign(save.player.party[0], { level, xp: level ** 3, hp: 999 }); // loading brings the HP down to the most it can be
   await page.goto('/');
   await page.evaluate((text) => {
@@ -344,6 +347,50 @@ test('Kilnscar: the shop sells seven items, with the note always in sight', asyn
     await expect(page.locator('.s-note'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.s-coins'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
   }
+  expect(problems).toEqual([]);
+});
+
+test('Kilnscar: the rematch with Leader Ingle, asked on phone sizes, turned down, then won once with no badge or ending', async ({ page }) => {
+  const problems = complaints(page);
+  await startAt(page, 'kilnscarHall', 5, 2, 'up', 80, { badges: ['anvil'], beaten: ['kiln-ingle'] });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('critter-quest-save')!).player);
+  const before = await saved();
+  const choice = (text: string) => page.locator('#dialog .choice button', { hasText: text });
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('CARE FOR A REMATCH?');
+  await expect(choice('No')).toBeVisible();
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    for (const part of [page.locator('#dialog'), choice('Yes'), choice('No')]) {
+      await expect(part, `${width}x${height}`).toBeInViewport({ ratio: 1 });
+    }
+  }
+  await choice('No').click();
+  await expect(page.locator('#dialog')).toContainText('ANOTHER TIME, THEN.');
+  await closeDialog(page);
+
+  await page.keyboard.press('Enter');
+  await choice('Yes').click();
+  await expect(battle(page)).toContainText('Leader Ingle wants a battle!', { timeout: 10_000 });
+  await fight(page);
+  await expect(page.locator('#toast')).toHaveText('Kilnscar Trial Hall'); // straight back to the hall
+  await expect(page.locator('.s-credits')).toHaveCount(0);
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dialog')).toContainText('MY FIRE IS ALWAYS LIT FOR YOU.');
+  await expect(page.locator('#dialog')).not.toContainText('REMATCH');
+  await closeDialog(page);
+  await page.keyboard.press('KeyX');
+  await fromMenu(page, 'Save');
+  await button(page, 'Save game').click();
+  await expect(page.locator('.s-note')).toHaveText('Game saved.');
+  const after = await saved();
+  expect(after.money).toBe(before.money + 1200);
+  expect(after.badges).toEqual(before.badges);
+  expect(after.beaten).toEqual(before.beaten);
+  expect(after.rematched).toEqual([...before.rematched, 'kiln-ingle']);
   expect(problems).toEqual([]);
 });
 

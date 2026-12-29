@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keeperTeam, startBattle, takeTurn } from './battle';
+import { keeperTeam, rematchTeam, startBattle, takeTurn } from './battle';
 import { gainXp, xpReward, type Learning } from './collection';
 import { createCreature, MOVES, player, resetPlayer, SPECIES, typeMultiplier, usableMoves, xpAt } from './creature';
 import { MAPS, type Keeper } from './world';
@@ -32,7 +32,7 @@ function seeded(seed: number): () => number {
  * Share of fights a team, grown from level 5 and always using its hardest hit, wins against a Keeper. The next creature
  * comes out only when one faints.
  */
-function winShare(team: string | string[], level: number, name: string, fights = 200): number {
+function winShare(team: string | string[], level: number, name: string, side = keeperTeam, fights = 200): number {
   const random = seeded(1);
   let wins = 0;
   for (let i = 0; i < fights; i++) {
@@ -44,8 +44,8 @@ function winShare(team: string | string[], level: number, name: string, fights =
       return grown;
     });
     player.bag = {};
-    const { foe, keeper: side } = keeperTeam(keeper(name));
-    const battle = startBattle(player, foe, side);
+    const theirs = side(keeper(name));
+    const battle = startBattle(player, theirs.foe, theirs.keeper);
     while (!battle.outcome) {
       if (battle.mustSwitch) {
         takeTurn(battle, { kind: 'switch', index: player.party.findIndex((c) => c.hp > 0) }, random);
@@ -90,5 +90,24 @@ describe('balance', () => {
     for (const [name, level] of [['Keeper Clinker', 26], ['Keeper Tansy', 26], ['Leader Ingle', 28]] as const) {
       expect(winShare([grown, 'cataroar'], level, name), name).toBeGreaterThan(0.5);
     }
+  });
+
+  it.each(['bonfang', 'brinemaw', 'mosshorn'])('lets a %s, a Cataroar and a Vanemast of level 36 win each rematch of the Anvil Badge more often than not', (grown) => {
+    for (const name of ['Keeper Brindle', 'Keeper Fallow', 'Keeper Heddle', 'Keeper Clinker', 'Keeper Tansy', 'Leader Ingle']) {
+      expect(winShare([grown, 'cataroar', 'vanemast'], 36, name, rematchTeam), name).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('makes the rematch with Leader Ingle the hardest of all sixteen, for a mixed team of four', () => {
+    const rematches = Object.values(MAPS).flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper?.rematch ? [npc.keeper.name] : [])));
+    const teams = [
+      ['bonfang', 'rushstilt', 'billowyrm', 'bulwhelk'], ['brinemaw', 'galecrest', 'cairngrove', 'flintmail'],
+      ['mosshorn', 'cataroar', 'vanemast', 'lanterlo'], ['huffurnace', 'glimbuoy', 'crooklume', 'galecrest'],
+    ];
+    const share = (name: string) => teams.reduce((sum, team) => sum + winShare(team, 32, name, rematchTeam, 50), 0) / teams.length;
+    const shares = Object.fromEntries(rematches.map((name) => [name, share(name)]));
+    const { 'Leader Ingle': ingle, ...others } = shares;
+    expect(Object.keys(others)).toHaveLength(15);
+    expect(ingle, JSON.stringify(shares)).toBeLessThan(Math.min(...Object.values(others)));
   });
 });
