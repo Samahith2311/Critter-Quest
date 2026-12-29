@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { BADGES, mapFor, MAPS, type GameMap } from '../logic/world';
-import { buildFloat, buildMap, disposeGroup } from './mapview';
+import { buildBell, buildFloat, buildMap, disposeGroup, LOST_THINGS } from './mapview';
 import { outfitOf, Person } from './people';
 import { THEMES, themeFor } from './themes';
 
@@ -173,8 +173,23 @@ describe('map drawing', () => {
     });
   });
 
-  it('frees every geometry and material of a cork float', () => {
-    const float = buildFloat();
+  it('has a model for the things lost on each map where a side quest looks for some', () => {
+    expect(Object.keys(LOST_THINGS).sort()).toEqual(Object.keys(MAPS).filter((id) => MAPS[id].floats).sort());
+    expect(LOST_THINGS.marram).toBe(buildFloat);
+    expect(LOST_THINGS.climb).toBe(buildBell);
+  });
+
+  it('makes a flock bell about as big as a cork float, standing on the ground', () => {
+    const [bell, float] = [buildBell(), buildFloat()].map((model) => new THREE.Box3().setFromObject(model));
+    expect(bell.min.y).toBeGreaterThanOrEqual(-0.01);
+    const [size, other] = [bell, float].map((box) => box.getSize(new THREE.Vector3()));
+    expect(size.y / other.y).toBeGreaterThan(0.8);
+    expect(size.y / other.y).toBeLessThan(1.3);
+    expect(Math.max(size.x, size.z)).toBeLessThan(0.8); // inside its own tile
+  });
+
+  it.each(Object.entries(LOST_THINGS))('frees every geometry and material of the thing lost on %s', (_, build) => {
+    const float = build();
     const held = new Set<THREE.BufferGeometry | THREE.Material>();
     float.traverse((o) => {
       const { geometry, material } = o as THREE.Mesh;

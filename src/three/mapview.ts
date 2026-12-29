@@ -328,21 +328,35 @@ export function buildMap(id: string, map: GameMap, theme: AreaTheme): MapView {
   return result;
 }
 
+/** Adds a part to a small model, at a height above its middle. */
+function addPart(group: THREE.Group, geometry: THREE.BufferGeometry, color: number, y: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(geometry, lambert(color));
+  mesh.position.y = y;
+  mesh.castShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
 /** A lost cork float: a fat cork with a rope round its middle and a red tip, big enough to spot from the path. */
 export function buildFloat(): THREE.Group {
   const group = new THREE.Group();
-  const add = (geometry: THREE.BufferGeometry, color: number, y: number) => {
-    const mesh = new THREE.Mesh(geometry, lambert(color));
-    mesh.position.y = y;
-    mesh.castShadow = true;
-    group.add(mesh);
-    return mesh;
-  };
-  add(new THREE.CylinderGeometry(0.2, 0.23, 0.3, 8), 0xc98f52, 0.22);
-  add(new THREE.TorusGeometry(0.23, 0.035, 5, 10), 0xf4eed6, 0.22).rotation.x = Math.PI / 2;
-  add(new THREE.ConeGeometry(0.12, 0.2, 8), 0xe5483a, 0.47);
+  addPart(group, new THREE.CylinderGeometry(0.2, 0.23, 0.3, 8), 0xc98f52, 0.22);
+  addPart(group, new THREE.TorusGeometry(0.23, 0.035, 5, 10), 0xf4eed6, 0.22).rotation.x = Math.PI / 2;
+  addPart(group, new THREE.ConeGeometry(0.12, 0.2, 8), 0xe5483a, 0.47);
   return group;
 }
+
+/** A flock bell: a flared brass bell with a thick lip, on a loop of red strap. */
+export function buildBell(): THREE.Group {
+  const group = new THREE.Group();
+  addPart(group, new THREE.CylinderGeometry(0.11, 0.23, 0.32, 8), 0xf2b632, 0.22);
+  addPart(group, new THREE.TorusGeometry(0.23, 0.045, 5, 10), 0xc98a1e, 0.07).rotation.x = Math.PI / 2;
+  addPart(group, new THREE.TorusGeometry(0.11, 0.035, 5, 8), 0xd8473c, 0.46);
+  return group;
+}
+
+/** What lies on each map while a side quest is looking for it. */
+export const LOST_THINGS: Record<string, () => THREE.Group> = { marram: buildFloat, climb: buildBell };
 
 /** Frees the geometry, materials and textures of everything under `root`. */
 export function disposeGroup(root: THREE.Object3D): void {

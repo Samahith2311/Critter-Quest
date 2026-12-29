@@ -11,7 +11,7 @@ import {
 } from '../logic/world';
 import { Ambient, shaderTime } from './ambient';
 import { Effects } from './fx';
-import { buildFloat, buildMap, disposeGroup, type MapView } from './mapview';
+import { buildMap, disposeGroup, LOST_THINGS, type MapView } from './mapview';
 import type { Overlay } from './overlay';
 import { outfitOf, Person } from './people';
 import type { Gfx } from './gfx';
@@ -48,7 +48,7 @@ export class World3D {
   private view?: MapView;
   private background?: THREE.CanvasTexture;
   private people: Person[] = [];
-  private floats = new Map<string, THREE.Group>(); // cork floats lying on this map, by "x,y"
+  private floats = new Map<string, THREE.Group>(); // cork floats or flock bells lying on this map, by "x,y"
   private location: Location = { ...START };
   private map: GameMap = MAPS[START.map];
   private theme: AreaTheme = themeFor(START.map);
@@ -182,8 +182,8 @@ export class World3D {
       return person;
     });
 
-    for (const { x, y } of this.location.map === 'marram' ? floatsOnGround(player) : []) {
-      const float = buildFloat();
+    for (const { x, y } of floatsOnGround(player, this.location.map)) {
+      const float = LOST_THINGS[this.location.map]();
       float.position.set(x, 0, y);
       this.scene.add(float);
       this.floats.set(`${x},${y}`, float);
@@ -413,9 +413,9 @@ export class World3D {
     });
   }
 
-  /** The hero has walked onto a cork float. */
+  /** The hero has walked onto a cork float or a flock bell. */
   private takeFloat(tile: string): void {
-    const message = pickFloat(player, this.location.x, this.location.y);
+    const message = pickFloat(player, this.location.x, this.location.y, this.location.map);
     if (!message) return;
     this.removeFloat(tile);
     playHeal();
