@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSave, loadGame, readSave, SAVE_KEY, saveGame, type SaveStore } from './save';
-import { rematchOpen } from './battle';
+import { afterBattle, keeperTeam, rematchOpen, startBattle, takeTurn } from './battle';
+import { newsFor } from './news';
 import { buy } from './shop';
 import { createCreature, MOVES, player as livePlayer, resetPlayer, SPECIES, statsFor, type Player } from './creature';
 import { BADGES, canWalk, loseBattle, mapFor, MAPS, START, warpAt, type Location } from './world';
@@ -547,6 +548,34 @@ describe('a save made in Kilnscar', () => {
     expect(loaded.where).toEqual({ map: 'kilnscarRest', x: 4, y: 3, facing: 'up' });
     expect(loaded.player).toMatchObject({ restHouse: 'kilnscarRest', visited: ['town', 'driftquay', 'kilnscar'] });
     expect(loseBattle(loaded.player)).toEqual({ map: 'kilnscarRest', x: 4, y: 3, facing: 'up' });
+  });
+});
+
+describe('a save that finished the game when it ended with the Anchor Badge', () => {
+  const load = () => readSave(holding(v2Finished))!.player;
+  const offered = (player: Player) => Object.values(MAPS)
+    .flatMap((map) => map.npcs.flatMap((npc) => (npc.keeper && rematchOpen(player, npc.keeper) ? [npc.keeper.id] : [])));
+
+  it('keeps its progress, is told once of the road east, and gets the new ending from Leader Ingle', () => {
+    const player = load();
+    expect(player).toEqual({ ...v2Finished.player, told: [] });
+    expect(newsFor(player)).toContain('the road east of Driftquay is open!');
+    expect(newsFor(player)).toBeUndefined();
+
+    const ingle = MAPS.kilnscarHall.npcs.find((npc) => npc.keeper?.badge)!.keeper!;
+    const before = offered(player);
+    const { foe, keeper } = keeperTeam(ingle);
+    const battle = startBattle(player, foe, keeper);
+    keeper.rest.length = 0;
+    battle.foe.hp = 1;
+    battle.foe.spd = 0;
+    takeTurn(battle, { kind: 'move', move: player.party[0].moves[1] }, () => 0.5);
+    expect(battle.outcome).toBe('won');
+    expect(player.badges).toEqual(['gale', 'anchor', 'anvil']);
+    expect(afterBattle(battle, { map: 'kilnscarHall', x: 5, y: 2, facing: 'up' })[0]).toBe('ending');
+    expect(player.beaten).toEqual([...v2Finished.player.beaten, 'kiln-ingle']);
+    expect(offered(player), 'every rematch still on offer stays so').toEqual(before);
+    expect(before).toHaveLength(7);
   });
 });
 

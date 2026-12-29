@@ -113,13 +113,13 @@ describe('ending credits', () => {
     for (const part of ['The Anvil Badge is yours.','Rematches', 'side quests', 'Way Chart', 'three.js (MIT licence)']) expect(text).toContain(part);
   });
 
-  it('tells whoever has just won the Anchor Badge of the road east at once, so that no later load does', () => {
+  it('goes back to the hall for the celebration that was waiting there', () => {
     player.party = [createCreature('kindlet', 30)];
-    player.badges = ['gale', 'anchor'];
+    player.badges = ['gale', 'anchor', 'anvil'];
+    const arrival = { ...where, celebrate: 'Anvil Badge!', message: 'The Anvil Badge is yours!' };
     const host = fakeHost();
-    rows(mount(new EndingScreen(host, where)).root)[0].click();
-    expect(host.enterWorld).toHaveBeenCalledWith({ ...where, message: NEWS.eastRoad.text });
-    expect(player.told).toEqual(['eastRoad']);
+    rows(mount(new EndingScreen(host, arrival)).root)[0].click();
+    expect(host.enterWorld).toHaveBeenCalledWith(arrival);
   });
 });
 

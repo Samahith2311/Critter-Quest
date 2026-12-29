@@ -10,7 +10,8 @@ import {
   type Player,
 } from './creature';
 import { moveCursor } from './menu';
-import { MAPS, type Keeper, type Location } from './world';
+import { newsFor } from './news';
+import { BADGES, MAPS, type Keeper, type Location } from './world';
 
 /** The leader, or the first Keeper with this name, as the map data has them. */
 const keeperOn = (map: string, name: string): Keeper => MAPS[map].npcs.find((n) => n.keeper?.name === name)!.keeper!;
@@ -24,18 +25,39 @@ describe('what follows a battle', () => {
   };
   const fenn = () => keeperOn('hall', 'Leader Fenn');
   const oriel = () => keeperOn('driftquayHall', 'Leader Oriel');
+  const ingle = () => keeperOn('kilnscarHall', 'Leader Ingle');
 
-  // Deliberate: the ending and credits moved from the first badge to the second when the second Trial Hall opened.
-  it('rolls the ending and credits for the Anchor Badge', () => {
-    expect(ENDING_BADGE).toBe('anchor');
-    expect(over('won', oriel())).toEqual(['ending', from]);
+  // Deliberate: the ending and credits move to the last badge each time a new Trial Hall opens.
+  it('rolls the ending and credits for the Anvil Badge, with its celebration waiting in the world after them', () => {
+    expect(ENDING_BADGE).toBe('anvil');
+    const [scene, to] = over('won', ingle());
+    expect(scene).toBe('ending');
+    expect(to).toEqual({ ...from, celebrate: 'Anvil Badge!', message: 'The Anvil Badge is yours! Every hearth in Kilnscar burns brighter tonight.' });
   });
 
-  it('no longer rolls them for the Gale Badge, which gets a short celebration in the world', () => {
-    const [scene, to] = over('won', fenn());
-    expect(scene).toBe('world');
-    expect(to).toMatchObject({ ...from, celebrate: 'Gale Badge!' });
-    expect(to.message).toContain('Gale Badge');
+  it.each([
+    ['Gale', fenn, 'The Gale Badge is yours! The road north of Fernway will open for you.'],
+    ['Anchor', oriel, 'The Anchor Badge is yours! The road east of Driftquay will open for you.'],
+  ])('no longer rolls them for the %s Badge, which gets a short celebration in the world, in its own words', (name, leader, message) => {
+    expect(over('won', leader())).toEqual(['world', { ...from, celebrate: `${name} Badge!`, message }]);
+  });
+
+  it('counts the road east as told once the Anchor Badge has said it, so that no later load says it again', () => {
+    const player = Object.assign(newPlayer('kindlet'), { badges: ['gale', 'anchor'] });
+    const battle = startBattle(player, createCreature('mossop', 5), keeperTeam(oriel()).keeper);
+    battle.outcome = 'won';
+    afterBattle(battle, from);
+    expect(player.told).toEqual(['eastRoad']);
+    expect(newsFor(player)).toBeUndefined();
+  });
+
+  it('has words of its own for every badge there is', () => {
+    const words = Object.keys(BADGES).map((badge) => {
+      const leader = Object.values(MAPS).flatMap((map) => map.npcs).find((n) => n.keeper?.badge === badge)!.keeper!;
+      return over('won', leader)[1].message;
+    });
+    expect(new Set(words).size).toBe(3);
+    expect(words).not.toContain(undefined);
   });
 
   it('goes straight back after any other battle', () => {
@@ -44,7 +66,7 @@ describe('what follows a battle', () => {
   });
 
   it('wakes a loser at the Rest House, even against the final leader', () => {
-    const [scene, to] = over('lost', oriel());
+    const [scene, to] = over('lost', ingle());
     expect(scene).toBe('world');
     expect(to).toMatchObject({ map: 'rest' });
     expect(to.celebrate).toBeUndefined();
@@ -126,16 +148,18 @@ describe('rematches', () => {
   });
 });
 
-describe('the Anchor Badge', () => {
-  it('is awarded once Leader Oriel\'s last creature is down', () => {
+describe('a badge', () => {
+  it.each([
+    ['anchor', 'Anchor', 'driftquayHall', 'Leader Oriel'], ['anvil', 'Anvil', 'kilnscarHall', 'Leader Ingle'],
+  ])('(%s) is awarded once the last creature of its leader is down', (badge, name, map, leader) => {
     const player = newPlayer('mossop');
-    const { foe, keeper } = keeperTeam(keeperOn('driftquayHall', 'Leader Oriel'));
+    const { foe, keeper } = keeperTeam(keeperOn(map, leader));
     const battle = startBattle(player, foe, keeper);
     keeper.rest.length = 0;
     battle.foe.hp = 1;
     const log = takeTurn(battle, { kind: 'move', move: player.party[0].moves[0] }, () => 0);
-    expect(player.badges).toEqual(['anchor']);
-    expect(log.map((e) => e.text)).toContain('You earned the Anchor Badge!');
+    expect(player.badges).toEqual([badge]);
+    expect(log.map((e) => e.text)).toContain(`You earned the ${name} Badge!`);
   });
 });
 

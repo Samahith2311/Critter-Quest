@@ -1,5 +1,5 @@
 import { createCreature, player } from './logic/creature';
-import type { Location } from './logic/world';
+import type { Arrival, Location } from './logic/world';
 import { Battle3D, type BattleData } from './three/battle3d';
 import { Evolve3D } from './three/evolve3d';
 import { Gfx } from './three/gfx';
@@ -66,7 +66,7 @@ export function startGame(): void {
         break;
       case 'ending':
         world.stop();
-        screens.show(new EndingScreen(host, data as Location));
+        screens.show(new EndingScreen(host, data as Arrival));
         break;
     }
   }

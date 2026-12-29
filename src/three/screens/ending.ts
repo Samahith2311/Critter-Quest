@@ -1,17 +1,17 @@
 import { playConfirm, playMusic } from '../../audio/sound';
 import { player, SPECIES } from '../../logic/creature';
-import { newsFor } from '../../logic/news';
-import { BADGES, isOutdoors, MAPS, TOWNS, type Location } from '../../logic/world';
+import { BADGES, isOutdoors, MAPS, TOWNS, type Arrival } from '../../logic/world';
 import { GAME_TITLE } from '../../title';
 import type { Host } from './manager';
 import { button, el, Nav, type Screen } from './ui';
 
-/** Shown once, when the Anchor Badge is won: credits over the party and the hero on the meadow. */
+/** Shown once, when the Anvil Badge is won: credits over the party and the hero on the meadow. */
 export class EndingScreen implements Screen {
   readonly root = el('div', 's-screen s-ending');
   private readonly nav: Nav;
 
-  constructor(host: Host, from: Location) {
+  /** `from`: where the badge was won, with the celebration that waits there. */
+  constructor(host: Host, from: Arrival) {
     host.screens.stage({
       backdrop: 'garden', layout: 'ending', slots: player.party.map((c) => ({ species: c.species })), shift: { x: 0, y: 0.12 },
     });
@@ -37,7 +37,7 @@ export class EndingScreen implements Screen {
     this.nav = new Nav({
       onPick: () => {
         playConfirm();
-        host.enterWorld({ ...from, message: newsFor(player) }); // the badge just won has opened the road east
+        host.enterWorld(from);
       },
     });
     this.nav.set([keep], 0);

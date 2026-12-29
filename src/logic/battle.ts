@@ -2,6 +2,7 @@ import { addCreature, catchChance, gainXp, markCaught, markSeen, xpReward, type 
 import {
   createCreature, ITEMS, MOVES, SPECIES, typeMultiplier, usableMoves, type Creature, type Player, type TypeId,
 } from './creature';
+import { newsFor } from './news';
 import { BADGES, loseBattle, type Arrival, type Keeper, type Location } from './world';
 
 const CRIT_CHANCE = 1 / 16;
@@ -126,18 +127,31 @@ export function startBattle(player: Player, foe: Creature, keeper?: KeeperSide):
 }
 
 /** The badge that ends the story: winning it rolls the ending and the credits. */
-export const ENDING_BADGE = 'anchor';
+export const ENDING_BADGE = 'anvil';
 
-/** Where play goes when a battle is over: back where it was, to a Rest House after a loss, or to the ending. */
+/** What winning each badge brings, said after "The ... Badge is yours!". */
+const BADGE_WORDS: Record<string, string> = {
+  gale: 'The road north of Fernway will open for you.',
+  anchor: 'The road east of Driftquay will open for you.',
+  anvil: 'Every hearth in Kilnscar burns brighter tonight.',
+};
+
+/**
+ * Where play goes when a battle is over: back where it was, to a Rest House after a loss, or to the ending. A badge is
+ * celebrated in the world, after the ending if there is one.
+ */
 export function afterBattle({ player, outcome, keeper }: Battle, from: Location): ['world' | 'ending', Arrival] {
   if (outcome === 'lost') {
     return ['world', { ...loseBattle(player), message: 'You hurry back to the Rest House, and your team recovers.' }];
   }
   const badge = outcome === 'won' ? keeper?.badge : undefined;
   if (!badge) return ['world', from];
-  if (badge === ENDING_BADGE) return ['ending', from];
+  newsFor(player); // these words tell of the road a badge opens, so no later load has to
   const name = `${BADGES[badge]} Badge`;
-  return ['world', { ...from, celebrate: `${name}!`, message: `The ${name} is yours! The road north of Fernway will open for you.` }];
+  return [
+    badge === ENDING_BADGE ? 'ending' : 'world',
+    { ...from, celebrate: `${name}!`, message: `The ${name} is yours! ${BADGE_WORDS[badge]}` },
+  ];
 }
 
 export function canSwitch(battle: Battle, index: number): boolean {
