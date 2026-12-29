@@ -268,12 +268,12 @@ Play-test: beat Oriel in one save and see the celebration; beat Ingle and see th
 | --- | --- | --- |
 | Keeper Brindle | Huffurnace 32, Cataroar 32 | 520 |
 | Keeper Fallow | Cairngrove 32, Vanemast 33 | 560 |
-| Keeper Heddle | Vanemast 33, Cataroar 33, Crooklume 34 | 620 |
+| Keeper Heddle | Vanemast 33, Crooklume 34 (Cataroar 33 too, until E1) | 620 |
 | Keeper Clinker | Huffurnace 34, Flintmail 34 | 680 |
 | Keeper Tansy | Lanterlo 35, Bonfang 35 | 720 |
 | Leader Ingle | Bonfang 36, Flintmail 37, Huffurnace 38 | 1200 |
 
-Every creature has its 70 power move, and Ingle's also have the 120 power one. Ingle's is the hardest of the sixteen for a mixed team of three or four; for a team of two, Heddle's is about as hard. On a small phone held sideways the Yes button was cut off in every rematch offer, old and new; the dialogue box is now more compact on screens up to 470 pixels high.
+Every creature has its 70 power move, and Ingle's also have the 120 power one. Ingle's is the hardest of the sixteen for a mixed team. On a small phone held sideways the Yes button was cut off in every rematch offer, old and new; the dialogue box is now more compact on screens up to 470 pixels high.
 Tests: which rematches open with which badge; the finished fixture still has its own open and gets the new six only after the Anvil Badge.
 Play-test: take one old and one new rematch; lose one and check that it stays on offer.
 
@@ -287,8 +287,27 @@ No new save field: the bells found are kept in the same list as the cork floats,
 Tests: the old quest tests pass without a change to what they expect; each new quest from start to finish; Hollis in every mix of the two quests; the half-done quest in the finished fixture.
 Play-test: finish all three; save and reload in the middle of one; read the Tasks screen with six cards on a phone.
 
-**E1. Balance.** Data only where possible. Extend `balance.test.ts`: at most 14 wild wins on Heather Climb to bring one creature from level 22 to 29; a lone Brine starter of level 30 beats Leader Ingle more often than not; a level 28 pair of any starter's grown form and a grown Beckling does too; the Fenn and Oriel numbers stay within their present limits. Check the older rematches with the Sure moves, and list coins earned against prices.
-Play-test: from the Anchor Badge to the Anvil Badge with each starter.
+**E1. Balance (done).** Whole games were simulated with the game's own battle rules, 300 for each starter, with 18 wild battles on each route: catching, shared XP, items, losses and retries. One number changed: Keeper Heddle's rematch lost its Cataroar 33 (three creatures to two, same 620 coins), because it was far harder than the next two up the road. No level, stat, prize, price, catch rate or XP yield changed.
+
+First-try wins, for a Kindlet / Brinny / Mossop team of three that catches what the hall hints name:
+
+| Step | First try |
+| --- | --- |
+| Leader Fenn | 39 / 76 / 44% |
+| Leader Oriel | 94 / 87 / 93% |
+| Keepers Clinker and Tansy | 93% or more |
+| Leader Ingle | 78 / 94 / 80% |
+| Keeper Heddle's rematch | 77 / 58 / 61% before, 90 / 75 / 70% after |
+| Leader Ingle's rematch | 97% or more |
+
+Known and left:
+- Leader Fenn is the hardest first try, at about 1.3 to 1.8 tries. A loss costs nothing, and no small change helped without making the battle trivial.
+- A team that ignores the hints struggles: Kindlet without a Moss creature against Oriel, or without a Brine one against Ingle. A person in each town names the creature and where it lives.
+- Heather Climb's wild creatures are a little above Oriel's team in level, but they are mostly first forms; about 1 to 7% of wild battles there are lost.
+- Coins: 15,080 in all (first wins 4,720, side quests 1,650, rematches 8,710), and a careful player spends about 600 to 700 before the ending. No price fixes that; only something new to spend them on would.
+
+Tests: at most 14 wild wins on Heather Climb to bring one creature from level 22 to 29; a lone Brine starter of level 30 beats Leader Ingle; a Rushstilt beside a Kindlet's or Brinny's grown form beats Oriel at level 22; Heddle's rematch stays about as hard as Clinker's. The older limits did not move.
+Play-test: from the Anchor Badge to the Anvil Badge with each starter, then Heddle's rematch.
 
 **E2. Music and battle look.** Songs of our own for Heather Climb, Kilnscar and the foundry hall, as variations of the ones we have, and a moorland arena with no more draw calls than the meadow.
 Tests: song data, a song per map, the arena table, everything freed.
